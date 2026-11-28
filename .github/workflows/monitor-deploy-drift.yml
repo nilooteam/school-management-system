@@ -1,0 +1,86 @@
+name: Monitor deploy drift (Bahar)
+
+# پایش دوره‌ای: نسخه زنده Cloudflare را با HEAD شاخه main مقایسه می‌کند و
+# اگر عقب ماند، یک Issue باز می‌کند؛ وقتی دوباره همگام شد، آن را می‌بندد.
+# هیچ Token یا داده محرمانه‌ای در Issue یا لاگ‌ها نوشته نمی‌شود — فقط SHA
+# کامیت‌ها (عمومی)، وضعیت Workflow و لینک‌ها.
+#
+# توجه: در مخزن Fork، Workflowهای زمان‌بندی‌شده به‌صورت پیش‌فرض غیرفعال‌اند
+# (state: disabled_fork). پس از Merge این فایل در main، با دستور زیر فعالش کن:
+#   gh workflow enable monitor-deploy-drift.yml --repo nilooteam/school-management-system
+# و وضعیت را با `gh workflow list` بررسی کن.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: bahar-deploy-drift-monitor
+  cancel-in-progress: true
+
+jobs:
+  check-drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LIVE_URL: https://school-management-system.nilooteam-ir.workers.dev
+      ISSUE_MARKER: "[deploy-drift]"
+    steps:
+      - name: Compare live version with main HEAD
+        run: |
+          set -euo pipefail
+          TITLE="${ISSUE_MARKER} بهار: نسخه زنده از main عقب مانده است"
+
+          main_sha="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)"
+          main_short="${main_sha:0:7}"
+          live_sha="$(curl -fsS --max-time 20 "${LIVE_URL}/api/version" 2>/dev/null | jq -r '.commit // empty' || true)"
+          live_sha="${live_sha:-unreachable}"
+          echo "main HEAD: ${main_sha}"
+          echo "live site: ${live_sha}"
+
+          existing="$(gh issue list --state open --search "${ISSUE_MARKER} in:title" --json number --jq '.[0].number // empty')"
+
+          if [ "${live_sha}" = "${main_sha}" ]; then
+            echo "Live site is in sync with main."
+            if [ -n "${existing}" ]; then
+              gh issue close "${existing}" --comment "نسخه زنده دوباره با HEAD شاخه main همگام شد (${main_short})؛ این Issue به‌صورت خودکار بسته شد."
+              echo "Closed drift issue #${existing}."
+            fi
+            exit 0
+          fi
+
+          echo "Drift detected: live (${live_sha}) != main (${main_sha})."
+
+          # اگر همین حالا یک Deploy برای main در حال اجراست، هشدار نده؛
+          # مرحله Verify همان Deploy نتیجه را مشخص می‌کند.
+          latest_run="$(gh run list --workflow deploy-cloudflare.yml --branch main --limit 1 --json databaseId,status,conclusion,url --jq '.[0] // empty')"
+          run_status="$(echo "${latest_run}" | jq -r '.status // "unknown"')"
+          run_url="$(echo "${latest_run}" | jq -r '.url // empty')"
+          echo "Latest deploy run status: ${run_status} (${run_url})"
+          if [ "${run_status}" = "in_progress" ] || [ "${run_status}" = "queued" ] || [ "${run_status}" = "waiting" ]; then
+            echo "A deploy is currently running; skipping alert."
+            exit 0
+          fi
+
+          if [ -n "${existing}" ]; then
+            echo "Drift issue #${existing} is already open; not creating a duplicate."
+            exit 0
+          fi
+
+          checked_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          gh issue create --title "${TITLE}" --body "نسخه زنده بهار با HEAD شاخه main همگام نیست.
+
+          - **main:** \`${main_short}\` (${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${main_sha})
+          - **نسخه زنده:** \`${live_sha}\`
+          - **آخرین اجرای Deploy:** وضعیت \`${run_status}\` — ${run_url}
+          - **زمان بررسی:** ${checked_at} UTC
+          - **سایت زنده:** ${LIVE_URL}
+
+          این Issue به‌صورت خودکار توسط Workflow «Monitor deploy drift» باز شده است. وقتی نسخه زنده دوباره با main همگام شود، به‌صورت خودکار بسته می‌شود. برای بررسی دستی: تب Actions مخزن و لاگ Workflow دیپلوی را ببینید."
+          echo "Created drift issue."
