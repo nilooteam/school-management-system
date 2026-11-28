@@ -91,7 +91,6 @@ export const NAV: NavItem[] = [
   { href: "/app/campaigns", label: "پویش‌ها", tKey: "nav.campaigns", short: "پویش", icon: Megaphone, roles: ["MANAGER", "DEPUTY", "TEACHER", "PARENT", "STUDENT", "ADMIN", "SUPER_ADMIN"], tint: 3, group: "education" },
   { href: "/app/class-roles", label: "مسئولیت‌های کلاسی", tKey: "nav.classRoles", short: "مسئولیت", icon: UserCheck, roles: ["MANAGER", "DEPUTY", "TEACHER", "ADMIN", "SUPER_ADMIN"], tint: 3, group: "education" },
   { href: "/app/keys-log", label: "دفتر کلیدها", tKey: "nav.keysLog", short: "کلیدها", icon: KeyRound, roles: ["MANAGER", "DEPUTY", "TEACHER", "ADMIN", "SUPER_ADMIN"], tint: 3, group: "admin" },
-  { href: "/app/cleaning", label: "نوبت نظافت", tKey: "nav.cleaning", short: "نظافت", icon: SprayCan, roles: ["MANAGER", "DEPUTY", "TEACHER", "ADMIN", "SUPER_ADMIN"], tint: 3, group: "education" },
   { href: "/app/lost-found", label: "گمشده و پیداشده", tKey: "nav.lostFound", short: "گمشده‌ها", icon: PackageSearch, roles: ["MANAGER", "DEPUTY", "TEACHER", "PARENT", "STUDENT", "ADMIN", "SUPER_ADMIN"], tint: 3, group: "education" },
   { href: "/app/grades", label: "نمرات", tKey: "nav.grades", short: "نمرات", icon: BarChart3, roles: ["MANAGER", "DEPUTY", "TEACHER", "STUDENT", "PARENT"], tint: 0, group: "education" },
   { href: "/app/assignments", label: "تکالیف", tKey: "nav.assignments", short: "تکالیف", icon: NotebookPen, roles: ["MANAGER", "DEPUTY", "TEACHER", "STUDENT", "PARENT"], tint: 1, group: "education" },
