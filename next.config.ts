@@ -38,8 +38,6 @@ const nextConfig: NextConfig = {
   // (Turbopack) build valid for standalone/any-host builds.
   turbopack: {},
   poweredByHeader: false,
-  // Type checking is enforced separately before release.
-  typescript: { ignoreBuildErrors: true },
   // Shrink the module graph the bundler has to hold in memory.
   experimental: {
     optimizePackageImports: ["lucide-react", "recharts", "date-fns"],
