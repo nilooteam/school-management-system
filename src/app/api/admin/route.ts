@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
       ]);
 
       // سلامت راه‌اندازی مدرسه
-      let setupHealth: Array<{ issue: string; detail: string; severity: "HIGH" | "NORMAL" }> = [];
+      const setupHealth: Array<{ issue: string; detail: string; severity: "HIGH" | "NORMAL" }> = [];
       if (schoolId) {
         const [classesNoTeacher, subjectsNoAssign, studentsNoClass, usersNoPhone] = await Promise.all([
           db.class.count({ where: { schoolId, isActive: true, homeroomTeacherId: null } }),
@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
       }
 
       // کیفیت داده
-      let dataQuality: Array<{ issue: string; count: number }> = [];
+      const dataQuality: Array<{ issue: string; count: number }> = [];
       if (schoolId) {
         const [noBirth] = await Promise.all([
           db.student.count({ where: { schoolId, user: { birthDate: null } } }),

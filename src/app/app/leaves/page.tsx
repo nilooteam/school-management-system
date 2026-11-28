@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CalendarOff, Plus, CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { apiGet, apiPost, apiDelete } from "@/lib/client";
-import { faNumber, formatDateFa } from "@/lib/persian";
+import { formatDateFa } from "@/lib/persian";
 import { PageHeader, LoadingBlock, EmptyState , ErrorBox } from "@/components/shared/bits";
 import { Select } from "@/components/shared/pickers";
 import { useLang } from "@/lib/i18n";
@@ -28,7 +28,7 @@ export default function LeavesPage() {
       .then((d) => { setLoadError(""); setLeaves(d.leaves); setKinds(d.kinds); setCanReview(d.canReview); })
       .catch((e) => setLoadError(e instanceof Error ? e.message : t("leaves.khta-dr-bargzary-mrkhsy-ha")))
       .finally(() => setLoading(false));
-  }, []);
+  }, [t]);
   useEffect(load, [load]);
 
   async function submit() {

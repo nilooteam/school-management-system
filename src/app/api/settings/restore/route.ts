@@ -1,5 +1,4 @@
 import { NextRequest } from "next/server";
-import { db } from "@/lib/db";
 import { requireUser, apiOk, apiErr, handleApiError, readJson, audit, ApiError, isDemoUser } from "@/lib/api";
 import { restoreFromPayload } from "@/lib/backup";
 

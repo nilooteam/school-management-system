@@ -31,16 +31,19 @@ export default function LibraryPage() {
   const [dueDays, setDueDays] = useState(14);
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback((query = q) => {
-    setLoading(true);
+  const fetchData = useCallback((query: string) => {
     apiGet<LibData>(`/api/library${query ? `?q=${encodeURIComponent(query)}` : ""}`)
       .then((d) => { setData(d); setLoadError(""); })
       .catch((e) => setLoadError(e instanceof Error ? e.message : t("library.error.load")))
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [t]);
 
-  useEffect(() => { load(""); }, [load]);
+  const load = useCallback((query = q) => {
+    setLoading(true);
+    fetchData(query);
+  }, [q, fetchData]);
+
+  useEffect(() => { fetchData(""); }, [fetchData]);
 
   const searchStudents = useCallback((term: string) => {
     if (term.trim().length < 2) { setStudents([]); return; }

@@ -2,7 +2,7 @@
 
 import { useLang } from "@/lib/i18n";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Save, Loader2, ClipboardCheck, CheckCircle2, XCircle, Clock, FileText, Trash2, HeartPulse } from "lucide-react";
 import { useApi, apiPost, apiDelete } from "@/lib/client";
@@ -53,10 +53,8 @@ export default function AttendancePage() {
   const { data: classesData } = useApi<{ classes: ClassRow[] }>(canTake ? "/api/classes" : null);
   const { data: meFull } = useApi<{ user: { children: Array<{ student: { id: string; user: { firstName: string; lastName: string } } }> } }>(isParent ? "/api/auth/me" : null);
 
-  useEffect(() => {
-    if (canTake && classesData?.classes?.length && !classId) setClassId(classesData.classes[0].id);
-    if (isParent && meFull?.user.children?.length && !childId) setChildId(meFull.user.children[0].student.id);
-  }, [canTake, classesData, classId, isParent, meFull, childId]);
+  if (canTake && classesData?.classes?.length && !classId) setClassId(classesData.classes[0].id);
+  if (isParent && meFull?.user.children?.length && !childId) setChildId(meFull.user.children[0].student.id);
 
   const sheetUrl = canTake && classId ? `/api/attendance?classId=${classId}&date=${date}` : null;
   const { data: sheetData, loading: sheetLoading, error: sheetError, refetch: refetchSheet } = useApi<{ students: SheetStudent[] }>(sheetUrl, [classId, date]);
@@ -64,14 +62,17 @@ export default function AttendancePage() {
   const historyUrl = isStudent ? "/api/attendance" : isParent && childId ? `/api/attendance?studentId=${childId}` : null;
   const { data: historyData, loading: historyLoading, error: historyError } = useApi<{ records: Array<{ id: string; date: string; status: string; note: string | null }> }>(historyUrl, [childId]);
 
-  useEffect(() => {
-    if (!sheetData) return;
-    const s: Record<string, { status: string; note: string }> = {};
-    for (const st of sheetData.students) {
-      s[st.studentId] = { status: st.status ?? "PRESENT", note: st.note ?? "" };
+  const [prevSheetData, setPrevSheetData] = useState(sheetData);
+  if (sheetData !== prevSheetData) {
+    setPrevSheetData(sheetData);
+    if (sheetData) {
+      const s: Record<string, { status: string; note: string }> = {};
+      for (const st of sheetData.students) {
+        s[st.studentId] = { status: st.status ?? "PRESENT", note: st.note ?? "" };
+      }
+      setSheet(s);
     }
-    setSheet(s);
-  }, [sheetData]);
+  }
 
   function setStatus(studentId: string, status: string) {
     setSheet((sh) => ({ ...sh, [studentId]: { status, note: sh[studentId]?.note ?? "" } }));

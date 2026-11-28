@@ -7,7 +7,7 @@ import { useApi, apiPost, apiPatch, apiDelete, apiPut } from "@/lib/client";
 import { useLang } from "@/lib/i18n";
 import { PageHeader, LoadingBlock, ErrorBox, EmptyState, StatusBadge } from "@/components/shared/bits";
 import { useConfirm } from "@/components/shared/pickers";
-import { formatDateTimeFa, relativeTimeFa, faNumber, enDigits } from "@/lib/persian";
+import { formatDateTimeFa, relativeTimeFa, faNumber } from "@/lib/persian";
 
 type Post = {
   id: string;

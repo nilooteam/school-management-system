@@ -68,7 +68,7 @@ export default function BadgesPage() {
       .then((d) => { setBadges(d.badges); setEarned(d.earned); setMyStudentId(d.studentId ?? null); })
       .catch((e) => { toast.error(e instanceof Error ? e.message : t("badges.error.load")); })
       .finally(() => setLoading(false));
-  }, []);
+  }, [t]);
   useEffect(load, [load]);
   useEffect(() => {
     apiGet<{ students: StudentOpt[] }>("/api/students").then((d) => { setStudents(d.students ?? []); setIsStaff(true); }).catch(() => setIsStaff(false));

@@ -7,6 +7,9 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 type DbClient = PrismaClient;
 type DbPath = (string | symbol)[];
 
+/** D1 binding type, taken from the Prisma adapter so no new dependency is needed. */
+type D1Binding = ConstructorParameters<typeof PrismaD1>[0];
+
 const globalForPrisma = globalThis as unknown as {
   localPrisma?: PrismaClient;
 };
@@ -23,7 +26,7 @@ function createLocalClient(): PrismaClient {
 export const getDb = cache((): DbClient => {
   try {
     const { env } = getCloudflareContext();
-    const d1 = (env as unknown as { DB?: any }).DB;
+    const d1 = (env as unknown as { DB?: D1Binding }).DB;
     if (d1) {
       return new PrismaClient({
         adapter: new PrismaD1(d1),
@@ -56,9 +59,9 @@ function createDbProxy(path: DbPath = []): unknown {
     },
     apply(_target, _thisArg, args) {
       return Promise.resolve(getDb()).then((client) => {
-        let parent: any = client;
-        for (const key of path.slice(0, -1)) parent = parent[key as any];
-        const method = parent[path[path.length - 1] as any];
+        let parent: Record<string | symbol, unknown> = client as unknown as Record<string | symbol, unknown>;
+        for (const key of path.slice(0, -1)) parent = parent[key] as Record<string | symbol, unknown>;
+        const method = parent[path[path.length - 1]] as (...args: unknown[]) => unknown;
         return method.apply(parent, args);
       });
     },

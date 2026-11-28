@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Megaphone, CheckCircle2, XCircle, Eye } from "lucide-react";
 import { useApi, apiPost, apiPatch } from "@/lib/client";
@@ -22,10 +22,13 @@ export function SummonsSection({ preset }: { preset: { studentId: string; n: num
   const [reason, setReason] = useState("");
   const [whenText, setWhenText] = useState("");
   const [busy, setBusy] = useState("");
+  const [prevPreset, setPrevPreset] = useState(preset);
 
-  useEffect(() => {
+  // اعمال preset فقط وقتی عوض شده باشد؛ انتخاب دستی کاربر دست‌نخورده می‌ماند
+  if (preset !== prevPreset) {
+    setPrevPreset(preset);
     if (preset?.studentId) setStudentId(preset.studentId);
-  }, [preset]);
+  }
 
   if (!data) return null;
   const isParent = data.students === undefined;

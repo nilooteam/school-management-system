@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { verifyPassword, hashPassword, sessionCookie, signToken, isValidNationalId } from "@/lib/auth";
-import { apiErr, handleApiError, readJson, audit, rateLimit, ipOf, isDemoUser, failGet, failIncr, failReset } from "@/lib/api";
+import { apiErr, handleApiError, readJson, audit, rateLimit, ipOf, failGet, failIncr, failReset } from "@/lib/api";
 import { verifyCaptcha } from "@/lib/captcha";
 import { getSettings } from "@/lib/settings";
 import { signOtpPending, issueOtp } from "@/lib/otp";

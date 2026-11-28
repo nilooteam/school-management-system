@@ -219,7 +219,7 @@ export async function readJson<T = Record<string, unknown>>(req: NextRequest): P
 // ============================================================
 
 /** تبدیل امن به Date — null یعنی نامعتبر (400 با پیام فارسی) */
-export function toDate(v: unknown, name = "تاریخ"): Date | null {
+export function toDate(v: unknown, _name = "تاریخ"): Date | null {
   if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v;
   if (typeof v === "number" && Number.isFinite(v) && v > 0) return new Date(v);
   if (typeof v !== "string" || !v.trim()) return null;

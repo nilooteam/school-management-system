@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   KeyRound, Loader2, IdCard, UserRound, Phone, MapPin, GraduationCap, ShieldCheck,
   Pencil, Send, Clock, CheckCircle2, XCircle, Info, LogOut,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useApi, apiPost, apiPatch } from "@/lib/client";
 import { PageHeader, LoadingBlock, RoleBadge , ErrorBox } from "@/components/shared/bits";
 import { UserAvatar } from "@/components/shared/user-avatar";

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { ClipboardList, Loader2, Plus, Printer, Users, Armchair, IdCard, Trash2 } from "lucide-react";
 import { useApi, apiPost, apiDelete } from "@/lib/client";
-import { PageHeader, LoadingBlock, ErrorBox, EmptyState, StatCard } from "@/components/shared/bits";
+import { PageHeader, LoadingBlock, ErrorBox, EmptyState } from "@/components/shared/bits";
 import { Select, useConfirm } from "@/components/shared/pickers";
 import { MyExamCards } from "@/components/my-exam-cards";
 import { formatDateFa, faNumber } from "@/lib/persian";

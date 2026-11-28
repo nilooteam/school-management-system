@@ -22,33 +22,29 @@ export function PhotoCropper({
   /** blob نهایی + ابعاد نمایش */
   onDone: (blob: Blob) => void;
 }) {
-  const [srcUrl, setSrcUrl] = useState<string | null>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [prevImg, setPrevImg] = useState<HTMLImageElement | null>(null);
   const [dragging, setDragging] = useState(false);
   const [exporting, setExporting] = useState(false);
   const dragStart = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
 
-  // بارگذاری فایل
+  // بارگذاری فایل — ساخت URL موقت و خواندن تصویر؛ setState فقط در onload
   useEffect(() => {
     const url = URL.createObjectURL(file);
-    setSrcUrl(url);
+    const el = new Image();
+    el.onload = () => setImg(el);
+    el.src = url;
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  useEffect(() => {
-    if (!srcUrl) return;
-    const el = new Image();
-    el.onload = () => setImg(el);
-    el.src = srcUrl;
-  }, [srcUrl]);
-
   // بازنشانی موقعیت با بارگذاری تصویر جدید
-  useEffect(() => {
+  if (img !== prevImg) {
+    setPrevImg(img);
     setOffset({ x: 0, y: 0 });
-  }, [img]);
+  }
 
   const clampOffset = useCallback(
     (s: number, o: { x: number; y: number }) => {
@@ -157,7 +153,7 @@ export function PhotoCropper({
           {img && (
              
             <img
-              src={srcUrl ?? undefined}
+              src={img.src}
               alt="پیش‌نمایش برش"
               draggable={false}
               className="absolute max-w-none"

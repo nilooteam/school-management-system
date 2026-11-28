@@ -36,7 +36,6 @@ const eslintConfig = [...nextCoreWebVitals, ...nextTypescript, {
     "no-constant-condition": ["error", { checkLoops: false }],
     "no-duplicate-imports": "error",
     "no-console": "off",
-    "no-debugger": "off",
     "no-empty": "off",
     "no-irregular-whitespace": "off",
     "no-case-declarations": "off",
@@ -48,7 +47,7 @@ const eslintConfig = [...nextCoreWebVitals, ...nextTypescript, {
     "no-useless-escape": "off",
   },
 }, {
-  ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills", "scripts/**"]
+  ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills", "scripts/**", "src/generated/**"]
 }];
 
 export default eslintConfig;

@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { use } from "react";
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ShieldCheck, ShieldX, Sprout } from "lucide-react";
-import { faNumber, formatDateFa } from "@/lib/persian";
+import { formatDateFa } from "@/lib/persian";
 
 type VerifyData = {
   valid: boolean;

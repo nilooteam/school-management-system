@@ -15,12 +15,9 @@ type Portfolio = {
   attendanceRate: number | null;
   strengths: string[];
 };
-type Me = { user: { role: string } };
-
 export default function PortfolioPage() {
   const { t } = useLang();
-  const { data: me } = useApi<Me>("/api/auth/me");
-  const { data, loading, error } = useApi<{ portfolio: Portfolio | null }>("/api/portfolio");
+  const { data, loading, error } = useApi<{ portfolio: Portfolio | null }>(`/api/portfolio`);
   const p = data?.portfolio;
 
   return (

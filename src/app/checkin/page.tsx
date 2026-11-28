@@ -12,16 +12,13 @@ function CheckinInner() {
   const { t } = useLang();
   const params = useSearchParams();
   const token = params.get("t") ?? "";
-  const [state, setState] = useState<State>("checking");
+  const [state, setState] = useState<State>(() => (token ? "checking" : "invalid"));
   const ran = useRef(false);
 
   useEffect(() => {
     if (ran.current) return;
     ran.current = true;
-    if (!token) {
-      setState("invalid");
-      return;
-    }
+    if (!token) return;
     (async () => {
       try {
         const res = await fetch("/api/attendance/school-scan", {

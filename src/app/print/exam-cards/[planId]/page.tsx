@@ -21,14 +21,17 @@ function CardsInner() {
   const params = useParams<{ planId: string }>();
   const [data, setData] = useState<Detail | null>(null);
   const [failed, setFailed] = useState(false);
-  const [session, setSession] = useState(1);
-  const [studentFilter, setStudentFilter] = useState("");
+  const [session, setSession] = useState(() => {
+    if (typeof window === "undefined") return 1;
+    const s = Number(new URLSearchParams(window.location.search).get("session") ?? "1");
+    return s >= 1 ? s : 1;
+  });
+  const [studentFilter, _setStudentFilter] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return new URLSearchParams(window.location.search).get("student") ?? "";
+  });
 
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search);
-    const s = Number(q.get("session") ?? "1");
-    if (s >= 1) setSession(s);
-    setStudentFilter(q.get("student") ?? "");
     (async () => {
       try {
         const student = new URLSearchParams(window.location.search).get("student") ?? "";

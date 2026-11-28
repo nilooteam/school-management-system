@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { requireUser, apiOk, handleApiError, actingSchoolIdFor } from "@/lib/api";
-import { todayKey, jalaliDayOfWeek, jalaliParts } from "@/lib/persian";
+import { todayKey, jalaliParts } from "@/lib/persian";
 
 /* ============================================================
    بهار | تابلوی مدرسه (حالت تلویزیون) — دادهٔ یک‌جای نمایش

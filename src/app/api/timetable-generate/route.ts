@@ -75,7 +75,7 @@ function generateScenario(
         const options: Array<{ d: number; p: number }> = [];
         for (const d of days) for (let p = 1; p <= periods; p++) options.push({ d, p });
         // مرتب‌سازی تصادفی + ترجیح زنگ‌های میانی برای درس‌های اصلی
-        options.sort((a, b) => (rand() - 0.5) || 0);
+        options.sort((_a, _b) => (rand() - 0.5) || 0);
         let chosen: { d: number; p: number } | null = null;
         for (const o of options) {
           const cKey = `${classId}|${o.d}|${o.p}`;
@@ -141,7 +141,7 @@ function generateScenario(
     seen.set(key, (seen.get(key) ?? 0) + 1);
     classDaySubject.add(key);
   }
-  for (const [key, n] of seen) if (n > 2) sameDayViolations += n - 2;
+  for (const [, n] of seen) if (n > 2) sameDayViolations += n - 2;
   const scoreSpread = Math.max(0, 5 - sameDayViolations * 0.5);
 
   // 3) تراکم درس‌های خاص: پخش بودن در روزهای مختلف

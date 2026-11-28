@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ShieldAlert, TrendingUp, Loader2, ChevronLeft, FileText, Activity } from "lucide-react";
+import { ShieldAlert, TrendingUp, Loader2, FileText, Activity } from "lucide-react";
 import { PageHeader, LoadingBlock, ErrorBox, EmptyState, StatCard } from "@/components/shared/bits";
 import { useApi, apiGet } from "@/lib/client";
 import { faNumber, formatDateFa, faDigits } from "@/lib/persian";

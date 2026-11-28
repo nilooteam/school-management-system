@@ -1,8 +1,7 @@
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { requireUser, apiOk, apiErr, handleApiError } from "@/lib/api";
+import { requireUser, apiOk, apiErr, handleApiError, actingSchoolIdFor } from "@/lib/api";
 import { computeRisk, currentPeriod } from "@/lib/risk";
-import { actingSchoolIdFor } from "@/lib/api";
 
 // ============================================================
 // بهار | API موتور هشدار زودهنگام — GET /api/insights
@@ -33,7 +32,6 @@ export async function GET(req: NextRequest) {
       if (!student) return apiErr(404, "دانش‌آموز یافت نشد.", "NOT_FOUND");
 
       // دسترسی: خدماتی فقط مدرسه فعال؛ معلم فقط کلاس خودش
-      const actingSchool = actingSchoolIdFor(req, me);
       const schoolId = me.schoolId ?? actingSchoolIdFor(req, me) ?? student.schoolId;
       const isService = me.role === "SUPER_ADMIN" || me.role === "ADMIN";
       if (!isService && student.schoolId !== schoolId) {

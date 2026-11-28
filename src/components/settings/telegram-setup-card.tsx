@@ -31,19 +31,19 @@ type TgStatus = {
 
 export function TelegramSetupCard({ tokenSaved }: { tokenSaved: boolean }) {
   const [status, setStatus] = useState<TgStatus | null>(null);
-  const [busy, setBusy] = useState<"" | "check" | "connect" | "disconnect">("");
+  // "check" از ابتدا: بارگذاری اولیه دکمه‌ها را قفل و چرخنده را نشان می‌دهد؛ load پس از پایان آن را پاک می‌کند
+  const [busy, setBusy] = useState<"" | "check" | "connect" | "disconnect">("check");
 
-  const load = useCallback(async () => {
-    setBusy("check");
-    try {
-      const d = await apiGet<TgStatus>("/api/telegram/setup");
-      setStatus(d);
-    } catch {
-      setStatus(null);
-    } finally {
-      setBusy("");
-    }
+  // setState فقط در then؛ پس صدازدن آن از افکت مجاز است
+  const load = useCallback(() => {
+    apiGet<TgStatus>("/api/telegram/setup").then(
+      (d) => { setStatus(d); setBusy(""); },
+      () => { setStatus(null); setBusy(""); },
+    );
   }, []);
+
+  // دکمهٔ «بررسی وضعیت» — busy را همگام می‌گذارد، load آن را پس از پایان پاک می‌کند
+  const refresh = () => { setBusy("check"); load(); };
 
   // بارگذاری وضعیت وقتی توکن ذخیره‌شده در دسترس است
   useEffect(() => {
@@ -132,7 +132,7 @@ export function TelegramSetupCard({ tokenSaved }: { tokenSaved: boolean }) {
             قطع وب‌هوک
           </button>
         )}
-        <button className="b-btn b-btn-ghost !text-[12px]" onClick={load} disabled={busy !== ""}>
+        <button className="b-btn b-btn-ghost !text-[12px]" onClick={refresh} disabled={busy !== ""}>
           {busy === "check" ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCcw className="w-4 h-4" />}
           بررسی وضعیت
         </button>

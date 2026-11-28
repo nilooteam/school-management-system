@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requirePermission, requireUser, apiOk, apiErr, handleApiError, readJson, audit, requireSchoolId, isDemoUser } from "@/lib/api";
+import { requirePermission, apiOk, apiErr, handleApiError, readJson, audit, requireSchoolId, isDemoUser } from "@/lib/api";
 
 // ============================================================
 // بهار | عملیات گروهی دانش‌آموزان — انتقال کلاس / تغییر وضعیت / تگ / خونه
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
       const tagKey = String(body.tagKey ?? "").trim();
       if (!tagKey || tagKey.length > 30) return apiErr(400, "کلید تگ الزامی و حداکثر ۳۰ نویسه است.", "BAD_TAG");
       // اگر تگ تعریف‌نشده باشد، به‌صورت خودکار برای مدرسه تعریف می‌شود (سازگار با تگ آزاد نمای ۳۶۰)
-      const tag = await db.tagDef.upsert({
+      await db.tagDef.upsert({
         where: { schoolId_key: { schoolId, key: tagKey } },
         update: {},
         create: { schoolId, key: tagKey, label: tagKey },

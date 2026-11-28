@@ -64,7 +64,6 @@ export async function GET(req: NextRequest) {
     if (!schoolId && !isService) {
       return apiErr(400, "کاربر به مدرسه‌ای متصل نیست.", "NO_SCHOOL");
     }
-    const school = schoolId ? await db.school.findUnique({ where: { id: schoolId }, select: { name: true } }) : null;
     const global = !schoolId; // سوپرادمین بدون پنل مدرسه → کل سامانه
 
     let sheets: ExcelSheet[] = [];

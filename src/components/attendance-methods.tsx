@@ -219,18 +219,41 @@ function SessionCodeCard({ classId }: { classId: string }) {
   const [info, setInfo] = useState<{ code: string; refreshInSec: number } | null>(null);
   const [left, setLeft] = useState(0);
 
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/attendance/session-code?classId=${classId}`);
-      if (!res.ok) return;
-      const j = await res.json();
-      const d = j.data ?? j;
-      setInfo({ code: d.code, refreshInSec: d.refreshInSec });
-      setLeft(d.refreshInSec);
-    } catch { /* ساکت */ }
+  // setState فقط در then؛ پس صدازدن آن از افکت یا رویداد مجاز است
+  const load = useCallback(() => {
+    fetch(`/api/attendance/session-code?classId=${classId}`)
+      .then((res) => {
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
+      .then((j) => {
+        const d = j.data ?? j;
+        setInfo({ code: d.code, refreshInSec: d.refreshInSec });
+        setLeft(d.refreshInSec);
+      })
+      .catch(() => { /* ساکت */ });
   }, [classId]);
 
-  useEffect(() => { load(); }, [load]);
+  // واکشی داخل افکت؛ setState فقط در ادامه‌های ناهمگام (then) رخ می‌دهد،
+  // پس رندرِ زنجیره‌ای ندارد. پرچم cancelled نتیجهٔ واکشیِ قدیمی را که دیر رسیده دور می‌اندازد.
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/attendance/session-code?classId=${classId}`)
+      .then((res) => {
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
+      .then((j) => {
+        if (cancelled) return;
+        const d = j.data ?? j;
+        setInfo({ code: d.code, refreshInSec: d.refreshInSec });
+        setLeft(d.refreshInSec);
+      })
+      .catch(() => { /* ساکت */ });
+    return () => {
+      cancelled = true;
+    };
+  }, [classId]);
   useEffect(() => {
     if (!info) return;
     const iv = setInterval(() => {

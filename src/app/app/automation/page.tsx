@@ -29,7 +29,7 @@ export default function AutomationPage() {
       .then((d) => { setLoadError(""); setRules(d.rules); setLogs(d.logs); setTriggers(d.triggers); setActions(d.actions); })
       .catch((e) => setLoadError(e instanceof Error ? e.message : t("automation.error.load")))
       .finally(() => setLoading(false));
-  }, []);
+  }, [t]);
   useEffect(load, [load]);
 
   async function create() {

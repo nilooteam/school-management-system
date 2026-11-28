@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ClipboardCheck, BarChart3, BellPlus, Send, GraduationCap, Plus,
+  ClipboardCheck, BarChart3, BellPlus, Send, GraduationCap,
   LifeBuoy, ClipboardList, CalendarOff, Handshake, Wrench, Wallet, ListTodo,
   FileCheck, CheckCheck, Sparkles, TrendingUp, TrendingDown, ChevronDown,
   HeartPulse, School as SchoolIcon, Users, MessageCircle, NotebookPen, Vote,
-  Award, Cake, AlertTriangle, CheckCircle2, Info, ArrowLeft, X, Printer, NotebookText,
+  Award, Cake, AlertTriangle, CheckCircle2, ArrowLeft, NotebookText,
   Settings, History, FileQuestion, Megaphone,
 } from "lucide-react";
 import { apiGet } from "@/lib/client";
@@ -468,7 +468,6 @@ function ManagerDashboard({ data, why, setWhy }: { data: Dash; why: string | nul
   const s = data.stats as Record<string, number>;
   const hs = (data.healthScore ?? {}) as Partial<{ academics: number | null; attendance: number | null; finance: number | null; communication: number | null; staffLoad: number | null; overall: number | null }>;
   const trend = (data.attendanceTrend as Array<{ date: string; present: number; total: number }>) ?? [];
-  const gradeByClass = (data.gradeByClass as Array<{ name: string; avg: number | null }>) ?? [];
   const gradeByGrade = (data.gradeByGrade as Array<{ grade: string; avg: number }>) ?? [];
   const risk = (data.riskStudents as Array<{ name: string; class: string; early: number; late: number; drop: number }>) ?? [];
   const todayDetail = data.todayDetail as { absent: Array<{ name: string; class: string }>; late: Array<{ name: string; class: string }>; inSession: Array<{ className: string; subject: string; teacher: string }>; events: unknown[] } | undefined;
@@ -476,7 +475,6 @@ function ManagerDashboard({ data, why, setWhy }: { data: Dash; why: string | nul
   const wc = (data.whatChanged as Record<string, number | null>) ?? {};
   const bdays = (data.birthdays as Array<{ name: string; class: string; days: number }>) ?? [];
   const behavior = (data.behaviorFeed as Array<{ kind: string; reason: string; student: string; at: string }>) ?? [];
-  const announcements = (data.announcements as Array<{ id: string; title: string; createdAt: string }>) ?? [];
 
   return (
     <div className="flex flex-col gap-8">
@@ -678,7 +676,6 @@ function TeacherDashboard({ data }: { data: Dash }) {
   const s = data.stats as Record<string, number>;
   const slots = (data.todaySlots as Array<{ id: string; period: number; class: { name: string }; subject: { name: string } }>) ?? [];
   const assignments = (data.assignments as Array<{ id: string; title: string; dueDate: string; class: { name: string }; subject: { name: string } | null }>) ?? [];
-  const meetings = (data.pendingMeetings as Array<{ id: string; topic: string; requestedBy: { firstName: string; lastName: string } }>) ?? [];
   return (
     <div className="flex flex-col gap-8">
       {/* Quick Actions معلم */}
@@ -832,7 +829,6 @@ function ParentDashboard({ data }: { data: Dash }) {
   const children = (data.children as Array<{ relation: string; studentId: string; student: { name: string; class: string; gpa: number | null; attendanceRate: number | null; absences: number; lates: number; unpaidFees: number; unpaidAmount: number; behaviorPoints: number; nextClass: string | null; homework: number } }>) ?? [];
   const meetings = (data.meetings as Array<{ id: string; topic: string; status: string; slotStart: string; staff: { firstName: string; lastName: string } }>) ?? [];
   const announcements = (data.announcements as Array<{ id: string; title: string; createdAt: string }>) ?? [];
-  const s = data.stats as Record<string, number>;
   return (
     <div className="flex flex-col gap-8">
       {children.length === 0 && (

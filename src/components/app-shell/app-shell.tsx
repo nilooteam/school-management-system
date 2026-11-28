@@ -7,7 +7,7 @@ import Image from "next/image";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeft, Search, Bell, LogOut, KeyRound, Sparkles,
+  ArrowLeft, Search, Bell, LogOut, KeyRound,
   DoorOpen, PanelRightClose, PanelRightOpen, PanelLeftClose, PanelLeftOpen, Menu, X, Settings, Printer, ShieldAlert,
 } from "lucide-react";
 import { apiGet, apiPost } from "@/lib/client";
@@ -94,7 +94,10 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
   const [approvals, setApprovals] = useState(0);
   const [tickets, setTickets] = useState(0);
   const [exiting, setExiting] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  // بارگذاری وضعیت جمع‌شده سایدبار
+  const [collapsed, setCollapsed] = useState(
+    () => typeof window === "undefined" ? false : localStorage.getItem("bahar-sidebar-collapsed") === "1"
+  );
   const [searchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -111,11 +114,6 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
      بستهٔ کشور فعال ماژولش را روشن کرده باشد (ایران) و هم مدرسهٔ مؤثر */
   const shadVisible = country.modules.shad !== false && (user.schoolModules?.shadEnabled !== false);
 
-  // بارگذاری وضعیت جمع‌شده سایدبار
-  useEffect(() => {
-    const saved = localStorage.getItem("bahar-sidebar-collapsed");
-    if (saved === "1") setCollapsed(true);
-  }, []);
   // هویت بصری سرویس (لوگو/لوگوتایپ سفارشی سوپرادمین)
   useEffect(() => {
     let alive = true;
@@ -196,9 +194,11 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
   );
 
   // با هر جابه‌جایی بین صفحه‌ها، منوی موبایل بسته می‌شود
-  useEffect(() => {
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     setMobileNavOpen(false);
-  }, [pathname]);
+  }
 
   // وقتی منوی موبایل باز است، اسکرول بدنه قفل می‌شود
   useEffect(() => {
@@ -256,7 +256,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
   };
 
   /* ─── آیتم سایدبار با کپسول shared-layout ─── */
-  const renderNavIcon = (n: NavItem, active: boolean) => {
+  const renderNavIcon = (n: NavItem, _active: boolean) => {
     const badge = n.badgeKey ? badges[n.badgeKey] : 0;
     return (
       <>
@@ -782,13 +782,16 @@ function ScrollFade({
     setFadeBottom(el.scrollTop + el.clientHeight < el.scrollHeight - 10);
   }, []);
 
+  // کلیدِ سریال‌شدهٔ watch دقیقاً وقتی عوض می‌شود که یکی از مقدارهای
+  // دیده‌شده عوض شده باشد (تک فراخوانِ این کامپوننت فقط مقدارهای
+  // اولیه می‌دهد)؛ پس نیازی به پخش‌کردنِ آرایه در وابستگی‌ها نیست.
+  const watchKey = JSON.stringify(watch ?? []);
   useEffect(() => {
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
     // پس از تغییر چیدمان (جمع‌شدن سایدبار / تغییر فهرست) دوباره بسنج
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [update, ...watch]);
+  }, [update, watchKey]);
 
   return (
     <div className="relative flex-1 min-h-0">
@@ -829,27 +832,56 @@ function NotificationCenter({
   const [filter, setFilter] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const d = await apiGet<{ notifications: NotifItem[]; counts: Record<string, number>; unreadTotal: number }>(
-        `/api/notifications${filter ? `?category=${filter}` : ""}`
-      );
-      setItems(d.notifications);
-      setCounts(d.counts);
-      onCount(d.unreadTotal);
-    } catch { /* خالی */ } finally {
-      setLoading(false);
-    }
+  // setState فقط در then؛ پس صدازدن آن از افکت یا رویداد مجاز است
+  const load = useCallback(() => {
+    apiGet<{ notifications: NotifItem[]; counts: Record<string, number>; unreadTotal: number }>(
+      `/api/notifications${filter ? `?category=${filter}` : ""}`
+    ).then(
+      (d) => {
+        setItems(d.notifications);
+        setCounts(d.counts);
+        onCount(d.unreadTotal);
+        setLoading(false);
+      },
+      () => { setLoading(false); },
+    );
   }, [filter, onCount]);
 
+  // با باز شدن پنل یا تغییر دسته، نشانگر بارگذاری را در مرحلهٔ رندر
+  // روشن می‌کنیم (الگوی رسمی ری‌اکت)، نه داخل افکت؛ load آن را پس از پایان پاک می‌کند
+  const [prevNotifTrigger, setPrevNotifTrigger] = useState({ open, filter });
+  if (open !== prevNotifTrigger.open || filter !== prevNotifTrigger.filter) {
+    setPrevNotifTrigger({ open, filter });
+    if (open) setLoading(true);
+  }
+
+  // واکشی داخل افکت؛ setState فقط در ادامه‌های ناهمگام (then) رخ می‌دهد،
+  // پس رندرِ زنجیره‌ای ندارد. پرچم cancelled نتیجهٔ واکشیِ قدیمی را که دیر رسیده دور می‌اندازد.
   useEffect(() => {
-    if (open) load();
-  }, [open, load]);
+    if (!open) return;
+    let cancelled = false;
+    apiGet<{ notifications: NotifItem[]; counts: Record<string, number>; unreadTotal: number }>(
+      `/api/notifications${filter ? `?category=${filter}` : ""}`
+    ).then(
+      (d) => {
+        if (cancelled) return;
+        setItems(d.notifications);
+        setCounts(d.counts);
+        onCount(d.unreadTotal);
+        setLoading(false);
+      },
+      () => {
+        if (!cancelled) setLoading(false);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [open, filter, onCount]);
 
   // periodic refresh
   useEffect(() => {
-    const id = setInterval(() => { load(); }, 60000);
+    const id = setInterval(() => { setLoading(true); load(); }, 60000);
     return () => clearInterval(id);
   }, [load]);
 
@@ -893,6 +925,7 @@ function NotificationCenter({
           <span className="font-bold text-[16px]" style={{ fontFamily: "var(--font-heading)" }}>{t("shell.notifications")}</span>
           <button
             onClick={async () => {
+              setLoading(true);
               await apiPost("/api/notifications", { all: true }).catch(() => {});
               load();
             }}
@@ -973,20 +1006,32 @@ function UniversalSearch({ open, onClose }: { open: boolean; onClose: () => void
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  // باز شدن پالت: پرس‌وجو و نتایج قبلی پاک می‌شوند
+  const [prevSearchOpen, setPrevSearchOpen] = useState(open);
+  if (open !== prevSearchOpen) {
+    setPrevSearchOpen(open);
     if (open) {
       setQ("");
       setResults([]);
-      setTimeout(() => inputRef.current?.focus(), 60);
     }
+  }
+
+  // تغییر پرس‌وجو: عبارت کوتاه نتایج را پاک و عبارت معتبر نشانگر بارگذاری را روشن می‌کند
+  const [prevQ, setPrevQ] = useState(q);
+  if (q !== prevQ) {
+    setPrevQ(q);
+    if (q.trim().length < 2) setResults([]);
+    else setLoading(true);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const id = setTimeout(() => inputRef.current?.focus(), 60);
+    return () => clearTimeout(id);
   }, [open]);
 
   useEffect(() => {
-    if (q.trim().length < 2) {
-      setResults([]);
-      return;
-    }
-    setLoading(true);
+    if (q.trim().length < 2) return;
     const id = setTimeout(async () => {
       try {
         const d = await apiGet<{ results: SearchResults }>(`/api/search?q=${encodeURIComponent(q.trim())}`);

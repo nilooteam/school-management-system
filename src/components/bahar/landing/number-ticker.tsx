@@ -44,10 +44,7 @@ export function NumberTicker({
   const [display, setDisplay] = React.useState(() => format(value));
 
   React.useEffect(() => {
-    if (reduce) {
-      setDisplay(format(value));
-      return;
-    }
+    if (reduce) return;
     const controls = animate(0, value, {
       duration,
       ease: "easeOut",
@@ -55,6 +52,9 @@ export function NumberTicker({
     });
     return () => controls.stop();
   }, [value, duration, format, reduce]);
+
+  // کاهش حرکت: مقدار نهایی را مستقیم نشان می‌دهد
+  if (reduce && display !== format(value)) setDisplay(format(value));
 
   return <span className={cn("tabular-nums", className)}>{display}</span>;
 }

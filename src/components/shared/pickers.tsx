@@ -193,10 +193,10 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const settle = (v: boolean) => {
+  const settle = useCallback((v: boolean) => {
     state?.resolve(v);
     setState(null);
-  };
+  }, [state]);
 
   useEffect(() => {
     if (!state) return;
@@ -206,8 +206,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state]);
+  }, [state, settle]);
 
   const Icon = state?.danger ? AlertTriangle : Info;
 

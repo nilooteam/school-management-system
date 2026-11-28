@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireUser, requirePermission, apiOk, apiErr, handleApiError, readJson, audit, requireSchoolId, isDemoUser, demoWriteBlock } from "@/lib/api";
 import { hasPermission } from "@/lib/roles";
@@ -161,7 +162,7 @@ export async function POST(req: NextRequest) {
     let skippedStudent = 0;
     // FIX: اعتبارسنجی + خواندن رکوردهای قبلی بیرون، همهٔ نوشتن‌ها در یک batch —
     // خرابی وسط حلقه، رکوردهای قبلی را ذخیره‌شده و بعدی‌ها را گمشده نمی‌گذارد
-    const ops: any[] = [];
+    const ops: Prisma.PrismaPromise<unknown>[] = [];
     const drops: Array<{ studentId: string; drop: number }> = [];
     for (const r of records) {
       if (!r.studentId || !studentIds.has(r.studentId)) { skippedStudent++; continue; }

@@ -31,7 +31,7 @@ function tz(): string {
 }
 
 /** locale کامل برای Intl: «fa-IR-u-ca-persian» (+ nu-latn در حالت لاتین) */
-function displayLocale(opts?: { numeric?: boolean }): string {
+function displayLocale(_opts?: { numeric?: boolean }): string {
   const c = getCountrySync();
   const ext: string[] = [];
   if (c.calendar !== "gregory") ext.push(`ca-${c.calendar}`);

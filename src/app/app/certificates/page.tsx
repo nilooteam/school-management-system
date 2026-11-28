@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Award, Plus, Trash2, QrCode, Ban, Printer, FileCheck2 } from "lucide-react";
+import { Award, Plus, Trash2, Ban, Printer, FileCheck2 } from "lucide-react";
 import { toast } from "sonner";
 import { apiGet, apiPost, apiPatch, apiDelete } from "@/lib/client";
 import { qrSvg } from "@/lib/qr";
@@ -14,7 +14,6 @@ import { Select, useConfirm } from "@/components/shared/pickers";
 
 type Template = { id: string; kind: string; title: string; bodyTemplate: string; footerNote: string | null };
 type Cert = { id: string; title: string; body: string; serial: string; verifyCode: string; issuedAt: string; revokedAt: string | null; kind: string; student: { user: { firstName: string; lastName: string; nationalId: string }; class: { name: string } | null } };
-type CertsData = { templates: unknown[]; certs: Cert[]; students: unknown[]; canRevoke?: boolean };
 type StudentOpt = { id: string; user: { firstName: string; lastName: string }; class: { name: string } | null };
 
 /** QR کوچک چاپی برای استعلام گواهی */
@@ -29,7 +28,7 @@ export default function CertificatesPage() {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [certs, setCerts] = useState<Cert[]>([]);
   const [students, setStudents] = useState<StudentOpt[]>([]);
-  const [kindLabels, setKindLabels] = useState<Record<string, string>>({});
+  const [, setKindLabels] = useState<Record<string, string>>({});
   const [canRevoke, setCanRevoke] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -43,7 +42,7 @@ export default function CertificatesPage() {
       .then((d) => { setLoadError(""); setTemplates(d.templates); setCerts(d.certs); setStudents(d.students); setKindLabels(d.kindLabels); setCanRevoke(Boolean(d.canRevoke)); })
       .catch((e) => { setLoadError(e instanceof Error ? e.message : tr("certificates.loadError")); })
       .finally(() => setLoading(false));
-  }, []);
+  }, [tr]);
   useEffect(load, [load]);
 
   async function issue() {

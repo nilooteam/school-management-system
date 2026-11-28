@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { parseActions } from "@/lib/minutes";
 import { db } from "@/lib/db";
 import { requireUser, apiOk, handleApiError , actingSchoolIdFor } from "@/lib/api";
-import { todayJalali, toJalaliKey, jalaliParts } from "@/lib/persian";
+import { todayJalali } from "@/lib/persian";
 
 /** GET /api/action-center — مرکز اقدامات: همه کارهای در انتظار کاربر در یک نگاه */
 export async function GET(req: NextRequest) {
@@ -15,12 +15,11 @@ export async function GET(req: NextRequest) {
     const items: Array<{ key: string; title: string; description: string; count: number; href: string; severity: "URGENT" | "IMPORTANT" | "NORMAL"; icon: string }> = [];
 
     if (isService && !actingSchoolId) {
-      const [openTickets, pendingChanges, failedOutbox, newBlogComments, newLeads] = await Promise.all([
+      const [openTickets, pendingChanges, failedOutbox, newBlogComments] = await Promise.all([
         db.ticket.count({ where: { status: "OPEN" } }),
         db.profileChangeRequest.count({ where: { status: "PENDING" } }),
         db.shadOutbox.count({ where: { status: "FAILED" } }),
         db.blogComment.count({ where: { approved: false } }),
-        db.schoolLead.count({ where: { status: "NEW" } }),
       ]);
       if (openTickets > 0) items.push({ key: "tickets", title: "تیکت‌های باز پشتیبانی", description: "پاسخ به مدارس", count: openTickets, href: "/app/tickets", severity: "IMPORTANT", icon: "LifeBuoy" });
       if (pendingChanges > 0) items.push({ key: "changes", title: "درخواست‌های تغییر مشخصات", description: "در انتظار تأیید", count: pendingChanges, href: "/app/approvals", severity: "NORMAL", icon: "ClipboardList" });
@@ -30,8 +29,6 @@ export async function GET(req: NextRequest) {
     }
 
     if (!schoolId) return apiOk({ items: [], needsAttention: [] });
-    const school = await db.school.findUnique({ where: { id: schoolId }, select: { managerId: true } });
-
     const isManagerish = me.role === "MANAGER" || me.role === "DEPUTY" || (isService && actingSchoolId);
     const classRows = isManagerish ? await db.class.findMany({ where: { schoolId, isActive: true }, select: { id: true } }) : [];
     const ids = classRows.map((c) => c.id);
@@ -66,12 +63,11 @@ export async function GET(req: NextRequest) {
     }
 
     if (me.role === "TEACHER") {
-      const [missingAtt, pendingMeetings, myTasks, parentMsgs, pendingLeaves] = await Promise.all([
+      const [missingAtt, pendingMeetings, myTasks, parentMsgs] = await Promise.all([
         db.scheduleSlot.findMany({ where: { teacherId: me.id }, select: { classId: true, dayOfWeek: true } }),
         db.meeting.count({ where: { staffId: me.id, status: "PENDING" } }),
         db.task.count({ where: { schoolId, status: { in: ["TODO", "IN_PROGRESS"] }, assigneeId: me.id } }),
         db.message.count({ where: { recipientId: me.id, readAt: null, sender: { role: "PARENT" } } }),
-        db.leaveRequest.count({ where: { userId: me.id, status: "PENDING" } }),
       ]);
       // زنگ‌های امروز بدون ثبت حضور
       const { jalaliDayOfWeek } = await import("@/lib/persian");

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useEffectEvent } from "react"
 import useEmblaCarousel, {
   type UseEmblaCarouselType,
 } from "embla-carousel-react"
@@ -58,14 +59,11 @@ function Carousel({
     },
     plugins
   )
-  const [canScrollPrev, setCanScrollPrev] = React.useState(false)
-  const [canScrollNext, setCanScrollNext] = React.useState(false)
-
-  const onSelect = React.useCallback((api: CarouselApi) => {
-    if (!api) return
-    setCanScrollPrev(api.canScrollPrev())
-    setCanScrollNext(api.canScrollNext())
-  }, [])
+  // توانایی اسکرول از خودِ نمونهٔ امبلا خوانده می‌شود، نه از حالتِ
+  // جداگانه؛ رویدادهای select/reInit فقط یک رندرِ تازه می‌خواهند.
+  const [, setEmblaVersion] = React.useState(0)
+  const canScrollPrev = api?.canScrollPrev() ?? false
+  const canScrollNext = api?.canScrollNext() ?? false
 
   const scrollPrev = React.useCallback(() => {
     api?.scrollPrev()
@@ -88,21 +86,25 @@ function Carousel({
     [scrollPrev, scrollNext]
   )
 
-  React.useEffect(() => {
-    if (!api || !setApi) return
-    setApi(api)
-  }, [api, setApi])
+  const onApiChange = useEffectEvent((nextApi: CarouselApi) => {
+    setApi?.(nextApi)
+  })
 
   React.useEffect(() => {
     if (!api) return
-    onSelect(api)
-    api.on("reInit", onSelect)
-    api.on("select", onSelect)
+    onApiChange(api)
+  }, [api])
+
+  React.useEffect(() => {
+    if (!api) return
+    const bump = () => setEmblaVersion((v) => v + 1)
+    api.on("reInit", bump)
+    api.on("select", bump)
 
     return () => {
-      api?.off("select", onSelect)
+      api?.off("select", bump)
     }
-  }, [api, onSelect])
+  }, [api])
 
   return (
     <CarouselContext.Provider

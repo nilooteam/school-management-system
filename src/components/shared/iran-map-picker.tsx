@@ -33,19 +33,25 @@ export function IranMapPicker({ open, onClose, selection, onChange, title, desc 
 
   // FIX (راند ۱۶): مناطق از پروفایل کشور فعال؛
   // نقشه: از بسته کاستوم (profile.map) یا نقشه داخلی ایران — بدون نقشه: فقط دراپ‌داون
-  const countryCode = getCountrySync().code;
-  const regions = useMemo(() => {
-    const c = getCountrySync();
-    return c.regions.length ? c.regions : IRAN_PROVINCES.map((p) => ({ name: p.fa, center: p.center, counties: p.counties }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [countryCode]);
-  const mapData = useMemo(() => {
-    const c = getCountrySync();
-    if (c.map) return { viewBox: c.map.viewBox, provinces: c.map.provinces.map((pp) => ({ fa: pp.name, en: pp.name, d: pp.d, cx: pp.cx, cy: pp.cy, approxArea: 0 })) };
-    if (c.code === "IR" || c.regions.length === 0) return { viewBox: IRAN_MAP_VIEWBOX, provinces: IRAN_PROVINCE_PATHS };
-    return null; // کشور بدون نقشه → فقط لیست
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [countryCode]);
+  // پروفایل کشور در این نسخه ثابت و فقط ایران است (getCountrySync همیشه
+  // همان شیء را برمی‌گرداند)؛ پس این memoها با همان پروفایل پایدارند.
+  const countryProfile = getCountrySync();
+  const regions = useMemo(
+    () =>
+      countryProfile.regions.length
+        ? countryProfile.regions
+        : IRAN_PROVINCES.map((p) => ({ name: p.fa, center: p.center, counties: p.counties })),
+    [countryProfile]
+  );
+  const mapData = useMemo(
+    () =>
+      countryProfile.map
+        ? { viewBox: countryProfile.map.viewBox, provinces: countryProfile.map.provinces.map((pp) => ({ fa: pp.name, en: pp.name, d: pp.d, cx: pp.cx, cy: pp.cy, approxArea: 0 })) }
+        : countryProfile.code === "IR" || countryProfile.regions.length === 0
+          ? { viewBox: IRAN_MAP_VIEWBOX, provinces: IRAN_PROVINCE_PATHS }
+          : null, // کشور بدون نقشه → فقط لیست
+    [countryProfile]
+  );
     const paths = useMemo(() => (mapData ? mapData.provinces : []), [mapData]);
   const selectedProvinceSet = useMemo(() => {
     // استانی انتخاب‌شده تلقی می‌شود که خودش تیک خورده یا همه شهرستان‌هایش انتخاب شده
@@ -57,7 +63,7 @@ export function IranMapPicker({ open, onClose, selection, onChange, title, desc 
       }
     }
     return s;
-  }, [selection]);
+  }, [selection, regions]);
 
   if (!open) return null;
 

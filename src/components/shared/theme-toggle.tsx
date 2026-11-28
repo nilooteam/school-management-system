@@ -52,7 +52,6 @@ export function ThemeToggle({ size = "sm" }: { size?: "sm" | "md" }) {
 
 /** نمایش وضعیت واقعی تم */
 export function ResolvedThemeDot() {
-  const { resolvedTheme } = useTheme();
   const mounted = useMounted();
   if (!mounted) return null;
   return (

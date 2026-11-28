@@ -10,10 +10,6 @@ import { notifyUser } from "@/lib/notify";
 
 const ROOM_KINDS: Record<string, string> = { CLASSROOM: "کلاس", LAB: "آزمایشگاه", SPORT: "سالن ورزش", HALL: "سالن", CONFERENCE: "سالن همایش", FIELD: "زمین ورزشی", LIBRARY: "کتابخانه", OFFICE: "اداری", OTHER: "سایر" };
 const ASSET_CATS: Record<string, string> = { PROJECTOR: "پروژکتور", LAPTOP: "لپ‌تاپ", COMPUTER: "کامپیوتر", SOUND: "صوتی", LAB: "تجهیز آزمایشگاه", FURNITURE: "مبلمان", OTHER: "سایر" };
-const DOC_KINDS: Record<string, string> = {
-  BIRTH_CERT: "شناسنامه", NATIONAL_ID: "کارت ملی", PHOTO: "عکس پرسنلی", HEALTH_INSURANCE: "بیمه سلامت",
-  PREV_TRANSCRIPT: "کارنامه قبلی", RESIDENCE: "اقامت‌نامه/سند سکونت", GUARDIAN_ID: "مدارک ولی", OTHER: "سایر",
-};
 
 /** GET /api/facilities?kind=... — خواندن */
 export async function GET(req: NextRequest) {

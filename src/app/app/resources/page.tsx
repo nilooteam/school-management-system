@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link2, Plus, Trash2, Youtube, BookOpen, Globe, GraduationCap, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { apiGet, apiPost, apiDelete } from "@/lib/client";
-import { faNumber } from "@/lib/persian";
 import { useLang } from "@/lib/i18n";
 import { PageHeader, LoadingBlock, EmptyState , ErrorBox } from "@/components/shared/bits";
 import { Select } from "@/components/shared/pickers";
@@ -31,7 +30,7 @@ export default function ResourcesPage() {
       .then((d) => { setLoadError(""); setResources(d.resources); setSubjects(d.subjects); })
       .catch((e) => setLoadError(e instanceof Error ? e.message : t("resources.loadError")))
       .finally(() => setLoading(false));
-  }, [filterSubject]);
+  }, [filterSubject, t]);
   useEffect(load, [load]);
   useEffect(() => {
     apiGet<{ user: { role: string } }>("/api/auth/me")
@@ -93,7 +92,7 @@ export default function ResourcesPage() {
       )}
       {resources.length === 0 ? <EmptyState icon={Link2} title={t("resources.empty")} /> : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {resources.map((r, i) => {
+          {resources.map((r) => {
             const k = KINDS[r.kind] ?? KINDS.ARTICLE;
             return (
               <a key={r.id} href={r.url} target="_blank" rel="noreferrer" className="b-card-sm p-4 hover:shadow-md transition-shadow group">

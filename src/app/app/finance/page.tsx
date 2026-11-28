@@ -7,8 +7,7 @@ import { useApi, apiPost, apiPatch, apiDelete } from "@/lib/client";
 import { PageHeader, LoadingBlock, ErrorBox, EmptyState, StatCard } from "@/components/shared/bits";
 import { JalaliDateInput } from "@/components/shared/jalali-date-input";
 import { Select, useConfirm } from "@/components/shared/pickers";
-import { currencyLabel } from "@/lib/persian";
-import { formatDateFa, faNumber, enDigits } from "@/lib/persian";
+import { currencyLabel, formatDateFa, faNumber, enDigits } from "@/lib/persian";
 import { esc } from "@/lib/print-esc";
 import { useLang } from "@/lib/i18n";
 

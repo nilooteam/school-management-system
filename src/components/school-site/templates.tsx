@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import type { LucideIcon } from "lucide-react";
 import {
   MapPin, Phone, Clock, Users, BookOpen, GraduationCap, Newspaper, CalendarDays,
   Send, ChevronLeft, Sparkles, Image as ImageIcon, CheckCircle2, Mail, Landmark,
+  type LucideIcon,
 } from "lucide-react";
 import { formatDateFa, faDigits } from "@/lib/persian";
 import { UserAvatar } from "@/components/shared/user-avatar";

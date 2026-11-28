@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Plus, Trash2, ListTodo, CheckCircle2, Clock, CircleDashed, Calendar, Flag } from "lucide-react";
+import { Plus, Trash2, ListTodo, CheckCircle2, Clock, CircleDashed, Calendar } from "lucide-react";
 import { toast } from "sonner";
 import { apiGet, apiPost, apiPatch, apiDelete } from "@/lib/client";
 import { faNumber, formatDateFa } from "@/lib/persian";
@@ -47,7 +47,7 @@ export default function TasksPage() {
       .then((d) => { setLoadError(""); setTasks(d.tasks); setMembers(d.members); setCanManage(d.canManage); })
       .catch((e) => setLoadError(e instanceof Error ? e.message : tr("tasks.loadError")))
       .finally(() => setLoading(false));
-  }, [mine]);
+  }, [mine, tr]);
   useEffect(load, [load]);
 
   async function create() {

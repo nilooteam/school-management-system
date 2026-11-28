@@ -15,13 +15,6 @@ import { enDigits } from "@/lib/persian";
 import { avatarApiFields } from "@/lib/avatar";
 
 const VALID_ROLES = ["ADMIN", "MANAGER", "DEPUTY", "TEACHER", "STUDENT", "PARENT"];
-const EDITABLE_TEXT_FIELDS = [
-  "firstName", "lastName", "fatherName", "birthPlace", "education",
-  "fieldOfStudy", "jobTitle", "address", "email", "staffCode",
-] as const;
-const EDITABLE_LTR_FIELDS = [
-  "phone", "homePhone", "shadNumber", "postalCode",
-] as const;
 
 /** GET /api/users?role=&q=&schoolId=&includeInactive= — فهرست بر اساس دامنه اختیار */
 export async function GET(req: NextRequest) {

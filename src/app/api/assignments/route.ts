@@ -9,7 +9,6 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const classId = searchParams.get("classId");
     const mine = searchParams.get("mine") === "1";
-    const schoolId = me.schoolId;
 
     if (me.role === "STUDENT") {
       const profile = await db.student.findUnique({ where: { userId: me.id }, select: { id: true, classId: true } });
@@ -109,7 +108,7 @@ export async function POST(req: NextRequest) {
     const cls = await db.class.findUnique({ where: { id: classId } });
     if (!cls || cls.schoolId !== schoolId) return apiErr(404, "کلاس یافت نشد.", "NOT_FOUND");
 
-    let subjectId: string | null = body.subjectId ? String(body.subjectId) : null;
+    const subjectId: string | null = body.subjectId ? String(body.subjectId) : null;
     if (subjectId) {
       const subject = await db.subject.findUnique({ where: { id: subjectId } });
       if (!subject || subject.schoolId !== schoolId) return apiErr(400, "درس نامعتبر است.", "BAD_SUBJECT");

@@ -73,14 +73,51 @@ export function useApi<T>(url: string | null, deps: unknown[] = []) {
     }
   }, [url]);
 
-  useEffect(() => {
+  // با تغییر آدرس یا وابستگی‌ها، وضعیت بارگذاری را در مرحلهٔ رندر
+  // تنظیم می‌کنیم (الگوی رسمی ری‌اکت)، نه داخل افکت؛ دادهٔ قبلی فقط
+  // وقتی کنار می‌رود که آدرس خالی شود، دقیقاً مثل رفتار قبلی.
+  const [prevUrl, setPrevUrl] = useState(url);
+  if (url !== prevUrl) {
+    setPrevUrl(url);
     if (!url) {
       setData(null);
       setLoading(false);
-      return;
+    } else {
+      setLoading(true);
+      setError(null);
     }
-    refetch();
-  }, [url, refetch, ...deps]);
+  }
+  // همهٔ وابستگی‌هایی که فراخوان‌ها می‌دهند مقدارهای اولیه‌اند
+  // (رشته/عدد/بولین)؛ کلیدِ سریال‌شده دقیقاً وقتی عوض می‌شود که
+  // یکی از مقدارها عوض شده باشد.
+  const depsKey = JSON.stringify(deps.map((d) => `${typeof d}:${String(d)}`));
+  const [prevDepsKey, setPrevDepsKey] = useState(depsKey);
+  if (url && depsKey !== prevDepsKey) {
+    setPrevDepsKey(depsKey);
+    setLoading(true);
+    setError(null);
+  }
+
+  // واکشی داخل افکت؛ setState فقط در ادامه‌های ناهمگام (then/catch)
+  // رخ می‌دهد، پس رندرِ زنجیره‌ای ندارد. پرچم cancelled نتیجهٔ
+  // واکشیِ قدیمی را که دیر رسیده دور می‌اندازد.
+  useEffect(() => {
+    if (!url) return;
+    let cancelled = false;
+    request<T>(url)
+      .then((d) => {
+        if (!cancelled) setData(d);
+      })
+      .catch((e) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : "خطا");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [url, depsKey]);
 
   return { data, loading, error, refetch, setData };
 }

@@ -258,7 +258,7 @@ export function CrossFade<T extends string>({
 export function RubberBox({
   children,
   className = "",
-  from = 1,
+  from: _from = 1,
   to = 0.97,
 }: {
   children: ReactNode;

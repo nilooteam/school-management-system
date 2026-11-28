@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useApi, apiPost } from "@/lib/client";
-import { PageHeader, LoadingBlock, ErrorBox } from "@/components/shared/bits";
+import { PageHeader } from "@/components/shared/bits";
 import { Select } from "@/components/shared/pickers";
-import { faNumber } from "@/lib/persian";
 import { useLang } from "@/lib/i18n";
 
 type ClassRow = { id: string; name: string; academicYear: string };

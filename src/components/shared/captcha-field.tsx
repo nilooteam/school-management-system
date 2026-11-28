@@ -22,23 +22,21 @@ export function CaptchaField({
   autoFocus?: boolean;
 }) {
   const [image, setImage] = useState("");
-  const [loading, setLoading] = useState(false);
+  // true از ابتدا: بارگذاری اولیه «در حال دریافت…» را نشان می‌دهد؛ refresh پس از پایان آن را پاک می‌کند
+  const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setFailed(false);
-    try {
-      const d = await apiGet<{ token: string; image: string }>("/api/captcha");
-      setImage(d.image);
-      onChange({ token: d.token, answer: "" });
-    } catch {
-      setFailed(true);
-    } finally {
-      setLoading(false);
-    }
+  // setState فقط در then؛ پس صدازدن آن از افکت مجاز است
+  const refresh = useCallback(() => {
+    apiGet<{ token: string; image: string }>("/api/captcha").then(
+      (d) => { setImage(d.image); onChange({ token: d.token, answer: "" }); setLoading(false); },
+      () => { setFailed(true); setLoading(false); },
+    );
   }, [onChange]);
+
+  // تازه‌سازی با دکمه — نشانگر loading را همگام می‌گذارد، refresh آن را پس از پایان پاک می‌کند
+  const refreshNow = () => { setLoading(true); setFailed(false); refresh(); };
 
   useEffect(() => {
     refresh();
@@ -57,7 +55,7 @@ export function CaptchaField({
       <div className="flex items-stretch gap-2">
         <button
           type="button"
-          onClick={refresh}
+          onClick={refreshNow}
           disabled={loading}
           className="relative shrink-0 rounded-lg overflow-hidden border border-hairline bg-card elev-1 hover:border-spring transition-colors"
           title="کد جدید"
@@ -89,7 +87,7 @@ export function CaptchaField({
       </div>
       <div className="flex items-center justify-between text-[12px] text-stone">
         <span>حروف و ارقام انگلیسی تصویر را وارد کنید</span>
-        <button type="button" onClick={refresh} className="font-bold text-spring-deep hover:underline shrink-0">
+        <button type="button" onClick={refreshNow} className="font-bold text-spring-deep hover:underline shrink-0">
           کد جدید
         </button>
       </div>

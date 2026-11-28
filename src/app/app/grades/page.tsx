@@ -2,7 +2,7 @@
 
 import { useLang } from "@/lib/i18n";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Save, Loader2, BarChart3, CalendarClock, TrendingUp, Users, NotebookPen, Lock, LockOpen, Undo2, ClipboardList } from "lucide-react";
 import { useApi, apiPost, apiPut, apiPatch } from "@/lib/client";
@@ -60,20 +60,16 @@ export default function GradesPage() {
     canEnter && role !== "TEACHER" ? "/api/subjects" : null
   );
 
-  useEffect(() => {
-    if (canEnter && role !== "TEACHER" && classesData?.classes?.length && !classId) {
-      setClassId(classesData.classes[0].id);
-    }
-    // معلم: اولین کلاسِ تدریس‌شده به‌صورت پیش‌فرض انتخاب شود
-    if (canEnter && role === "TEACHER" && teachingData?.assignments?.length && !classId) {
-      setClassId(teachingData.assignments[0].class.id);
-    }
-  }, [canEnter, role, classesData, teachingData, classId]);
+  if (canEnter && role !== "TEACHER" && classesData?.classes?.length && !classId) {
+    setClassId(classesData.classes[0].id);
+  }
+  // معلم: اولین کلاسِ تدریس‌شده به‌صورت پیش‌فرض انتخاب شود
+  if (canEnter && role === "TEACHER" && teachingData?.assignments?.length && !classId) {
+    setClassId(teachingData.assignments[0].class.id);
+  }
 
   const { data: meFull } = useApi<{ user: { children: Array<{ student: { id: string; user: { firstName: string; lastName: string } } }> } }>(isParent ? "/api/auth/me" : null);
-  useEffect(() => {
-    if (isParent && meFull?.user.children?.length && !childId) setChildId(meFull.user.children[0].student.id);
-  }, [isParent, meFull, childId]);
+  if (isParent && meFull?.user.children?.length && !childId) setChildId(meFull.user.children[0].student.id);
 
   const bookUrl = canEnter && classId && subjectId ? `/api/grades?classId=${classId}&subjectId=${subjectId}&term=${term}` : null;
   const { data: bookData, loading: bookLoading, error: bookError, refetch: refetchBook } = useApi<{ students: Array<{ id: string; user: { firstName: string; lastName: string } }>; grades: GradeRecord[]; history: GradeHistoryEntry[] }>(bookUrl, [classId, subjectId, term]);
@@ -85,14 +81,17 @@ export default function GradesPage() {
   const monthlyUrl = isStudent ? "/api/grades/monthly" : isParent && childId ? `/api/grades/monthly?studentId=${childId}` : null;
   const { data: monthlyData, loading: monthlyLoading, error: monthlyError } = useApi<{ months: MonthRow[]; student: { name: string; className: string | null } | null }>(monthlyUrl, [childId]);
 
-  useEffect(() => {
-    if (!bookData) return;
-    const s: Record<string, string> = {};
-    for (const g of bookData.grades.filter((x) => x.kind === kind)) {
-      s[g.studentId] = String(g.score);
+  const [prevBook, setPrevBook] = useState<{ data: typeof bookData; kind: string }>({ data: bookData, kind });
+  if (bookData !== prevBook.data || kind !== prevBook.kind) {
+    setPrevBook({ data: bookData, kind });
+    if (bookData) {
+      const s: Record<string, string> = {};
+      for (const g of bookData.grades.filter((x) => x.kind === kind)) {
+        s[g.studentId] = String(g.score);
+      }
+      setScores(s);
     }
-    setScores(s);
-  }, [bookData, kind]);
+  }
 
   /** نمره معتبر؟ (۰ تا ۲۰ — اعشار مجاز، ارقام فارسی پذیرفته می‌شود) */
   const parseScore = (raw: string | undefined): number | null => {

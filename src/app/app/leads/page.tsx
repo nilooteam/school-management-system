@@ -5,7 +5,7 @@ import { CheckCheck, Phone, UserRound, CalendarDays } from "lucide-react";
 import { useApi, apiPatch } from "@/lib/client";
 import { PageHeader, LoadingBlock, ErrorBox, EmptyState, StatCard } from "@/components/shared/bits";
 import { Select } from "@/components/shared/pickers";
-import { formatDateTimeFa, relativeTimeFa, faNumber } from "@/lib/persian";
+import { relativeTimeFa } from "@/lib/persian";
 import { useLang } from "@/lib/i18n";
 
 type Lead = {

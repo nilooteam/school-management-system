@@ -7,7 +7,7 @@ import { DoorOpen, Wrench, Laptop, Users2, PackageSearch, Plus, Trash2, QrCode, 
 import { toast } from "sonner";
 import { apiGet, apiPost, apiPatch, apiDelete } from "@/lib/client";
 import { faNumber, formatDateFa, formatTimeFa } from "@/lib/persian";
-import { PageHeader, LoadingBlock, EmptyState, ErrorBox } from "@/components/shared/bits";
+import { PageHeader, LoadingBlock, ErrorBox } from "@/components/shared/bits";
 import { Select } from "@/components/shared/pickers";
 import { useLang } from "@/lib/i18n";
 
@@ -45,28 +45,44 @@ function FacilitiesInner() {
   const [showNew, setShowNew] = useState("");
   const [form, setForm] = useState<Record<string, string>>({});
 
-  const load = useCallback(() => {
+  // واکشی تب جاری؛ هیچ setState هم‌زمانی ندارد (همه داخل then/catch/finally) تا
+  // فراخوانی آن از افکت خطای react-hooks نگیرد. به‌روزرسانی‌ها تابعی‌اند تا
+  // نیازی به خواندن stateهای فهرست نباشد و وابستگی‌ها فقط [tab, t] بمانند.
+  const fetchTab = useCallback(() => {
     const kind = tab === "rooms" ? "rooms" : tab;
-    setLoading(true);
-    setLoadError("");
     // FIX (راند ۱۶): تب اتاق/رزرو هم فهرست تجهیزات را می‌گیرد — انتخاب «رزرو تجهیزات» قبلاً خالی بود
     if (kind === "rooms") {
       // firefighting fetch — نتیجه بعداً می‌رسد و state را پر می‌کند
-      apiGet<Record<string, unknown>>("/api/facilities?kind=assets").then((d2) => { setAssets((d2.assets as Asset[]) ?? assets); }).catch(() => {});
+      apiGet<Record<string, unknown>>("/api/facilities?kind=assets").then((d2) => { setAssets((prev) => (d2.assets as Asset[]) ?? prev); }).catch(() => {});
     }
     apiGet<Record<string, unknown>>(`/api/facilities?kind=${kind}`).then((d) => {
-      setRooms((d.rooms as Room[]) ?? rooms);
-      setBookings((d.bookings as Booking[]) ?? bookings);
-      setAssets((d.assets as Asset[]) ?? assets);
-      setTickets((d.tickets as MaintTicket[]) ?? tickets);
+      setRooms((prev) => (d.rooms as Room[]) ?? prev);
+      setBookings((prev) => (d.bookings as Booking[]) ?? prev);
+      setAssets((prev) => (d.assets as Asset[]) ?? prev);
+      setTickets((prev) => (d.tickets as MaintTicket[]) ?? prev);
       setOverdueCount((d.overdueCount as number) ?? 0);
-      setVisitors((d.visitors as Visitor[]) ?? visitors);
-      setLostItems((d.lostItems as LostItem[]) ?? lostItems);
+      setVisitors((prev) => (d.visitors as Visitor[]) ?? prev);
+      setLostItems((prev) => (d.lostItems as LostItem[]) ?? prev);
     }).catch((e) => {
       setLoadError(e instanceof Error ? e.message : t("facilities.khta-dr-bargzary-dadh-ha"));
     }).finally(() => setLoading(false));
-  }, [tab]);
-  useEffect(load, [load]);
+  }, [tab, t]);
+
+  // بارگذاری مجدد پس از ایجاد/ویرایش/حذف (از event handler فراخوانی می‌شود)
+  const load = () => {
+    setLoading(true);
+    setLoadError("");
+    fetchTab();
+  };
+  useEffect(() => { fetchTab(); }, [fetchTab]);
+
+  // تعویض تب: نشانگر بارگذاری را هم‌زمان با تغییر تب روشن می‌کند (قبلاً در load بود)
+  const switchTab = (key: string) => {
+    if (key === tab) return;
+    setTab(key);
+    setLoading(true);
+    setLoadError("");
+  };
 
   async function create(kind: string) {
     try {
@@ -89,7 +105,7 @@ function FacilitiesInner() {
       <PageHeader title={t("facilities.mdyryt-amkanat-mdrsh")} desc={t("facilities.ataq-ha-tjhyzat-tamyrat-mhman-ha-v-ashyay-gmshdh-hmh-dr-ykja")} />
       <div role="tablist" className="flex gap-1.5 mb-6 overflow-x-auto b-scroll pb-1">
         {TABS.map((tb) => (
-          <button role="tab" aria-selected={tab === tb.key} key={tb.key} onClick={() => setTab(tb.key)} className={`b-pill-tab ${tab === tb.key ? "b-pill-tab-active" : ""}`}>
+          <button role="tab" aria-selected={tab === tb.key} key={tb.key} onClick={() => switchTab(tb.key)} className={`b-pill-tab ${tab === tb.key ? "b-pill-tab-active" : ""}`}>
             <tb.icon className="w-3.5 h-3.5" /> {t(tb.tkey)}
             {tb.key === "maintenance" && overdueCount > 0 && <span className="b-badge b-badge-critical !text-xs !px-1.5">{faNumber(overdueCount)}</span>}
           </button>

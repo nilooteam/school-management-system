@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Handshake, Plus, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Handshake, Plus, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { apiGet, apiPost } from "@/lib/client";
-import { faNumber, formatDateFa, formatTimeFa } from "@/lib/persian";
+import { formatDateFa, formatTimeFa } from "@/lib/persian";
 import { PageHeader, LoadingBlock, ErrorBox, EmptyState } from "@/components/shared/bits";
 import { Select } from "@/components/shared/pickers";
 import { useLang } from "@/lib/i18n";
@@ -37,7 +37,7 @@ export default function MeetingsPage() {
       .then((d) => { setMeetings(d.meetings); setStaff(d.staff); setMyKids(d.myKids); })
       .catch((e) => setError(e instanceof Error ? e.message : t("meetings.error.load")))
       .finally(() => setLoading(false));
-  }, []);
+  }, [t]);
   useEffect(load, [load]);
 
   // پاسخ فقط توسط کارمند مربوطه یا مدیر مدرسه

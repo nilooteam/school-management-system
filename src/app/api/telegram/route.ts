@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { timingSafeEqual } from "crypto";
+import { timingSafeEqual, randomBytes } from "crypto";
 import { db } from "@/lib/db";
 import { apiOk, apiErr, handleApiError, readJson, demoWriteBlock } from "@/lib/api";
 import { getSettings } from "@/lib/settings";
-import { randomBytes } from "crypto";
 import { handleBotAction, type BotAction } from "@/lib/telegram-core";
 
 /* ============================================================

@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { FileBarChart, Upload, Download, History, CheckCircle2, XCircle, AlertTriangle, CalendarClock, Play, Trash2 } from "lucide-react";
+import { Upload, Download, History, CheckCircle2, AlertTriangle, CalendarClock, Play, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { apiGet, apiPost, apiPatch, apiDelete } from "@/lib/client";
 import { faNumber, formatDateFa } from "@/lib/persian";
@@ -40,12 +40,16 @@ function ReportsInner() {
   const [schedForm, setSchedForm] = useState({ kind: "DAILY_DIGEST", schedule: "DAILY", dayOfWeek: 0, hour: 8, audience: "MANAGERS" });
   const [schedBusy, setSchedBusy] = useState(false);
 
-  const load = useCallback(() => {
+  const fetchData = useCallback(() => {
     apiGet<{ jobs: ImportJob[] }>("/api/imports").then((d) => setJobs(d.jobs)).catch(() => { /* داده ثانویه — بی‌صدا */ });
     apiGet<{ classes: ClassOpt[] }>("/api/classes").then((d) => setClasses(d.classes ?? [])).catch(() => { /* داده ثانویه — بی‌صدا */ });
-    setLoading(false);
   }, []);
-  useEffect(load, [load]);
+
+  const load = useCallback(() => {
+    fetchData();
+    setLoading(false);
+  }, [fetchData]);
+  useEffect(() => { fetchData(); }, [fetchData]);
 
   async function validate() {
     if (!csv.trim()) { toast.error(t("reports.toast.pasteCsv")); return; }
@@ -109,6 +113,7 @@ function ReportsInner() {
     try { await apiDelete(`/api/reports/schedule?id=${id}`); loadSchedules(); } catch (e) { toast.error(e instanceof Error ? e.message : t("common.errorShort")); }
   }
 
+  if (loading) setLoading(false);
   if (loading) return <LoadingBlock />;
   return (
     <div>

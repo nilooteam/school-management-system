@@ -1,8 +1,9 @@
 import { NextRequest } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { hashPassword, generatePassword, isValidShadNumber, isValidNationalId } from "@/lib/auth";
 import { requireUser, apiOk, apiErr, handleApiError, readJson, audit, ApiError, isDemoUser, actingSchoolIdFor } from "@/lib/api";
-import { ROLE_LABELS, hasPermission } from "@/lib/roles";
+import { hasPermission } from "@/lib/roles";
 import { avatarApiFields } from "@/lib/avatar";
 import { deliverCredentials } from "@/lib/shad";
 import { enDigits } from "@/lib/persian";
@@ -113,7 +114,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
     // FIX: ویرایش کاربر + پرونده + پیوندهای ولی + بازنشانی رمز در یک batch —
     // خرابی وسط راه، پروفایل نیمه‌به‌روز نمی‌گذارد (خواندن‌ها بیرون از batch می‌مانند)
-    const profileOps: any[] = [];
+    const profileOps: Prisma.PrismaPromise<unknown>[] = [];
     // ── مدیریت اولیا ──
     let addedParent: Record<string, unknown> | null = null;
     const removeParentIds = (body as Record<string, unknown>).removeParentIds;

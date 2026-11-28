@@ -9,7 +9,7 @@ import { useLang } from "@/lib/i18n";
 import { PageHeader, LoadingBlock, ErrorBox, EmptyState, StatCard, StatusBadge } from "@/components/shared/bits";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Select, useConfirm } from "@/components/shared/pickers";
-import { faNumber, enDigits, STUDENT_STATUS_LABELS, formatDateFa } from "@/lib/persian";
+import { faNumber, enDigits, STUDENT_STATUS_LABELS } from "@/lib/persian";
 
 type ClassRow = { id: string; name: string; grade: string; field: string | null };
 type ParentRow = { studentId: string; parentUserId: string; relation: string; isPrimary: boolean; parentUser: { id: string; nationalId: string; firstName: string; lastName: string; phone: string | null; shadNumber: string | null; jobTitle: string | null } };
@@ -63,14 +63,14 @@ export default function StudentsPage() {
 
   const { data: classesData } = useApi<{ classes: ClassRow[] }>("/api/classes");
   const { data: housesData } = useApi<{ houses: HouseRow[] }>("/api/houses");
-  const { data: viewsData, refetch: refetchViews } = useApi<{ views: SavedViewRow[] }>("/api/saved-views?page=students", [viewsRefresh]);
+  const { data: viewsData } = useApi<{ views: SavedViewRow[] }>("/api/saved-views?page=students", [viewsRefresh]);
   const studentsUrl = `/api/students?${classId ? `classId=${classId}&` : ""}${q ? `q=${encodeURIComponent(q)}&` : ""}`;
   const { data, loading, error, refetch } = useApi<{ students: StudentRow[] }>(studentsUrl, [classId, q]);
 
   const classOptions = classesData?.classes ?? [];
   const houseOptions = housesData?.houses ?? [];
   const savedViews = viewsData?.views ?? [];
-  const students = data?.students ?? [];
+  const students = useMemo(() => data?.students ?? [], [data]);
 
   function set(k: string, v: string) {
     setForm((f) => ({ ...f, [k]: v }));
@@ -301,7 +301,7 @@ export default function StudentsPage() {
       withShad: students.filter((s) => s.user.shadNumber).length,
       parents: new Set(students.flatMap((s) => s.parents.map((p) => p.parentUserId))).size,
     };
-  }, [data]);
+  }, [students]);
 
   /* راند ۱۸: شاد اختیاری — فیلدها/آمار فقط وقتی دیده می‌شوند که مدرسه فعال کرده باشد */
   const { user: shellUser } = useShellUser();

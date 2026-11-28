@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { requireUser, apiOk, apiErr, handleApiError, readJson, audit, ApiError, isDemoUser, rateLimit, demoWriteBlock} from "@/lib/api";
+import { requireUser, apiOk, apiErr, handleApiError, readJson, audit, isDemoUser, rateLimit, demoWriteBlock} from "@/lib/api";
 import { avatarApiFields } from "@/lib/avatar";
 
 export const MAX_MESSAGE_LEN = 400;

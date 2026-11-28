@@ -32,7 +32,7 @@ export default function SeatingPage() {
     setSeats(data.layout.seats ?? {});
   }
 
-  const students = data?.students ?? [];
+  const students = useMemo(() => data?.students ?? [], [data]);
   const byId = useMemo(() => new Map(students.map((s) => [s.id, s])), [students]);
   const seated = useMemo(() => new Set(Object.values(seats)), [seats]);
   const unseated = students.filter((s) => !seated.has(s.id));

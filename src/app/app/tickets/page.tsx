@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { LifeBuoy, Plus, Loader2, Send, CheckCircle2, RotateCcw, XCircle, Clock, Trash2 } from "lucide-react";
+import { LifeBuoy, Plus, Loader2, Send, CheckCircle2, RotateCcw, XCircle, Trash2 } from "lucide-react";
 import { useApi, apiPost, apiPatch, apiDelete } from "@/lib/client";
-import { PageHeader, LoadingBlock, ErrorBox, EmptyState, StatusBadge } from "@/components/shared/bits";
+import { PageHeader, LoadingBlock, ErrorBox, EmptyState } from "@/components/shared/bits";
 import { Select } from "@/components/shared/pickers";
 import { formatDateTimeFa, relativeTimeFa, faNumber } from "@/lib/persian";
 import { useLang } from "@/lib/i18n";

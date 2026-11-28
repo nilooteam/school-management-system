@@ -153,7 +153,6 @@ export default function ShadPage() {
   const pendingCount = outbox?.outbox.filter((o) => o.status === "QUEUED").length ?? 0;
   const shadDisabled = status?.shadEnabled === false;
   const isInternal = status?.mode === "INTERNAL";
-  const isExternal = status?.mode === "EXTERNAL";
 
   return (
     <div className="flex flex-col gap-6">

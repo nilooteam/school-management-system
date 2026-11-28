@@ -41,13 +41,20 @@ export default function GatePassesPage() {
   }, []);
   useEffect(() => { load(date); }, [load, date]);
 
+  const shouldClearHits = !open || !data?.staff || studentTerm.trim().length < 2;
+  const [prevShouldClearHits, setPrevShouldClearHits] = useState(shouldClearHits);
+  if (shouldClearHits !== prevShouldClearHits) {
+    setPrevShouldClearHits(shouldClearHits);
+    if (shouldClearHits) setStudentHits([]);
+  }
+
   useEffect(() => {
-    if (!open || !data?.staff || studentTerm.trim().length < 2) { setStudentHits([]); return; }
+    if (shouldClearHits) return;
     const t = setTimeout(() => {
       apiGet<{ students: MyStudent[] }>(`/api/students?q=${encodeURIComponent(studentTerm.trim())}`).then((d) => setStudentHits(d.students ?? [])).catch(() => setStudentHits([]));
     }, 300);
     return () => clearTimeout(t);
-  }, [open, data?.staff, studentTerm]);
+  }, [shouldClearHits, studentTerm]);
 
   async function decide(p: Pass, status: string) {
     setBusy(p.id);

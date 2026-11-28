@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import {
-  Plus, Search, KeyRound, Pencil, Send, Loader2, ShieldCheck, UserRoundX, Eye,
-  Trash2, CheckCircle2, UsersRound, Building2, IdCard, Loader, Copy,
+  Plus, Search, KeyRound, Pencil, Send, Loader2, ShieldCheck, UserRoundX,
+  Trash2, CheckCircle2, Building2, IdCard, Copy,
 } from "lucide-react";
 import { useApi, apiPost, apiPatch, apiDelete } from "@/lib/client";
 import { PageHeader, LoadingBlock, ErrorBox, EmptyState, RoleBadge, StatusBadge } from "@/components/shared/bits";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import {
-  PERMISSION_CATALOG, SERVICE_PERMISSION_GROUPS, ALL_SERVICE_PERMISSIONS,
+  PERMISSION_CATALOG, SERVICE_PERMISSION_GROUPS,
 } from "@/lib/roles";
 
 const ROLE_TKEY: Record<string, string> = {
@@ -72,8 +72,6 @@ type Me = {
     actingSchool: { id: string; name: string; shadEnabled?: boolean } | null;
   };
 };
-
-const GENDERS: Record<string, string> = { MALE: "پسر", FEMALE: "دختر" };
 
 const emptyForm = {
   role: "TEACHER", nationalId: "", firstName: "", lastName: "", fatherName: "", gender: "",
@@ -138,7 +136,7 @@ export default function UsersPage() {
       { value: "TEACHER", label: t("dashboard.teachers") },
       { value: "PARENT", label: t("students.parents.title") },
     ];
-  }, [isService]);
+  }, [isService, t]);
 
   const url = `/api/users?${role ? `role=${role}&` : ""}${q ? `q=${encodeURIComponent(q)}&` : ""}${includeInactive ? "includeInactive=1&" : ""}`;
   const { data, loading, error, refetch } = useApi<{ users: UserRow[] }>(url, [role, q, includeInactive]);
@@ -295,8 +293,6 @@ export default function UsersPage() {
 
   // فیلتر فیلدهای ویرایش بر اساس نقش هدف
   const editIsStaff = editing && ["MANAGER", "DEPUTY", "TEACHER"].includes(editRole);
-  const editIsStudent = editing && editRole === "STUDENT";
-  const editIsParent = editing && editRole === "PARENT";
   const editIsAdminRole = editing && editRole === "ADMIN";
 
   const filteredGroups = SERVICE_PERMISSION_GROUPS.filter(

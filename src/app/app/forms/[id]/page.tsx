@@ -45,11 +45,14 @@ export default function FormDetailPage() {
   }, []);
 
   // پرکردن پاسخ قبلی همان فرزند
-  useEffect(() => {
-    if (!data || data.staff) return;
-    const prev = data.mine.find((m) => m.studentId === studentId) ?? data.mine[0];
-    setAnswers(prev ? { ...prev.answers } : {});
-  }, [data, studentId]);
+  const [prevFormData, setPrevFormData] = useState<{ data: StaffData | AudienceData | null; studentId: string }>({ data, studentId });
+  if (data !== prevFormData.data || studentId !== prevFormData.studentId) {
+    setPrevFormData({ data, studentId });
+    if (data && !data.staff) {
+      const prev = data.mine.find((m) => m.studentId === studentId) ?? data.mine[0];
+      setAnswers(prev ? { ...prev.answers } : {});
+    }
+  }
 
   async function submit() {
     if (!data || data.staff) return;

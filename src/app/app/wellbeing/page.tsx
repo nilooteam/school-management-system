@@ -1,10 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { HeartPulse, Frown, Meh, Smile, Laugh, Send, Loader2, AlertTriangle, Heart } from "lucide-react";
 import { PageHeader, LoadingBlock, ErrorBox, EmptyState, StatCard } from "@/components/shared/bits";
-import { useApi } from "@/lib/client";
-import { apiGet, apiPost } from "@/lib/client";
+import { useApi, apiPost } from "@/lib/client";
 import { toast } from "sonner";
 import { faNumber, faDigits, formatDateFa } from "@/lib/persian";
 import { useLang } from "@/lib/i18n";
@@ -70,7 +69,7 @@ function StudentCheckin() {
     } finally {
       setSaving(false);
     }
-  }, [mood, note, refetch]);
+  }, [mood, note, refetch, t]);
 
   if (loading && !data) return <LoadingBlock label={t("wellbeing.loading.today")} />;
   if (error) return <ErrorBox message={typeof error === "string" ? error : t("common.error.load")} />;
@@ -162,7 +161,7 @@ function StaffView() {
   const { t } = useLang();
   const [days, setDays] = useState(14);
   const { data, loading, error, refetch } = useApi<StaffData>(`/api/wellbeing?days=${days}`, [days]);
-  const [confirmNote, setConfirmNote] = useState<string | null>(null);
+  const [confirmNote, _setConfirmNote] = useState<string | null>(null);
 
   if (loading && !data) return <LoadingBlock label={t("wellbeing.loading.school")} />;
   if (error) return <ErrorBox message={typeof error === "string" ? error : t("common.error.load")} />;

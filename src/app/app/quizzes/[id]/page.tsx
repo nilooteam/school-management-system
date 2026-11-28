@@ -36,15 +36,19 @@ export default function QuizDetailPage() {
   const [remain, setRemain] = useState<number | null>(null);
   const submittedRef = useRef(false);
 
-  const load = useCallback(() => {
-    setLoading(true);
+  const fetchData = useCallback(() => {
     apiGet<Detail>(`/api/quizzes/${id}`)
       .then((d) => { setData(d); setLoadError(""); })
       .catch((e) => setLoadError(e instanceof Error ? e.message : t("quizzes.loadError")))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, t]);
 
-  useEffect(() => { load(); }, [load]);
+  const load = useCallback(() => {
+    setLoading(true);
+    fetchData();
+  }, [fetchData]);
+
+  useEffect(() => { fetchData(); }, [fetchData]);
 
   const attempt = data?.attempt ?? null;
   const inProgress = !!attempt && !attempt.submittedAt;
@@ -63,11 +67,11 @@ export default function QuizDetailPage() {
       submittedRef.current = false;
       toast.error(e instanceof Error ? e.message : t("quizzes.detail.toast.submitError"));
     } finally { setBusy(false); }
-  }, [answers, id, load]);
+  }, [answers, id, load, t]);
 
   // شمارش معکوس از لحظهٔ شروع
   useEffect(() => {
-    if (!inProgress || !data) { setRemain(null); return; }
+    if (!inProgress || !data) return;
     const deadline = new Date(attempt!.startedAt).getTime() + data.quiz.durationMin * 60000;
     const tick = () => {
       const left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
@@ -78,6 +82,8 @@ export default function QuizDetailPage() {
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
   }, [inProgress, data, attempt, submit]);
+
+  if ((!inProgress || !data) && remain !== null) setRemain(null);
 
   async function start() {
     setBusy(true);

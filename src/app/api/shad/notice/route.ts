@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { requireUser, requirePermission, apiOk, apiErr, handleApiError, readJson, audit, isDemoUser } from "@/lib/api";
+import { requirePermission, apiOk, apiErr, handleApiError, readJson, audit, isDemoUser } from "@/lib/api";
 import { shadSendMessage, shadStatus } from "@/lib/shad";
 
 /** POST /api/shad/notice — ارسال اطلاع کوتاه به یک شماره شاد */

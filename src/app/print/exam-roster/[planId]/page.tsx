@@ -20,12 +20,13 @@ function RosterInner() {
   const params = useParams<{ planId: string }>();
   const [data, setData] = useState<Detail | null>(null);
   const [failed, setFailed] = useState(false);
-  const [session, setSession] = useState(1);
+  const [session, setSession] = useState(() => {
+    if (typeof window === "undefined") return 1;
+    const s = Number(new URLSearchParams(window.location.search).get("session") ?? "1");
+    return s >= 1 ? s : 1;
+  });
 
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search);
-    const s = Number(q.get("session") ?? "1");
-    if (s >= 1) setSession(s);
     (async () => {
       try {
         const res = await fetch(`/api/exam-seats?id=${params.planId}`);

@@ -11,7 +11,7 @@ import { LoadingBlock, EmptyState, RoleBadge, ErrorBox } from "@/components/shar
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { useShellUser } from "@/components/app-shell/app-shell";
 import type { AvatarParams } from "@/lib/avatar";
-import { relativeTimeFa, formatTimeFa, formatDateFa, faNumber, enDigits } from "@/lib/persian";
+import { relativeTimeFa, formatTimeFa, formatDateFa, faNumber } from "@/lib/persian";
 import { ROLE_ORDER } from "@/lib/roles";
 import { useLang } from "@/lib/i18n";
 
@@ -65,16 +65,13 @@ export default function MessagesPage() {
 
   const { data: threadsData, error: threadsError, refetch: refetchThreads } = usePolling<{ threads: Thread[] }>("/api/messages/threads", 6000);
   const { data: contactsData, error: contactsError } = useApi<{ contacts: Contact[] }>("/api/messages/contacts");
-  const { data: chatData, error: chatError, refetch: refetchChat, setData: setChatData } = usePolling<{ messages: Msg[]; other: Contact; maxLen: number }>(
+  const { data: chatData, error: chatError, refetch: refetchChat } = usePolling<{ messages: Msg[]; other: Contact; maxLen: number }>(
     active ? `/api/messages?withUserId=${active.id}` : null,
     5000
   );
 
   const threads = threadsData?.threads ?? [];
-  const contacts = (contactsData?.contacts ?? []).filter((c) =>
-    q ? `${c.firstName} ${c.lastName}`.includes(q) : true
-  );
-  const messages = chatData?.messages ?? [];
+  const messages = useMemo(() => chatData?.messages ?? [], [chatData?.messages]);
 
   /* راند ۱۸: دسته‌بندی مخاطبین دیالوگ «گفتگوی جدید» بر اساس نقش + جستجو */
   const contactGroups = useMemo(() => {
@@ -99,14 +96,14 @@ export default function MessagesPage() {
       }
     }
     return groups;
-  }, [contactsData, contactQ]);
+  }, [contactsData, contactQ, t]);
 
   // اسکرول به پایین
   useEffect(() => {
     if (messages.length > 0) {
       bottomRef.current?.scrollIntoView({ behavior: messages.length > 30 ? "auto" : "smooth" });
     }
-  }, [chatData?.messages?.length, active?.id]);
+  }, [messages.length, active?.id]);
 
   useEffect(() => {
     if (active && chatData?.other) {

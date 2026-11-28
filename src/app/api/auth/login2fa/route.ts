@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { verifyPassword, sessionCookie, signToken } from "@/lib/auth";
+import { sessionCookie, signToken } from "@/lib/auth";
 import { apiErr, handleApiError, readJson, audit, rateLimit, ipOf, failGet, failIncr, failReset } from "@/lib/api";
 import { verifyPendingToken, verifyTotp, consumeBackupCode } from "@/lib/twofactor";
 import { verifyCaptcha } from "@/lib/captcha";

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { FileQuestion, Loader2, Send, CheckCircle2, XCircle, Clock3, Megaphone } from "lucide-react";
+import { Loader2, Send, CheckCircle2, XCircle, Clock3, Megaphone } from "lucide-react";
 import { useApi, apiPost, apiPatch } from "@/lib/client";
 import { SummonsSection } from "@/components/summons-section";
 import { PageHeader, LoadingBlock, ErrorBox, EmptyState } from "@/components/shared/bits";
@@ -28,16 +28,18 @@ export default function ExcusesPage() {
   const [texts, setTexts] = useState<Record<string, string>>({});
   const [busyKey, setBusyKey] = useState("");
   const [tab, setTab] = useState<"PENDING" | "ALL">("PENDING");
-  const [summonPreset, setSummonPreset] = useState<{ studentId: string; n: number } | null>(null);
+  const [summonPreset, setSummonPreset] = useState<{ studentId: string; n: number } | null>(() => {
+    if (typeof window === "undefined") return null;
+    const sid = new URLSearchParams(window.location.search).get("summon");
+    return sid ? { studentId: sid, n: Date.now() } : null;
+  });
 
   // لینک «احضار ولی» از پنل پیگیری غیبت‌های مکرر: ?summon=<studentId>
   useEffect(() => {
-    const sid = new URLSearchParams(window.location.search).get("summon");
-    if (sid) {
-      setSummonPreset({ studentId: sid, n: Date.now() });
+    if (summonPreset) {
       document.getElementById("summons")?.scrollIntoView({ behavior: "smooth" });
     }
-  }, []);
+  }, [summonPreset]);
   const staff = useApi<ExcusesData>(tab === "ALL" ? "/api/absence-excuses?status=ALL" : null);
 
   if (loading) return <LoadingBlock />;

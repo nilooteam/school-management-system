@@ -372,8 +372,6 @@ export async function GET(req: NextRequest) {
         for (const v of perStudent.values()) { s += v.early.s + v.late.s; w += v.early.w + v.late.w; }
         return w > 0 ? s / w : null;
       })();
-      const behaviorPos = behaviorFeed.filter((b) => b.kind === "POSITIVE").length;
-      const behaviorNeg = behaviorFeed.length - behaviorPos;
       const staffLoad = slotsNow.length ? Math.min(100, Math.round((slotsNow.length / Math.max(1, teachers)) * 100)) : 50;
       // ⚠ دادهٔ غایب = null (و در UI «—») — قبلاً مقادیر ۷۰/۸۵/۸۵ ساختگی نمایش داده می‌شد
       const parts: Array<number | null> = [

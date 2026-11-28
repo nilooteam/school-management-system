@@ -47,7 +47,7 @@ function EngagementInner() {
         if (d.suggestions) setSuggestions(d.suggestions);
         setCanManage(d.canManage);
       }).catch((e) => setLoadError(e instanceof Error ? e.message : t("engagement.error.load"))).finally(() => setLoading(false));
-  }, [tab]);
+  }, [tab, t]);
   useEffect(load, [load]);
 
   async function createPoll() {
@@ -89,7 +89,7 @@ function EngagementInner() {
   const [housesError, setHousesError] = useState("");
   const loadHouses = useCallback(() => {
     apiGet<{ houses: HouseRow[] }>("/api/houses").then((d) => { setHousesError(""); setHouses(d.houses); }).catch((e) => setHousesError(e instanceof Error ? e.message : t("engagement.error.houses"))).finally(() => setHousesLoaded(true));
-  }, []);
+  }, [t]);
   useEffect(() => { if (tab === "houses") loadHouses(); }, [tab, loadHouses]);
 
   async function createHouse() {

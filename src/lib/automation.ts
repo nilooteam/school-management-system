@@ -1,6 +1,5 @@
 import { currencyLabel } from "@/lib/persian";
 import { db } from "@/lib/db";
-import { notifyUser } from "@/lib/notify";
 
 /* ============================================================
    بهار | موتور اتوماسیون — تریگر/اکشن سبک

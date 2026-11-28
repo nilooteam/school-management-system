@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 
 /* ============================================================
    بهار | دسترس‌پذیری به‌عنوان قابلیت محصول
@@ -36,10 +36,9 @@ export function applyA11y(s: A11ySettings) {
   el.dataset.a11yMotion = s.reduceMotion ? "reduce" : "auto";
 }
 
-function loadA11y(): A11ySettings {
+function parseA11y(raw: string | null): A11ySettings {
+  if (!raw) return DEFAULT_A11Y;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_A11Y;
     const parsed = JSON.parse(raw) as Partial<A11ySettings>;
     return {
       size: ["small", "normal", "large", "xlarge"].includes(String(parsed.size)) ? (parsed.size as A11ySize) : "normal",
@@ -52,26 +51,66 @@ function loadA11y(): A11ySettings {
   }
 }
 
+// تنظیم‌ها در localStorage زندگی می‌کنند و با useSyncExternalStore
+// خوانده می‌شوند؛ پس هیچ setStateای داخل افکت لازم نیست. عکسِ
+// خوانده‌شده کش می‌شود تا getSnapshot همیشه همان ارجاع را برگرداند.
+let cachedSettings: A11ySettings = DEFAULT_A11Y;
+let cachedRaw: string | null = null;
+const a11yListeners = new Set<() => void>();
+
+function readA11ySnapshot(): A11ySettings {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    raw = null;
+  }
+  if (raw === cachedRaw) return cachedSettings;
+  cachedRaw = raw;
+  cachedSettings = parseA11y(raw);
+  return cachedSettings;
+}
+
+function getA11yServerSnapshot(): A11ySettings {
+  return DEFAULT_A11Y;
+}
+
+function subscribeA11y(onChange: () => void) {
+  a11yListeners.add(onChange);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === STORAGE_KEY || e.key === null) onChange();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    a11yListeners.delete(onChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function emitA11yChange() {
+  a11yListeners.forEach((cb) => cb());
+}
+
 const A11yContext = createContext<{ settings: A11ySettings; update: (patch: Partial<A11ySettings>) => void }>({
   settings: DEFAULT_A11Y,
   update: () => {},
 });
 
 export function AccessibilityProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<A11ySettings>(DEFAULT_A11Y);
+  const settings = useSyncExternalStore(subscribeA11y, readA11ySnapshot, getA11yServerSnapshot);
   useEffect(() => {
-    const loaded = loadA11y();
-    setSettings(loaded);
-    applyA11y(loaded);
+    applyA11y(settings);
+  }, [settings]);
+  const update = useCallback((patch: Partial<A11ySettings>) => {
+    const next = { ...readA11ySnapshot(), ...patch };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      /* ذخیرهٔ محلی در دسترس نیست */
+    }
+    applyA11y(next);
+    emitA11yChange();
   }, []);
-  const update = (patch: Partial<A11ySettings>) => {
-    setSettings((prev) => {
-      const next = { ...prev, ...patch };
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ذخیرهٔ محلی در دسترس نیست */ }
-      applyA11y(next);
-      return next;
-    });
-  };
   return <A11yContext.Provider value={{ settings, update }}>{children}</A11yContext.Provider>;
 }
 

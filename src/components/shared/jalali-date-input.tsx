@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays } from "lucide-react";
 import {
-  JALALI_MONTHS,
   calendarParts,
   calendarToDate,
   calendarMonthNames,

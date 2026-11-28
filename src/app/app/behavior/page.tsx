@@ -36,7 +36,7 @@ export default function BehaviorPage() {
       .then((d) => { setRecords(d.records); setReasons(d.reasons); setError(null); })
       .catch((e) => setError(e instanceof Error ? e.message : t("behavior.error.load")))
       .finally(() => setLoading(false));
-  }, [kind]);
+  }, [kind, t]);
   useEffect(load, [load]);
 
   useEffect(() => {
@@ -63,8 +63,6 @@ export default function BehaviorPage() {
   const canDelete = records.length > 0; // کاربرد: نمایش سرصفحه حذف
   if (loading) return <LoadingBlock />;
   if (error) return <ErrorBox message={error} />;
-  const positives = records.filter((r) => r.kind === "POSITIVE");
-  const negatives = records.filter((r) => r.kind === "NEGATIVE");
   // آمار کل رکوردها — نه برش فیلترشده (قبلاً با فیلتر «تشویق‌ها» بقیهٔ کارت‌ها صفر می‌شدند)
   const allRecords = (allData?.records ?? records).filter((r) => r.kind === "POSITIVE" || r.kind === "NEGATIVE");
   const allPositives = allRecords.filter((r) => r.kind === "POSITIVE");

@@ -89,10 +89,6 @@ const FIELD_TO_OPTIONS: Record<keyof AvatarParams, keyof AvatarOptions> = {
   bodyColor: "bodyColors", accessoriesColor: "accessoryColors", bgColor: "bgColors",
 };
 
-function isHex6(v: unknown): v is string {
-  return typeof v === "string" && /^[0-9A-Fa-f]{6}$/.test(v);
-}
-
 /** پیکربندی را نسبت به گزینه‌های معتبر پاک‌سازی می‌کند؛ مقادیر نامعتبر با پیش‌فرض جایگزین می‌شوند. خروجی همیشه یک آواتار کامل معتبر است. */
 export function sanitizeAvatarParams(raw: unknown, options: AvatarOptions = FALLBACK_OPTIONS): AvatarParams | null {
   if (!raw || typeof raw !== "object") return null;

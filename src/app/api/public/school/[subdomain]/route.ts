@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { apiOk, apiErr, handleApiError, readJson, ApiError } from "@/lib/api";
+import { apiOk, handleApiError, readJson, ApiError } from "@/lib/api";
 import { defaultSiteConfig, parseSiteConfig, templateOf, resolvePalette } from "@/lib/school-site";
 import { enDigits } from "@/lib/persian";
 import { avatarApiFields } from "@/lib/avatar";

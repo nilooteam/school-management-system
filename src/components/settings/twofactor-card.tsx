@@ -26,12 +26,12 @@ export function TwoFactorCard() {
   const [disableCode, setDisableCode] = useState("");
   const [copied, setCopied] = useState("");
 
-  const loadStatus = useCallback(async () => {
-    try {
-      const d = await apiPost<{ enabled: boolean; hasSecret: boolean; backupRemaining: number }>("/api/auth/2fa", { action: "status" });
-      setStatus(d);
-      setPhase(d.enabled ? "enabled" : "idle");
-    } catch { /* ساکت */ }
+  // setState فقط در then؛ پس صدازدن آن از افکت مجاز است
+  const loadStatus = useCallback(() => {
+    apiPost<{ enabled: boolean; hasSecret: boolean; backupRemaining: number }>("/api/auth/2fa", { action: "status" }).then(
+      (d) => { setStatus(d); setPhase(d.enabled ? "enabled" : "idle"); },
+      () => {},
+    );
   }, []);
 
   useEffect(() => { loadStatus(); }, [loadStatus]);
@@ -125,7 +125,6 @@ export function TwoFactorCard() {
         <div className="grid md:grid-cols-[auto_1fr] gap-5 items-start">
           {/* QR */}
           <div className="b-card-sm !rounded-2xl p-3 bg-white w-fit mx-auto">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={setup.qrSvg} alt="QR برای اپ احرازگر" className="w-44 h-44" />
           </div>
           <div className="flex flex-col gap-3">

@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Settings, HardDriveDownload, Download, Trash2, Upload, Loader2, Palette,
   Shield, CheckCircle2, RefreshCcw, FileJson, Smartphone, Monitor } from "lucide-react";
 import { useApi, apiPut, apiDelete } from "@/lib/client";
-import { PageHeader, LoadingBlock, ErrorBox, EmptyState, StatusBadge } from "@/components/shared/bits";
+import { PageHeader, LoadingBlock, ErrorBox } from "@/components/shared/bits";
 import { Markdown } from "@/components/shared/markdown";
 import { OtpCard } from "@/components/settings/otp-card";
 import { TelegramSetupCard } from "@/components/settings/telegram-setup-card";
@@ -61,11 +61,11 @@ type SettingsResponse = {
 export default function SettingsPage() {
   const { t } = useLang();
   const { data, loading, error, refetch } = useApi<SettingsResponse>("/api/settings");
-  const [tab, setTab] = useState<"general" | "backup" | "design">("general");
-  useEffect(() => {
+  const [tab, setTab] = useState<"general" | "backup" | "design">(() => {
+    if (typeof window === "undefined") return "general";
     const q = new URLSearchParams(window.location.search).get("tab");
-    if (q === "general" || q === "backup" || q === "design") setTab(q);
-  }, []);
+    return q === "general" || q === "backup" || q === "design" ? q : "general";
+  });
   const [form, setForm] = useState<Settings | null>(null);
   const [saving, setSaving] = useState(false);
   const [backingUp, setBackingUp] = useState(false);

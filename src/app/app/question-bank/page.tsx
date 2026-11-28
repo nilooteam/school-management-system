@@ -39,7 +39,7 @@ export default function QuestionBankPage() {
       .then((d) => { setLoadError(""); setQuestions(d.questions); setSubjects(d.subjects); })
       .catch((e) => setLoadError(e instanceof Error ? e.message : t("questionBank.loadError")))
       .finally(() => setLoading(false));
-  }, [filters]);
+  }, [filters, t]);
   useEffect(load, [load]);
 
   async function submit() {

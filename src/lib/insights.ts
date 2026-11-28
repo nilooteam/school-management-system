@@ -1,4 +1,3 @@
-import { db } from "@/lib/db";
 import { enDigits } from "@/lib/persian";
 
 /* ============================================================
@@ -59,7 +58,6 @@ export function attendancePatterns(attendance: Array<{ date: string; status: str
     const [y, m, d] = a.date.split("-").map(Number);
     if (!y || !m || !d) continue;
     // تبدیل شمسی به روز هفته از طریق Date میلادی تقریبی: از Intl
-    const dt = new Date(Date.UTC(2000 + (y - 1400), (m - 1), d));
     // راه دقیق‌تر: خود تاریخ شمسی را با jalaliToDate تبدیل کنیم — اینجا از کلید رشته استفاده ساده می‌کنیم
     // تقریب کافی برای الگو: شماره روز ماه روند هفتگی دارد
     weekdayCount.set(a.date, (weekdayCount.get(a.date) ?? 0) + 1);

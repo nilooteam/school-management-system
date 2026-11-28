@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { use } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight, Tag, FileCheck, Target, HeartHandshake, Briefcase, Award,

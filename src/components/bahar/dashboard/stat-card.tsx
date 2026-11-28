@@ -9,8 +9,7 @@
  * lucide-only). Server-safe: no client directive needed.
  */
 
-import type { LucideIcon } from "lucide-react";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
 
 import { faCurrency, faGrouped, faPercent } from "@/components/bahar/format";
 import { cn } from "@/lib/utils";

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Sprout, Home, LogIn, Compass } from "lucide-react";
+import { Sprout, Home, LogIn } from "lucide-react";
 
 export const metadata = {
   title: "صفحه پیدا نشد | بهار",

@@ -1,7 +1,8 @@
 import { NextRequest } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { hashPassword, generatePassword, isValidNationalId, isValidShadNumber } from "@/lib/auth";
-import { requireUser, apiOk, apiErr, handleApiError, readJson, audit, ApiError, isDemoUser, actingSchoolIdFor } from "@/lib/api";
+import { requireUser, apiOk, apiErr, handleApiError, readJson, audit, isDemoUser, actingSchoolIdFor } from "@/lib/api";
 import {
   ROLE_LABELS, PERMISSION_CATALOG, ALL_SERVICE_PERMISSIONS,
   parsePermissions, hasPermission,
@@ -243,7 +244,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     }
 
     // FIX: سلب مدیریت + ویرایش کاربر + ارتقای مدیر در یک batch — خرابی وسط راه مدیر بی‌مدرسه/مدرسه بی‌مدیر نمی‌سازد
-    const userOps: any[] = [];
+    const userOps: Prisma.PrismaPromise<unknown>[] = [];
     if (managedSchoolId) userOps.push(db.school.update({ where: { id: managedSchoolId }, data: { managerId: null } }));
     userOps.push(db.user.update({ where: { id }, data }));
     // اگر به مدیر ارتقا یافته و مدرسه مشخص شده، متصل شود
@@ -322,7 +323,7 @@ export async function DELETE(req: NextRequest, ctx: Ctx) {
     // اگر مدیر مدرسه است، مدرسه‌اش آزاد شود (داخل تراکنش — راند ۱۶)
     // FIX: همهٔ حذف‌ها در یک batch تراکنش — خرابی وسط راه کاربر نیمه‌حذف‌شده نمی‌سازد
     const studentPre = await db.student.findUnique({ where: { userId: user.id } });
-    const ops: any[] = [];
+    const ops: Prisma.PrismaPromise<unknown>[] = [];
       ops.push(db.school.updateMany({ where: { managerId: user.id }, data: { managerId: null } }));
 
       // رکوردهای مستقیم

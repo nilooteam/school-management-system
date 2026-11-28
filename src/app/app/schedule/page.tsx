@@ -2,7 +2,7 @@
 
 import { useLang } from "@/lib/i18n";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Save, CalendarDays, Loader2, Sparkles, Wand2, X } from "lucide-react";
 import { useApi, apiPut, apiPost } from "@/lib/client";
@@ -55,18 +55,14 @@ export default function SchedulePage() {
   // FIX (راند ۱۶): نمای والد — انتخاب فرزند (API از قبل ?childId= را پشتیبانی می‌کند)
   const [childId, setChildId] = useState("");
   const { data: meFull } = useApi<{ user: { children: Array<{ student: { id: string; user: { firstName: string; lastName: string } } }> } }>(isParent ? "/api/auth/me" : null);
-  useEffect(() => {
-    if (isParent && meFull?.user.children?.length && !childId) setChildId(meFull.user.children[0].student.id);
-  }, [isParent, meFull, childId]);
+  if (isParent && meFull?.user.children?.length && !childId) setChildId(meFull.user.children[0].student.id);
 
   // انتخاب کلاس پیش‌فرض
-  useEffect(() => {
-    if (isStudent && me?.user.studentProfile?.class) {
-      setClassId(me.user.studentProfile.class.id);
-    } else if (!isStudent && !isTeacher && !isParent && classesData?.classes?.length && !classId) {
-      setClassId(classesData.classes[0].id);
-    }
-  }, [me, classesData, isStudent, classId]);
+  if (isStudent && me?.user.studentProfile?.class) {
+    setClassId(me.user.studentProfile.class.id);
+  } else if (!isStudent && !isTeacher && !isParent && classesData?.classes?.length && !classId) {
+    setClassId(classesData.classes[0].id);
+  }
 
   const url = isTeacher
     ? "/api/schedule"
@@ -75,14 +71,17 @@ export default function SchedulePage() {
       : classId ? `/api/schedule?classId=${classId}` : null;
   const { data, loading, error, refetch } = useApi<{ slots: Slot[]; scope?: string }>(url, [classId, childId]);
 
-  useEffect(() => {
-    if (!data) return;
-    const map: Record<string, { subjectId: string; teacherId: string }> = {};
-    for (const s of data.slots) {
-      map[`${s.dayOfWeek}-${s.period}`] = { subjectId: s.subjectId ?? "", teacherId: s.teacherId ?? "" };
+  const [prevData, setPrevData] = useState(data);
+  if (data !== prevData) {
+    setPrevData(data);
+    if (data) {
+      const map: Record<string, { subjectId: string; teacherId: string }> = {};
+      for (const s of data.slots) {
+        map[`${s.dayOfWeek}-${s.period}`] = { subjectId: s.subjectId ?? "", teacherId: s.teacherId ?? "" };
+      }
+      setSlotsMap(map);
     }
-    setSlotsMap(map);
-  }, [data]);
+  }
 
   const { data: subjectsData } = useApi<{ subjects: Array<{ id: string; name: string }> }>(canEdit ? "/api/subjects" : null);
   const { data: teachersData } = useApi<{ users: Array<{ id: string; firstName: string; lastName: string }> }>(canEdit ? "/api/users?role=TEACHER" : null);
@@ -94,7 +93,7 @@ export default function SchedulePage() {
       return child ? `${t("common.class")} ${child.student.user.firstName} ${child.student.user.lastName}` : "";
     }
     return classesData?.classes.find((c) => c.id === classId)?.name ?? "";
-  }, [me, classesData, classId, isParent, meFull, childId]);
+  }, [me, classesData, classId, isParent, meFull, childId, isStudent, t]);
 
   function setSlot(day: number, period: number, field: "subjectId" | "teacherId", value: string) {
     setSlotsMap((m) => ({

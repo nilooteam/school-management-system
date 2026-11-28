@@ -124,7 +124,6 @@ export async function handleBotAction(body: BotAction): Promise<BotResponse> {
       };
     }
     const cmd = body.cmd ?? "help";
-    const school = me.schoolId ? await db.school.findUnique({ where: { id: me.schoolId } }) : null;
 
     if (cmd === "me") {
       return {

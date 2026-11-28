@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Inbox, AlertTriangle } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { Loader2, Inbox, AlertTriangle, type LucideIcon } from "lucide-react";
 import { faNumber } from "@/lib/persian";
 import { useLang } from "@/lib/i18n";
 

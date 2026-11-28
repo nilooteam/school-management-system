@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CalendarClock, UserRoundX, Sparkles, Repeat } from "lucide-react";
+import { CalendarClock, UserRoundX, Sparkles } from "lucide-react";
 import { apiGet } from "@/lib/client";
 import { faNumber, formatDateFa } from "@/lib/persian";
 import { PageHeader, LoadingBlock, EmptyState, ErrorBox } from "@/components/shared/bits";
@@ -27,15 +27,14 @@ export default function SubstitutionsPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
-  const load = useCallback((d: string) => {
-    setLoading(true);
+  const fetchData = useCallback((d: string) => {
     apiGet<SubData>(`/api/substitutions?date=${d}`)
       .then((res) => { setData(res); setLoadError(""); })
       .catch((e) => setLoadError(e instanceof Error ? e.message : t("substitutions.khta-dr-bargzary")))
       .finally(() => setLoading(false));
-  }, []);
+  }, [t]);
 
-  useEffect(() => { load(date); }, [load, date]);
+  useEffect(() => { fetchData(date); }, [fetchData, date]);
 
   const totalSlots = data?.absences.reduce((s, a) => s + a.slots.length, 0) ?? 0;
 

@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, School, Users, GraduationCap, BookOpen, LibraryBig,
+  LayoutDashboard, Users, GraduationCap, BookOpen, LibraryBig,
   CalendarDays, ClipboardCheck, BarChart3, NotebookPen, Sparkles, BellRing,
   MessageCircle, Send, History, UserRound, Baby, Settings, Newspaper,
   LifeBuoy, ClipboardList, Wallet, Globe, CheckCheck, DoorOpen, Award,
@@ -7,12 +7,12 @@ import {
   Zap, Wrench, Vote, ScrollText, FileBarChart, ShieldAlert, HeartPulse,
   Home, MessagesSquare, Coins, SlidersHorizontal, Building2, FileUp,
   Repeat,
-  FileText, Video, Armchair, MessageSquareText, Landmark,
-  CalendarSync, MessageSquare, UserPlus, Network, Trophy,
+  FileText, Video, Armchair, MessageSquareText,
+  CalendarSync, MessageSquare, UserPlus, Trophy,
   Compass, MonitorPlay, Flame, Album, Terminal, Accessibility, FlaskConical, Puzzle,
-  Eye, NotebookText, Bot, FileSignature, Package, FileBadge, BookMarked, PackageSearch, Cake, ShieldCheck, Lock, Sunrise, Megaphone, UserCheck, KeyRound, Target, BookCopy, Medal, HandHeart, PhoneCall, Scale, PackagePlus, Printer, CalendarPlus, Library, ArrowLeftRight, Clock, Podcast,
+  Eye, NotebookText, Bot, FileSignature, Package, FileBadge, PackageSearch, Cake, ShieldCheck, Lock, Sunrise, Megaphone, UserCheck, KeyRound, Target, BookCopy, Medal, HandHeart, PhoneCall, Scale, PackagePlus, Printer, CalendarPlus, Library, Clock, Podcast,
+  type LucideIcon,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 
 // ============================================================
 // بهار | فهرست ناوبری مشترک — سایدبار دسکتاپ + لانچر موبایل

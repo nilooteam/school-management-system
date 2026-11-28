@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireUser, apiOk, apiErr, handleApiError, readJson, audit, actingSchoolIdFor, demoWriteBlock } from "@/lib/api";
 
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest) {
       where: { id: { in: plans.map((p) => p.fromClassId) }, schoolId },
       select: { id: true, name: true, grade: true, academicYear: true },
     });
-    const fromMap = new Map<string, any>(fromClasses.map((c) => [c.id, c]));
+    const fromMap = new Map<string, (typeof fromClasses)[number]>(fromClasses.map((c) => [c.id, c]));
     let moved = 0;
     let graduated = 0;
     let created = 0;
@@ -93,7 +94,7 @@ export async function POST(req: NextRequest) {
           results.push({ fromClassId: plan.fromClassId, status: "moved", moved: students.length });
         } else {
           const targetId = crypto.randomUUID();
-          const ops: any[] = [db.class.create({ data: { id: targetId, schoolId, name, grade, academicYear: toYear } })];
+          const ops: Prisma.PrismaPromise<unknown>[] = [db.class.create({ data: { id: targetId, schoolId, name, grade, academicYear: toYear } })];
           if (students.length) ops.push(db.student.updateMany({ where: { id: { in: students.map((s) => s.id) } }, data: { classId: targetId } }));
           await db.$transaction(ops);
           created++;

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Bot, Loader2, Plus, Trash2, RefreshCw, Link2, Unlink, ExternalLink, Send } from "lucide-react";
+import { Loader2, Plus, Trash2, RefreshCw, Link2, Unlink, ExternalLink, Send } from "lucide-react";
 import { useApi, apiPost, apiPatch, apiDelete } from "@/lib/client";
 import { PageHeader, LoadingBlock, ErrorBox, EmptyState } from "@/components/shared/bits";
 import { faNumber } from "@/lib/persian";

@@ -42,8 +42,7 @@ export default function QuizzesPage() {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(() => {
-    setLoading(true);
+  const fetchData = useCallback(() => {
     apiGet<{ quizzes: Array<QuizStaff & QuizStudent> }>("/api/quizzes")
       .then((d) => {
         const list = d.quizzes ?? [];
@@ -53,9 +52,14 @@ export default function QuizzesPage() {
       })
       .catch((e) => setLoadError(e instanceof Error ? e.message : t("quizzes.loadError")))
       .finally(() => setLoading(false));
-  }, []);
+  }, [t]);
 
-  useEffect(() => { load(); }, [load]);
+  const load = useCallback(() => {
+    setLoading(true);
+    fetchData();
+  }, [fetchData]);
+
+  useEffect(() => { fetchData(); }, [fetchData]);
 
   function openNew() {
     setShowNew(true);
