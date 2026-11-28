@@ -59,22 +59,19 @@ export function useApi<T>(url: string | null, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(!!url);
   const [error, setError] = useState<string | null>(null);
-  const urlRef = useRef(url);
-  urlRef.current = url;
-
   const refetch = useCallback(async () => {
-    if (!urlRef.current) return;
+    if (!url) return;
     setLoading(true);
     setError(null);
     try {
-      const d = await request<T>(urlRef.current);
+      const d = await request<T>(url);
       setData(d);
     } catch (e) {
       setError(e instanceof Error ? e.message : "خطا");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [url]);
 
   useEffect(() => {
     if (!url) {
