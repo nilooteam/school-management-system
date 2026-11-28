@@ -180,10 +180,11 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
   const currentNavItem = NAV.find((n) =>
     n.href === "/app" ? pathname === "/app" : pathname === n.href || pathname.startsWith(`${n.href}/`)
   );
-  const isRemovedHealthModule =
-    pathname === "/app/health" || pathname.startsWith("/app/health/");
+  const isRemovedPanelModule =
+    pathname === "/app/health" || pathname.startsWith("/app/health/") ||
+    pathname === "/app/cleaning" || pathname.startsWith("/app/cleaning/");
   const accessDenied =
-    isRemovedHealthModule || (!!currentNavItem && !items.some((n) => n.href === currentNavItem.href));
+    isRemovedPanelModule || (!!currentNavItem && !items.some((n) => n.href === currentNavItem.href));
 
   /* گروه‌بندی ناوبری — سایدبار دسکتاپ و منوی همبرگری موبایل از همین منبع تغذیه می‌شوند */
   const groupedItems = useMemo(
