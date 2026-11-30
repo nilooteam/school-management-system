@@ -46,8 +46,8 @@ export type BaharSettings = {
 };
 
 export const DEFAULT_SETTINGS: BaharSettings = {
-  siteTitle: "بهار — سامانه جامع مدیریت مدارس",
-  siteTagline: "بهار کامل آموزش ایران؛ از ثبت‌نام تا کارنامه",
+  siteTitle: "هنرستان مجتمع فنی تهران",
+  siteTagline: "سامانه یکپارچه مدیریت هنرستان مجتمع فنی تهران",
   supportPhone: "۰۲۱-۹۱۰۰۰۰۰۰",
   supportEmail: "support@bahar.school",
   salesPhone: "۰۹۱۲-۰۰۰-۰۰۰۰",
