@@ -34,15 +34,6 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [logoUrl, setLogoUrl] = useState("");
-
-  // هویت بصری سفارشی (لوگوی سوپرادمین)
-  useEffect(() => {
-    apiGet<{ logoUrl: string }>("/api/public/branding")
-      .then((d) => setLogoUrl(d.logoUrl || ""))
-      .catch(() => {});
-  }, []);
-
   useEffect(() => {
     apiGet<{ user?: unknown }>("/api/auth/me")
       .then(() => router.replace("/app"))
@@ -199,7 +190,7 @@ function LoginForm() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <div className="flex items-center justify-between px-4 md:px-6 h-14 max-w-6xl w-full mx-auto">
-        <span className="t-cap text-stone">بهار · سامانه مدیریت مدرسه</span>
+        <span className="t-cap text-stone">هنرستان مجتمع فنی تهران · سامانه مدیریت هنرستان</span>
         <div className="flex items-center gap-2">
           <LanguageSwitcher compact />
           <ThemeToggle />
@@ -217,7 +208,7 @@ function LoginForm() {
 
           <div className="b-card p-8 md:p-10 b-rise">
             <div className="flex flex-col items-center gap-3 mb-8">
-              <Image src={logoUrl || "/logo.svg"} alt="بهار" width={52} height={52} />
+              <Image src="/logo-mft.jpg" alt="هنرستان مجتمع فنی تهران" width={180} height={104} className="w-44 h-auto object-contain" />
               <h1 className="text-2xl font-bold b-grad-text">{t("auth.login.title")}</h1>
               <p className="t-sm text-steel text-center">
                 {shadEnabled
@@ -387,7 +378,7 @@ function LoginForm() {
             </span>
             <div className="flex-1 min-w-0">
               <b className="text-xs block">حساب ندارید؟</b>
-              <p className="text-xs text-steel leading-relaxed">بهار را از نزدیک ببینید؛ همهٔ قابلیت‌ها در یک صفحه.</p>
+              <p className="text-xs text-steel leading-relaxed">سامانه مدیریت هنرستان مجتمع فنی تهران؛ همهٔ امکانات آموزشی و اجرایی در یک محیط یکپارچه.</p>
             </div>
             
           </div>

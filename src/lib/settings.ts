@@ -46,8 +46,8 @@ export type BaharSettings = {
 };
 
 export const DEFAULT_SETTINGS: BaharSettings = {
-  siteTitle: "بهار — سامانه جامع مدیریت مدارس",
-  siteTagline: "بهار کامل آموزش ایران؛ از ثبت‌نام تا کارنامه",
+  siteTitle: "هنرستان مجتمع فنی تهران",
+  siteTagline: "سامانه یکپارچه مدیریت هنرستان مجتمع فنی تهران",
   supportPhone: "۰۲۱-۹۱۰۰۰۰۰۰",
   supportEmail: "support@bahar.school",
   salesPhone: "۰۹۱۲-۰۰۰-۰۰۰۰",
@@ -97,6 +97,13 @@ export async function getSettings(): Promise<BaharSettings> {
     else {
       const parsed = JSON.parse(row.value) as Partial<BaharSettings>;
       value = { ...DEFAULT_SETTINGS, ...parsed };
+      // عنوان پیش‌فرض قدیمی را به هویت جدید هنرستان ارتقا بده؛ عنوان سفارشی مدیر حفظ می‌شود.
+      if (parsed.siteTitle === "بهار — سامانه جامع مدیریت مدارس" || parsed.siteTitle === "بهار") {
+        value.siteTitle = DEFAULT_SETTINGS.siteTitle;
+      }
+      if (parsed.siteTagline === "بهار کامل آموزش ایران؛ از ثبت‌نام تا کارنامه") {
+        value.siteTagline = DEFAULT_SETTINGS.siteTagline;
+      }
     }
   } catch {
     value = { ...DEFAULT_SETTINGS };
