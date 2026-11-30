@@ -12,14 +12,7 @@ import { vazirmatn } from "./fonts";
 
 
 export async function generateMetadata(): Promise<Metadata> {
-  // فاوآیکون/عنوان سفارشی سوپرادمین (در صورت تنظیم)
-  let faviconUrl = "";
   const siteTitle = "هنرستان مجتمع فنی تهران";
-  try {
-    const s = await getSettings();
-    faviconUrl = s.faviconUrl || "";
-
-  } catch { /* بانک در دسترس نیست — پیش‌فرض */ }
   // شاد فقط بسته ایران — در متای سایر ریجن‌ها هیچ نامی از آن نیست
   let shadEnabled = true;
   try {
