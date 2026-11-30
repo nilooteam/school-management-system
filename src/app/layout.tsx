@@ -15,11 +15,11 @@ import { vazirmatn } from "./fonts";
 export async function generateMetadata(): Promise<Metadata> {
   // فاوآیکون/عنوان سفارشی سوپرادمین (در صورت تنظیم)
   let faviconUrl = "";
-  let siteTitle = "بهار";
+  const siteTitle = "هنرستان مجتمع فنی تهران";
   try {
     const s = await getSettings();
     faviconUrl = s.faviconUrl || "";
-    siteTitle = s.siteTitle || "بهار";
+
   } catch { /* بانک در دسترس نیست — پیش‌فرض */ }
   // شاد فقط بسته ایران — در متای سایر ریجن‌ها هیچ نامی از آن نیست
   let shadEnabled = true;
@@ -32,21 +32,21 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${siteTitle}`,
     },
     description: shadEnabled
-      ? "سامانه یکپارچه مدیریت مدرسه بهار — وب، اندروید و ویندوز. مدیریت دانش‌آموزان، معلمان، کلاس‌ها، نمرات، حضور و غیاب، رویدادها و پیام‌رسان داخلی با دروازه شاد."
+      ? "سامانه یکپارچه مدیریت هنرستان مجتمع فنی تهران — وب، اندروید و ویندوز. مدیریت دانش‌آموزان، معلمان، کلاس‌ها، نمرات، حضور و غیاب، رویدادها و پیام‌رسان داخلی با دروازه شاد."
       : "سامانه یکپارچه مدیریت مدرسه بهار — وب، اندروید و ویندوز. مدیریت دانش‌آموزان، معلمان، کلاس‌ها، نمرات، حضور و غیاب، رویدادها و پیام‌رسان داخلی.",
     keywords: shadEnabled
-      ? ["مدیریت مدرسه", "سامانه مدرسه", "بهار", "شاد", "نمرات", "حضور و غیاب"]
-      : ["مدیریت مدرسه", "سامانه مدرسه", "بهار", "نمرات", "حضور و غیاب"],
-    authors: [{ name: "بهار" }],
+      ? ["هنرستان مجتمع فنی تهران", "مدیریت هنرستان", "مجتمع فنی تهران", "شاد", "نمرات", "حضور و غیاب"]
+      : ["هنرستان مجتمع فنی تهران", "مدیریت هنرستان", "مجتمع فنی تهران", "نمرات", "حضور و غیاب"],
+    authors: [{ name: "هنرستان مجتمع فنی تهران" }],
     manifest: "/manifest.json",
     icons: {
       icon: faviconUrl
         ? [{ url: faviconUrl }]
         : [
-            { url: "/logo.svg", type: "image/svg+xml" },
+            { url: "/logo-mft.jpg", type: "image/jpeg" },
             { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
           ],
-      apple: faviconUrl || "/icons/icon-180.png",
+      apple: faviconUrl || "/logo-mft.jpg",
     },
     applicationName: siteTitle,
   };

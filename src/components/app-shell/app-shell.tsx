@@ -98,7 +98,6 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
   const [searchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [brand, setBrand] = useState<{ logoUrl: string; logotypeUrl: string }>({ logoUrl: "", logotypeUrl: "" });
 
   const notifBtnRef = useRef<HTMLButtonElement>(null);
   const isDesktop = useIsDesktop();
@@ -115,14 +114,6 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
   useEffect(() => {
     const saved = localStorage.getItem("bahar-sidebar-collapsed");
     if (saved === "1") setCollapsed(true);
-  }, []);
-  // هویت بصری سرویس (لوگو/لوگوتایپ سفارشی سوپرادمین)
-  useEffect(() => {
-    let alive = true;
-    apiGet<{ logoUrl: string; logotypeUrl: string; siteTitle: string }>("/api/public/branding")
-      .then((d) => { if (alive && d) setBrand({ logoUrl: d.logoUrl || "", logotypeUrl: d.logotypeUrl || "" }); })
-      .catch(() => {});
-    return () => { alive = false; };
   }, []);
   useEffect(() => {
     localStorage.setItem("bahar-sidebar-collapsed", collapsed ? "1" : "0");
@@ -287,19 +278,9 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
 
   const SidebarContent = (
     <div className="flex flex-col h-full">
-      <div className={`flex items-center gap-2.5 h-16 shrink-0 border-b border-hairline-soft ${collapsed ? "justify-center px-2" : "px-5"}`}>
-        <Link href="/app" className="flex items-center gap-2.5 min-w-0">
-          <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={30} height={30} className="shrink-0" />
-          {!collapsed && (
-            brand.logotypeUrl ? (
-              <Image src={brand.logotypeUrl} alt="بهار" width={96} height={30} className="h-7 w-auto object-contain" />
-            ) : (
-              <span className="flex flex-col leading-none min-w-0">
-                <span className="text-lg font-bold" style={{ fontFamily: "var(--font-heading)" }}>بهار</span>
-                <span className="text-[12px] text-steel truncate">{user.schoolName ?? "سرویس بهار"}</span>
-              </span>
-            )
-          )}
+      <div className={`flex items-center justify-center h-16 shrink-0 border-b border-hairline-soft ${collapsed ? "px-2" : "px-4"}`}>
+        <Link href="/app" className="flex items-center justify-center min-w-0 w-full" aria-label="هنرستان مجتمع فنی تهران">
+          <Image src="/logo-mft.jpg" alt="هنرستان مجتمع فنی تهران" width={112} height={64} className="max-h-14 w-auto object-contain" />
         </Link>
       </div>
 
@@ -438,12 +419,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
           </button>
           {pathname === "/app" ? (
             <Link href="/app" className="flex items-center gap-2 min-w-0">
-              <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={28} height={28} className="shrink-0" />
-              {brand.logotypeUrl ? (
-                <Image src={brand.logotypeUrl} alt="بهار" width={88} height={28} className="h-6 w-auto object-contain" />
-              ) : (
-                <span className="font-bold text-lg truncate min-w-0" style={{ fontFamily: "var(--font-heading)" }}>بهار</span>
-              )}
+              <Image src="/logo-mft.jpg" alt="هنرستان مجتمع فنی تهران" width={88} height={52} className="max-h-12 w-auto object-contain" />
             </Link>
           ) : (
             <>
@@ -456,7 +432,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
                 <ArrowLeft className="w-5 h-5 flip-rtl" />
               </Link>
               <span className="text-[14px] font-bold truncate min-w-0" style={{ fontFamily: "var(--font-heading)" }}>
-                {activeSection ? (activeSection.tKey ? t(activeSection.tKey) : activeSection.label) : "بهار"}
+                {activeSection ? (activeSection.tKey ? t(activeSection.tKey) : activeSection.label) : "هنرستان مجتمع فنی تهران"}
               </span>
             </>
           )}
@@ -601,7 +577,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
               {/* سربرگ رسمی چاپ — فقط روی کاغذ/PDF دیده می‌شود */}
               <div className="print-only b-print-head" aria-hidden>
                 <div>
-                  <div className="ph-school">{user.schoolName ?? "سامانه مدیریت مدرسه بهار"}</div>
+                  <div className="ph-school">{user.schoolName ?? "هنرستان مجتمع فنی تهران"}</div>
                   <div className="ph-title">
                     {pathname === "/app" ? "داشبورد" : activeSection ? (activeSection.tKey ? t(activeSection.tKey) : activeSection.label) : "گزارش"}
                     {" · "}{user.firstName} {user.lastName}
@@ -631,7 +607,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
                 children
               )}
               <div className="print-only b-print-foot" aria-hidden>
-                این گزارش به‌صورت خودکار از سامانه مدیریت مدرسه بهار تولید شده است · bahar
+                این گزارش به‌صورت خودکار از سامانه هنرستان مجتمع فنی تهران تولید شده است
               </div>
             </BaharPage>
           </main>
@@ -662,10 +638,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
               aria-label={t("shell.mobileMenu")}
             >
               <div className="flex items-center gap-2.5 h-16 px-4 border-b border-hairline-soft shrink-0">
-                <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={28} height={28} className="shrink-0" />
-                <span className="font-bold text-[18px] flex-1 truncate" style={{ fontFamily: "var(--font-heading)" }}>
-                  بهار
-                </span>
+                <Image src="/logo-mft.jpg" alt="هنرستان مجتمع فنی تهران" width={104} height={60} className="max-h-14 w-auto object-contain flex-1" />
                 <button
                   onClick={() => setMobileNavOpen(false)}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-steel hover:bg-spring-tint transition-colors shrink-0"
