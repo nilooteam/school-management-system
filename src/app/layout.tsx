@@ -5,7 +5,6 @@ import { SwRegister } from "@/components/sw-register";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SlowMoDebug } from "@/components/slowmo-debug";
 import { ScrollbarFlare } from "@/components/scrollbar-flare";
-import { getSettings } from "@/lib/settings";
 import { getActiveCountryPublic } from "@/lib/country/server";
 import { CountryProvider } from "@/lib/country/client";
 import type { CountryProfile } from "@/lib/country/types";
@@ -40,13 +39,8 @@ export async function generateMetadata(): Promise<Metadata> {
     authors: [{ name: "هنرستان مجتمع فنی تهران" }],
     manifest: "/manifest.json",
     icons: {
-      icon: faviconUrl
-        ? [{ url: faviconUrl }]
-        : [
-            { url: "/logo-mft.jpg", type: "image/jpeg" },
-            { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-          ],
-      apple: faviconUrl || "/logo-mft.jpg",
+      icon: [{ url: "/logo-mft.jpg", type: "image/jpeg" }],
+      apple: "/logo-mft.jpg",
     },
     applicationName: siteTitle,
   };
