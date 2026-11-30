@@ -32,8 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
     authors: [{ name: "هنرستان مجتمع فنی تهران" }],
     manifest: "/manifest.json",
     icons: {
-      icon: [{ url: "/logo-mft.jpg", type: "image/jpeg" }],
-      apple: "/logo-mft.jpg",
+      icon: [{ url: "/icons/icon-mft.jpg", type: "image/jpeg" }],
+      apple: "/icons/icon-mft.jpg",
     },
     applicationName: siteTitle,
   };
