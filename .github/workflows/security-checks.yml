@@ -1,0 +1,51 @@
+name: Security Checks
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/lib/api.ts"
+      - "src/lib/data-encryption.ts"
+      - "scripts/security/**"
+      - "package.json"
+      - "bun.lock"
+      - "prisma/**"
+      - ".github/workflows/security-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bahar-security-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    name: Encryption and authorization checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.4"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: bun run db:generate
+
+      - name: Test field encryption
+        run: bun run test:security
+
+      - name: TypeScript check
+        run: bunx tsc --noEmit
+
+      - name: ESLint
+        run: bun run lint
