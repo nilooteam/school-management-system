@@ -67,8 +67,7 @@ export default async function BlogIndexPage({ searchParams }: Props) {
   const [featured, ...rest] = showFeatured ? posts : [undefined, ...posts];
   const totalPages = Math.max(1, Math.ceil(total / perPage));
 
-  const site = await siteStringsFor(siteLang);
-  const S = site.siteStrings;
+  const S = SITE_CATALOG;
   const tx = (k: string, fb: string): string => S[k] ?? SITE_CATALOG[k] ?? fb;
 
   const hrefFor = (patch: Record<string, string | undefined>): string => {
