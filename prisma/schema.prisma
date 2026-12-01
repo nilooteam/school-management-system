@@ -55,7 +55,6 @@ model User {
   failedAttempts     Int       @default(0)
   lockedUntil        DateTime?
   tokenVersion       Int       @default(0) // با افزایشش همه نشست‌های کاربر باطل می‌شوند
-  langCode           String? // زبان رابط کاربری ترجیحی (کد بسته زبان)
   // --- احراز هویت دو مرحله‌ای (TOTP RFC 6238) ---
   twoFactorSecret    String? // رمز TOTP — رمزنگاری‌شده AES-256-GCM با SESSION_SECRET
   twoFactorEnabled   Boolean   @default(false)
@@ -1551,29 +1550,6 @@ model ScheduledReport {
   updatedAt DateTime  @updatedAt
 
   @@index([active, nextRunAt])
-}
-
-// ============================================================
-// بسته‌های زبان کاستوم (Bahar Language Pack) — ترجمه رابط کاربری
-// ============================================================
-model LanguagePack {
-  id         String   @id @default(cuid())
-  code       String   @unique // کد کوتاه زبان مثل en، tr، ar، kurdish-sorani
-  name       String // نام زبان به فارسی (نمایش مدیریتی)
-  nativeName String // نام بومی زبان (English، کوردی سۆرانی…)
-  direction  String   @default("rtl") // rtl | ltr
-  status     String   @default("DRAFT") // DRAFT | ACTIVE | DISABLED
-  author     String? // سازنده بسته
-  version    String   @default("1.0.0")
-  notes      String? // توضیح سازنده
-  data       String // JSON — نقشه کلید→متن (حداکثر 400KB)
-  keyCount   Int      @default(0) // تعداد کلیدهای ترجمه‌شده
-  coverage   Int      @default(0) // درصد پوشش کاتالوگ
-  createdBy  String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@index([status])
 }
 
 // ============================================================
