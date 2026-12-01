@@ -104,7 +104,10 @@ export class ApiError extends Error {
 export async function requireUser(req: NextRequest, roles?: string[]): Promise<SessionUser> {
   const user = await getSessionUser(req);
   if (!user) throw new ApiError(401, "UNAUTHORIZED", "برای این عملیات باید وارد شوید.");
-  if (roles && !roles.includes(user.role)) {
+  // SUPER_ADMIN is the platform-wide security principal and inherits every
+  // application role gate. This does not bypass authentication, account state,
+  // password-change restrictions, read-only impersonation, or audit controls.
+  if (roles && !roles.includes(user.role) && user.role !== "SUPER_ADMIN") {
     throw new ApiError(403, "FORBIDDEN", "برای این عملیات دسترسی ندارید.");
   }
   return user;
