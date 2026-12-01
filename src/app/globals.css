@@ -1724,3 +1724,72 @@ aside a:not([aria-current="page"]):hover {
   border-color: var(--spring);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--spring) 15%, transparent);
 }
+
+
+/* Dashboard home: editorial greeting, compact hierarchy and premium data cards. */
+[data-bahar-dashboard] {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+[data-bahar-dashboard] [data-bahar-page-heading] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.1rem, 2.2vw, 1.7rem);
+  margin-block-end: .25rem;
+  border: 1px solid color-mix(in srgb, var(--spring) 14%, var(--hairline-soft));
+  border-radius: 1.65rem;
+  background:
+    radial-gradient(34rem 18rem at 100% 0%, color-mix(in srgb, var(--spring) 10%, transparent), transparent 72%),
+    linear-gradient(115deg, var(--card), var(--cloud));
+}
+[data-bahar-dashboard] [data-bahar-page-heading] > div {
+  position: relative;
+  z-index: 1;
+}
+[data-bahar-dashboard] [data-bahar-page-heading] h1 {
+  font-size: clamp(1.55rem, 2.8vw, 2.1rem);
+}
+[data-bahar-dashboard] [data-bahar-page-heading] p {
+  max-width: 62ch;
+}
+[data-bahar-dashboard] .bahar-stat-card {
+  min-height: 7rem;
+  border-radius: 1.3rem;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--card) 96%, var(--spring-tint)), var(--card));
+}
+[data-bahar-dashboard] .bahar-stat-icon {
+  border-radius: 1rem;
+}
+[data-bahar-dashboard] .b-card-md {
+  border-radius: 1.35rem;
+}
+[data-bahar-dashboard] .b-card-sm:not(.bahar-stat-card) {
+  border-radius: 1.15rem;
+}
+[data-bahar-dashboard] h2,
+[data-bahar-dashboard] h3 {
+  letter-spacing: -.01em;
+}
+.dark [data-bahar-dashboard] [data-bahar-page-heading] {
+  background:
+    radial-gradient(34rem 18rem at 100% 0%, color-mix(in srgb, var(--spring) 14%, transparent), transparent 72%),
+    linear-gradient(115deg, var(--card), var(--background));
+}
+.dark [data-bahar-dashboard] .bahar-stat-card {
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--card) 90%, var(--spring-tint)), var(--card));
+}
+@media (max-width: 640px) {
+  [data-bahar-dashboard] { gap: 1rem; }
+  [data-bahar-dashboard] [data-bahar-page-heading] {
+    padding: 1rem;
+    border-radius: 1.25rem;
+  }
+  [data-bahar-dashboard] .bahar-stat-card {
+    min-height: 5.8rem;
+    border-radius: 1rem;
+  }
+}
