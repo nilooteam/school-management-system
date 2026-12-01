@@ -13,6 +13,7 @@ import {
   createE2EEDirectConversation,
   decryptE2EEMessages,
   fetchE2EEMessages,
+  flushE2EEOutbox,
   getE2EEConversationCursor,
   listE2EEConversations,
   listLocalE2EEDevices,
@@ -91,6 +92,7 @@ export default function MessagesPage() {
         }
         if (cancelled) return;
         setDeviceId(current.deviceId);
+        await flushE2EEOutbox(current.deviceId);
         await publishE2EEKeyPackage(current.deviceId);
         await acceptE2EEInvites(current.deviceId);
         const next = await refreshConversations(current.deviceId);
