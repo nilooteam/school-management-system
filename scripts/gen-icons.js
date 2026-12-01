@@ -7,8 +7,9 @@ const svg = fs.readFileSync(require("path").join(__dirname, "..", "public", "log
 async function main() {
   const sizes = [192, 512, 180, 96, 32];
   for (const size of sizes) {
-    await sharp(svg, { density: 300 })
-      .resize(size, size)
+    const mark = await sharp(svg, { density: 300 }).resize(size, size).png().toBuffer();
+    await sharp({ create: { width: size, height: size, channels: 4, background: "#FFFFFF" } })
+      .composite([{ input: mark }])
       .png()
       .toFile(require("path").join(__dirname, "..", "public", "icons", `icon-${size}.png`));
     console.log(`icon-${size}.png generated`);
@@ -16,7 +17,7 @@ async function main() {
   // maskable icon (safe zone: 80% content)
   const inner = svg.toString().replace(/<\/?svg[^>]*>/g, "");
   const maskable = `<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-    <rect width="512" height="512" fill="#00825E"/>
+    <rect width="512" height="512" fill="#FFFFFF"/>
     <g transform="translate(51.2,51.2) scale(0.8)">
       ${inner}
     </g>

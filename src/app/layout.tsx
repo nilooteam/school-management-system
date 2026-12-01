@@ -43,6 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
       icon: faviconUrl
         ? [{ url: faviconUrl }]
         : [
+            { url: "/favicon.png", sizes: "48x48", type: "image/png" },
             { url: "/logo.svg", type: "image/svg+xml" },
             { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
           ],

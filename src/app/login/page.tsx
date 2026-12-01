@@ -217,7 +217,7 @@ function LoginForm() {
 
           <div className="b-card p-8 md:p-10 b-rise">
             <div className="flex flex-col items-center gap-3 mb-8">
-              <Image src={logoUrl || "/logo.svg"} alt="بهار" width={52} height={52} />
+              <Image src={logoUrl || "/logo.svg"} alt="بهار" width={52} height={52} className={logoUrl ? "" : "dark:invert"} />
               <h1 className="text-2xl font-bold b-grad-text">{t("auth.login.title")}</h1>
               <p className="t-sm text-steel text-center">
                 {shadEnabled
