@@ -21,7 +21,6 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { OriginPop, springRubber } from "@/components/shared/motion";
 import { LangProvider, useLang } from "@/lib/i18n";
-import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { ConfirmProvider } from "@/components/shared/pickers";
 import { useCountry } from "@/lib/country/client";
 import { AccessibilityProvider, SkipLink } from "@/lib/accessibility";
@@ -36,7 +35,6 @@ export type ShellUser = {
   mustChangePassword: boolean;
   schoolName: string | null;
   actingSchoolId: string | null;
-  langCode: string | null;
   profileImageType: "upload" | "avatar" | null;
   photoUrl: string | null;
   avatar: AvatarParams | null;
@@ -59,10 +57,10 @@ type SearchResults = Array<{ type: string; title: string; subtitle: string | nul
 type NotifItem = { id: string; category: string; title: string; body: string; link: string | null; readAt: string | null; createdAt: string };
 
 export function AppShell({ user, children }: { user: ShellUser; children: React.ReactNode }) {
-  // فراهم‌کننده زبان — ترجیح کاربر (langCode) یا کوکی مرورگر
+  // زبان رابط کاربری در تمام بخش‌ها ثابت و فارسی است.
   // + ConfirmProvider: دیالوگ‌های تأیید/هشدار کاستوم (بدون alert/confirm مرورگر)
   return (
-    <LangProvider initialCode={user.langCode}>
+    <LangProvider>
       <ConfirmProvider>
         <AccessibilityProvider><AppShellInner user={user}>{children}</AppShellInner></AccessibilityProvider>
       </ConfirmProvider>
@@ -86,8 +84,8 @@ function useIsDesktop(): boolean {
 function AppShellInner({ user, children }: { user: ShellUser; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { t, lang } = useLang();
-  const isRtl = lang.direction !== "ltr";
+  const { t } = useLang();
+  const isRtl = true;
   const [unread, setUnread] = useState(0);
   const [mobileUnread, setMobileUnread] = useState(0);
   const [approvals, setApprovals] = useState(0);
@@ -403,7 +401,6 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
           )}
           {!collapsed && (
             <div className="flex items-center gap-1 pt-2 border-t border-hairline-soft w-full">
-              <LanguageSwitcher compact restricted />
               <ThemeToggle />
               <button
                 onClick={logout}
@@ -501,7 +498,6 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
             </Link>
           )}
           <ThemeToggle />
-          <LanguageSwitcher compact restricted />
           <span className="relative">
             {!isDesktop && (
               <NotificationCenter
@@ -738,7 +734,6 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
                     </button>
                   )}
                   <div className="flex items-center gap-1 pt-2 border-t border-hairline-soft w-full">
-                    <LanguageSwitcher compact restricted />
                     <ThemeToggle />
                     <button
                       onClick={logout}
