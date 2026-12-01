@@ -197,7 +197,7 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div data-bahar-login className="min-h-screen flex flex-col bg-background">
       <div className="flex items-center justify-between px-4 md:px-6 h-14 max-w-6xl w-full mx-auto">
         <span className="t-cap text-stone">بهار · سامانه مدیریت مدرسه</span>
         <div className="flex items-center gap-2">
