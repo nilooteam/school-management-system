@@ -155,7 +155,6 @@ export const NAV: NavItem[] = [
   { href: "/app/mcp", label: "سرور MCP", tKey: "nav.mcp", short: "MCP", icon: Terminal, roles: ["MANAGER", "DEPUTY", "SUPER_ADMIN", "ADMIN", "TEACHER"], tint: 0, group: "admin" },
   { href: "/app/accessibility", label: "دسترس‌پذیری", tKey: "nav.accessibility", short: "دسترس‌پذیری", icon: Accessibility, roles: ["*"], tint: 1, group: "personal" },
   { href: "/app/countries", label: "بسته‌های کشور", tKey: "nav.countries", short: "کشورها", icon: Globe, roles: ["MANAGER", "DEPUTY", "SUPER_ADMIN", "ADMIN"], tint: 2, group: "admin" },
-  { href: "/app/languages", label: "زبان‌ها و پوشش ترجمه", tKey: "nav.languages", short: "زبان‌ها", icon: Globe, roles: ["MANAGER", "DEPUTY", "SUPER_ADMIN", "ADMIN"], tint: 3, group: "admin" },
   { href: "/app/labs", label: "آزمایشگاه‌ها", tKey: "nav.labs", short: "آزمایشگاه", icon: FlaskConical, roles: ["MANAGER", "DEPUTY", "SUPER_ADMIN", "ADMIN"], tint: 0, group: "admin" },
   { href: "/app/tracks", label: "مسیرهای تخصصی", tKey: "nav.tracks", short: "مسیرها", icon: GraduationCap, roles: ["MANAGER", "DEPUTY", "SUPER_ADMIN", "ADMIN", "TEACHER"], tint: 1, group: "education" },
   { href: "/app/plugins", label: "افزونه‌ها", tKey: "nav.plugins", short: "افزونه", icon: Puzzle, roles: ["MANAGER", "DEPUTY", "SUPER_ADMIN", "ADMIN"], tint: 2, group: "admin" },
