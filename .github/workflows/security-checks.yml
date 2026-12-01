@@ -11,6 +11,7 @@ on:
       - "src/app/api/e2ee/**"
       - "scripts/security/**"
       - "migrations/**"
+      - "crypto/**"
       - "package.json"
       - "bun.lock"
       - "prisma/**"
@@ -63,6 +64,17 @@ jobs:
 
       - name: TypeScript check
         run: bunx tsc --noEmit
+
+      - name: Set up Rust and WebAssembly target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Test OpenMLS engine
+        run: cargo test --manifest-path crypto/bahar-e2ee-mls/Cargo.toml
+
+      - name: Check OpenMLS WebAssembly target
+        run: cargo check --manifest-path crypto/bahar-e2ee-mls/Cargo.toml --target wasm32-unknown-unknown
 
       - name: ESLint
         run: bun run lint
