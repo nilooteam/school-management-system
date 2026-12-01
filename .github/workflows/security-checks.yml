@@ -21,7 +21,10 @@ on:
     paths:
       - "src/lib/api.ts"
       - "src/lib/data-encryption.ts"
+      - "src/lib/e2ee*.ts"
+      - "src/app/api/e2ee/**"
       - "scripts/security/**"
+      - "migrations/**"
       - "package.json"
       - "bun.lock"
       - "prisma/**"
