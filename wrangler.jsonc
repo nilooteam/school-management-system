@@ -4,7 +4,7 @@
   //   wrangler secret put SESSION_SECRET
   //   wrangler secret put CRON_SECRET
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "bahar",
+  "name": "school-management-system",
   "main": "worker.ts",
   "compatibility_date": "2025-09-23",
   "compatibility_flags": ["nodejs_compat"],
@@ -36,7 +36,7 @@
     {
       "binding": "DB",
       "database_name": "bahar-db",
-      "database_id": "e62e92c2-b7d3-4dce-98f0-257fe176aa7a"
+      "database_id": "484c357b-a663-439c-943e-03cd3857695a"
     }
   ],
   "triggers": {
