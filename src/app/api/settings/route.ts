@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import { NextRequest, after } from "next/server";
 import { db } from "@/lib/db";
 import { requireUser, apiOk, apiErr, handleApiError, audit, readJson, isDemoUser } from "@/lib/api";
 import { createBackup, ensureAutoBackup, listBackupFiles } from "@/lib/backup";
@@ -14,12 +14,12 @@ export async function GET(req: NextRequest) {
     if (!canView) return apiErr(403, "دسترسی به تنظیمات ندارید.", "FORBIDDEN");
 
     const settings = await getSettings();
-    // بکاپ خودکار دوره‌ای (هر ۳۰ روز) — با هر بازدید از تنظیمات چک می‌شود
+    // بکاپ خودکار دوره‌ای (هر ۳۰ روز) — پس از پاسخ اجرا می‌شود، نه
+    // داخل درخواست: با جدول Backup خالی، اجرای هم‌زمان آن کل ۱۷۹ جدول
+    // را داخل درخواست دامپ می‌کرد و خطای ۱۱۰۲ (CPU) می‌داد.
     let autoCreated = false;
     if (isSuper || me.role === "ADMIN") {
-      try {
-        autoCreated = await ensureAutoBackup(settings.autoBackupDays);
-      } catch { /* خالی */ }
+      after(() => ensureAutoBackup(settings.autoBackupDays).catch(() => {}));
     }
 
     const backups = await db.backup.findMany({ orderBy: { createdAt: "desc" }, take: 20 });

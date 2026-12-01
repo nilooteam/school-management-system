@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import { NextRequest, after } from "next/server";
 import { db } from "@/lib/db";
 import { requireUser, apiOk, handleApiError , actingSchoolIdFor } from "@/lib/api";
 import { todayJalali, jalaliDayOfWeek, toJalaliKey, jalaliParts } from "@/lib/persian";
@@ -66,10 +66,10 @@ export async function GET(req: NextRequest) {
       ]);
 
       const settings = await getSettings();
+      // بکاپ خودکار پس از پاسخ اجرا می‌شود؛ اجرای هم‌زمان آن داخل
+      // درخواست با جدول Backup خالی خطای ۱۱۰۲ (CPU) می‌داد.
       let autoCreated = false;
-      try {
-        autoCreated = await ensureAutoBackup(settings.autoBackupDays);
-      } catch { /* خالی */ }
+      after(() => ensureAutoBackup(settings.autoBackupDays).catch(() => {}));
 
       const weekAgo = new Date(Date.now() - 7 * 86400000);
       const newUsers = await db.user.count({ where: { createdAt: { gte: weekAgo } } });
