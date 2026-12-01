@@ -50,6 +50,7 @@ export type NavItem = {
 export const NAV: NavItem[] = [
   { href: "/app", label: "داشبورد", tKey: "shell.dashboard", short: "خانه", icon: LayoutDashboard, roles: ["*"], tint: 0, group: "personal" },
   { href: "/app/users", label: "کاربران", tKey: "nav.users", short: "کاربران", icon: Users, roles: ["SUPER_ADMIN", "ADMIN", "MANAGER"], tint: 2, group: "admin" },
+  { href: "/app/schools", label: "مدیریت مدارس", tKey: "nav.schools", short: "مدارس", icon: School, roles: ["SUPER_ADMIN", "ADMIN"], permission: "view_schools", tint: 2, group: "admin" },
   { href: "/app/students", label: "دانش‌آموزان", tKey: "nav.students", short: "دانش‌آموز", icon: GraduationCap, roles: ["MANAGER", "DEPUTY", "SUPER_ADMIN"], permission: "manage_students", tint: 3, group: "students" },
   { href: "/app/classes", label: "کلاس‌ها", tKey: "nav.classes", short: "کلاس‌ها", icon: BookOpen, roles: ["MANAGER", "DEPUTY", "TEACHER"], tint: 0, group: "education" },
   { href: "/app/subjects", label: "درس‌ها", tKey: "nav.subjects", short: "درس‌ها", icon: LibraryBig, roles: ["MANAGER", "DEPUTY"], permission: "manage_subjects", tint: 1, group: "education" },

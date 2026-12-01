@@ -79,6 +79,18 @@ export type ServicePermGroup = {
 
 export const SERVICE_PERMISSION_GROUPS: ServicePermGroup[] = [
   {
+    group: "مدیریت مدارس",
+    desc: "مدیریت چندمدرسه‌ای سرویس",
+    items: [
+      { key: "view_schools", label: "مشاهده مدارس", desc: "فهرست مدارس و آمار آنها" },
+      { key: "create_schools", label: "ایجاد مدرسه", desc: "ثبت مدرسه جدید با مدیر" },
+      { key: "edit_schools", label: "ویرایش مدرسه", desc: "ویرایش مشخصات، لوگو و اطلاعات مدرسه" },
+      { key: "delete_schools", label: "حذف مدرسه", desc: "حذف یا غیرفعال‌سازی مدرسه و داده‌های وابسته" },
+      { key: "enter_school_panel", label: "ورود به پنل مدرسه", desc: "ورود مدیریتی به پنل یک مدرسه" },
+    ],
+  },
+
+  {
     group: "مدیریت کاربران هنرستان",
     desc: "کاربران همین هنرستان",
     items: [
@@ -138,7 +150,7 @@ export const DEFAULT_ADMIN_PERMISSIONS: string[] = [
   "view_users", "view_tickets", "reply_tickets", "view_audit", "view_shad",
 ];
 
-/** نقش‌های مدیریتی سامانه برای همین نصب تک‌هنرستانی */
+/** نقش‌های مدیریتی سامانه برای مدیریت چند مدرسه */
 export const SERVICE_ROLES: string[] = ["SUPER_ADMIN", "ADMIN"];
 /** نقش‌های پرسنلی مدرسه */
 export const STAFF_ROLES: string[] = ["MANAGER", "DEPUTY", "TEACHER"];
