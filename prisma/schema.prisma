@@ -556,6 +556,7 @@ model MessageDevice {
   conversationMembers   SecureConversationMember[]
   sentMessages          SecureMessage[]
   receipts              SecureMessageReceipt[]
+  conversationInvites   SecureConversationInvite[]
 
   @@unique([userId, signingPublicKey])
   @@index([userId, status])
@@ -576,6 +577,7 @@ model MessageKeyPackage {
 
 model SecureConversation {
   id          String   @id @default(cuid())
+  mlsGroupId  String   @unique
   kind        String   @default("DIRECT")
   createdById String
   createdAt   DateTime @default(now())
@@ -583,6 +585,7 @@ model SecureConversation {
 
   members  SecureConversationMember[]
   messages SecureMessage[]
+  invites  SecureConversationInvite[]
 
   @@index([createdById, updatedAt])
 }
@@ -621,6 +624,21 @@ model SecureMessage {
 
   @@unique([senderDeviceId, clientMessageId])
   @@index([conversationId, createdAt])
+}
+
+model SecureConversationInvite {
+  id                String   @id @default(cuid())
+  conversationId    String
+  conversation      SecureConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  deviceId          String
+  device            MessageDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  welcomeCiphertext String
+  claimedAt         DateTime?
+  consumedAt        DateTime?
+  createdAt         DateTime @default(now())
+
+  @@unique([conversationId, deviceId])
+  @@index([deviceId, consumedAt])
 }
 
 model SecureMessageReceipt {
