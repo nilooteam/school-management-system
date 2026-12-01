@@ -34,6 +34,7 @@ export type BaharMlsModule = {
   Group: {
     createNew(provider: BaharMlsProvider, founder: BaharMlsIdentity, groupId: Uint8Array): BaharMlsGroup;
     load(provider: BaharMlsProvider, groupId: Uint8Array): BaharMlsGroup;
+    join(provider: BaharMlsProvider, welcome: Uint8Array, ratchetTree: Uint8Array): BaharMlsGroup;
   };
 };
 
