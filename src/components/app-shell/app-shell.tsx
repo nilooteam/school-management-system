@@ -279,8 +279,8 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
   const SidebarContent = (
     <div className="flex flex-col h-full">
       <div className={`flex items-center justify-center h-16 shrink-0 border-b border-hairline-soft ${collapsed ? "px-2" : "px-4"}`}>
-        <Link href="/app" className="flex items-center justify-center min-w-0 w-full" aria-label="هنرستان مجتمع فنی تهران">
-          <Image src="/logo-mft.jpg" alt="هنرستان مجتمع فنی تهران" width={112} height={64} className="max-h-14 w-auto object-contain" />
+        <Link href="/app" className="flex items-center justify-center min-w-0 w-full" aria-label="بهار">
+          <Image src="/logo.svg" alt="بهار" width={112} height={64} className="max-h-14 w-auto object-contain" />
         </Link>
       </div>
 
@@ -419,7 +419,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
           </button>
           {pathname === "/app" ? (
             <Link href="/app" className="flex items-center gap-2 min-w-0">
-              <Image src="/logo-mft.jpg" alt="هنرستان مجتمع فنی تهران" width={88} height={52} className="max-h-12 w-auto object-contain" />
+              <Image src="/logo.svg" alt="بهار" width={88} height={52} className="max-h-12 w-auto object-contain" />
             </Link>
           ) : (
             <>
@@ -432,7 +432,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
                 <ArrowLeft className="w-5 h-5 flip-rtl" />
               </Link>
               <span className="text-[14px] font-bold truncate min-w-0" style={{ fontFamily: "var(--font-heading)" }}>
-                {activeSection ? (activeSection.tKey ? t(activeSection.tKey) : activeSection.label) : "هنرستان مجتمع فنی تهران"}
+                {activeSection ? (activeSection.tKey ? t(activeSection.tKey) : activeSection.label) : "بهار"}
               </span>
             </>
           )}
@@ -577,7 +577,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
               {/* سربرگ رسمی چاپ — فقط روی کاغذ/PDF دیده می‌شود */}
               <div className="print-only b-print-head" aria-hidden>
                 <div>
-                  <div className="ph-school">{user.schoolName ?? "هنرستان مجتمع فنی تهران"}</div>
+                  <div className="ph-school">{user.schoolName ?? "بهار"}</div>
                   <div className="ph-title">
                     {pathname === "/app" ? "داشبورد" : activeSection ? (activeSection.tKey ? t(activeSection.tKey) : activeSection.label) : "گزارش"}
                     {" · "}{user.firstName} {user.lastName}
@@ -607,7 +607,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
                 children
               )}
               <div className="print-only b-print-foot" aria-hidden>
-                این گزارش به‌صورت خودکار از سامانه هنرستان مجتمع فنی تهران تولید شده است
+                این گزارش به‌صورت خودکار از سامانه بهار تولید شده است
               </div>
             </BaharPage>
           </main>
@@ -638,7 +638,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
               aria-label={t("shell.mobileMenu")}
             >
               <div className="flex items-center gap-2.5 h-16 px-4 border-b border-hairline-soft shrink-0">
-                <Image src="/logo-mft.jpg" alt="هنرستان مجتمع فنی تهران" width={104} height={60} className="max-h-14 w-auto object-contain flex-1" />
+                <Image src="/logo.svg" alt="بهار" width={104} height={60} className="max-h-14 w-auto object-contain flex-1" />
                 <button
                   onClick={() => setMobileNavOpen(false)}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-steel hover:bg-spring-tint transition-colors shrink-0"

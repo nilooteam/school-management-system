@@ -1,7 +1,7 @@
 {
-  "name": "هنرستان مجتمع فنی تهران",
-  "short_name": "مجتمع فنی تهران",
-  "description": "سامانه مدیریت هنرستان مجتمع فنی تهران",
+  "name": "بهار | سامانه مدیریت مدرسه",
+  "short_name": "بهار",
+  "description": "سامانه جامع مدیریت مدرسه بهار — وب، اندروید و ویندوز",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -11,22 +11,42 @@
   "lang": "fa-IR",
   "background_color": "#FFFFFF",
   "theme_color": "#00825E",
-  "categories": ["education", "productivity"],
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "icons": [
-    { "src": "/icons/icon-mft.jpg", "sizes": "256x256", "type": "image/jpeg", "purpose": "any" }
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ],
   "shortcuts": [
     {
       "name": "پیام‌ها",
       "short_name": "پیام‌ها",
       "url": "/app/messages",
-      "icons": [{ "src": "/icons/icon-mft.jpg", "sizes": "256x256", "type": "image/jpeg" }]
+      "icons": [
+        {
+          "src": "/icons/icon-mft.jpg",
+          "sizes": "256x256",
+          "type": "image/jpeg"
+        }
+      ]
     },
     {
       "name": "برنامه هفتگی",
       "short_name": "برنامه",
       "url": "/app/schedule",
-      "icons": [{ "src": "/icons/icon-mft.jpg", "sizes": "256x256", "type": "image/jpeg" }]
+      "icons": [
+        {
+          "src": "/icons/icon-mft.jpg",
+          "sizes": "256x256",
+          "type": "image/jpeg"
+        }
+      ]
     }
   ]
 }

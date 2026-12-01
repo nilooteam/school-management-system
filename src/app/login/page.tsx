@@ -190,7 +190,7 @@ function LoginForm() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <div className="flex items-center justify-between px-4 md:px-6 h-14 max-w-6xl w-full mx-auto">
-        <span className="t-cap text-stone">هنرستان مجتمع فنی تهران · سامانه مدیریت هنرستان</span>
+        <span className="t-cap text-stone">بهار · سامانه مدیریت مدرسه</span>
         <div className="flex items-center gap-2">
           <LanguageSwitcher compact />
           <ThemeToggle />
@@ -208,7 +208,7 @@ function LoginForm() {
 
           <div className="b-card p-8 md:p-10 b-rise">
             <div className="flex flex-col items-center gap-3 mb-8">
-              <Image src="/logo-mft.jpg" alt="هنرستان مجتمع فنی تهران" width={180} height={104} className="w-44 h-auto object-contain" />
+              <Image src="/logo.svg" alt="بهار" width={180} height={104} className="w-44 h-auto object-contain" />
               <h1 className="text-2xl font-bold b-grad-text">{t("auth.login.title")}</h1>
               <p className="t-sm text-steel text-center">
                 {shadEnabled
@@ -378,7 +378,7 @@ function LoginForm() {
             </span>
             <div className="flex-1 min-w-0">
               <b className="text-xs block">حساب ندارید؟</b>
-              <p className="text-xs text-steel leading-relaxed">سامانه مدیریت هنرستان مجتمع فنی تهران؛ همهٔ امکانات آموزشی و اجرایی در یک محیط یکپارچه.</p>
+              <p className="text-xs text-steel leading-relaxed">سامانه مدیریت بهار؛ همهٔ امکانات آموزشی و اجرایی در یک محیط یکپارچه.</p>
             </div>
             
           </div>
