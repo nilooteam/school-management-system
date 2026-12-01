@@ -209,6 +209,19 @@ impl KeyPackage {
         self.0.tls_serialize_detached().map_err(|_| JsError::new("Could not serialize MLS KeyPackage."))
     }
 
+    #[wasm_bindgen(js_name = credentialIdentity)]
+    pub fn credential_identity(&self) -> Result<String, JsError> {
+        let credential = BasicCredential::try_from(self.0.leaf_node().credential().clone())
+            .map_err(|_| JsError::new("Unsupported MLS credential type."))?;
+        String::from_utf8(credential.identity().to_vec())
+            .map_err(|_| JsError::new("MLS credential identity is not valid UTF-8."))
+    }
+
+    #[wasm_bindgen(js_name = signaturePublicKey)]
+    pub fn signature_public_key(&self) -> Vec<u8> {
+        self.0.leaf_node().signature_key().as_slice().to_vec()
+    }
+
     #[wasm_bindgen(js_name = fromBytes)]
     pub fn from_bytes(provider: &Provider, bytes: &[u8]) -> Result<KeyPackage, JsError> {
         let parsed = KeyPackageIn::tls_deserialize_exact_bytes(bytes)
