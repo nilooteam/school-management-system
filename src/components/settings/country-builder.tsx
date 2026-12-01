@@ -20,10 +20,6 @@ const TIMEZONES = [
   "Asia/Tehran", "Asia/Istanbul", "Asia/Dubai", "Asia/Riyadh", "Asia/Kolkata", "Asia/Shanghai", "Asia/Tokyo",
   "Europe/London", "Europe/Berlin", "Europe/Paris", "America/New_York", "America/Los_Angeles", "UTC",
 ];
-const DIRECTION_OPTIONS = [
-  { value: "rtl", label: "راست‌به‌چپ (RTL)" },
-  { value: "ltr", label: "چپ‌به‌راست (LTR)" },
-];
 const DIGITS_OPTIONS = [
   { value: "native", label: "ارقام بومی (۱۲۳)" },
   { value: "latin", label: "ارقام لاتین (123)" },
