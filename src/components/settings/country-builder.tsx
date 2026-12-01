@@ -35,8 +35,6 @@ const blankForm = {
   code: "",
   name: "",
   nativeName: "",
-  locale: "",
-  direction: "rtl",
   timezone: "Asia/Tehran",
   calendar: "gregory",
   digits: "latin",
@@ -116,8 +114,8 @@ export function CountryBuilder({ onCreated }: { onCreated?: () => void }) {
       code: f.code.trim().toUpperCase().slice(0, 2),
       name: f.name.trim(),
       nativeName: f.nativeName.trim(),
-      locale: f.locale.trim(),
-      direction: f.direction === "ltr" ? "ltr" : "rtl",
+      locale: "fa-IR",
+      direction: "rtl",
       timezone: f.timezone,
       calendar: f.calendar as CountryProfile["calendar"],
       digits: f.digits === "native" ? "native" : "latin",
@@ -228,14 +226,6 @@ export function CountryBuilder({ onCreated }: { onCreated?: () => void }) {
           <label className="flex flex-col gap-1.5">
             <span className="text-[12px] font-bold">نام بومی *</span>
             <input className="b-input !h-10" placeholder="Türkiye" value={f.nativeName} onChange={(e) => set("nativeName", e.target.value)} />
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-[12px] font-bold">locale</span>
-            <input className="b-input !h-10" dir="ltr" placeholder="tr-TR" value={f.locale} onChange={(e) => set("locale", e.target.value)} />
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-[12px] font-bold">جهت متن</span>
-            <Select value={f.direction} onChange={(v) => set("direction", v)} options={DIRECTION_OPTIONS} buttonClassName="!h-10" className="w-full" />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-[12px] font-bold">منطقه زمانی</span>
