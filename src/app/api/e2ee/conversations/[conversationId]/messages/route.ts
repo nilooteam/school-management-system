@@ -11,7 +11,10 @@ export async function GET(req: NextRequest, context: RouteContext) {
     const { conversationId } = await context.params;
     const url = new URL(req.url);
     const deviceId = url.searchParams.get("deviceId") ?? "";
-    const after = url.searchParams.get("after");
+    const afterId = url.searchParams.get("afterId");
+    if (!rateLimit(`e2ee:read:${me.id}`, 120, 60_000)) {
+      return apiErr(429, "تعداد درخواست دریافت پیام بیش از حد مجاز است.", "RATE_LIMITED");
+    }
     const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit") ?? 50) || 50));
 
     const device = await db.messageDevice.findFirst({
@@ -26,14 +29,17 @@ export async function GET(req: NextRequest, context: RouteContext) {
     });
     if (!membership) return apiErr(403, "این دستگاه عضو گفتگوی رمزگذاری‌شده نیست.", "NOT_A_MEMBER");
 
-    const afterDate = after ? new Date(after) : null;
-    if (after && (!afterDate || Number.isNaN(afterDate.getTime()))) {
+    const cursorMessage = afterId
+      ? await db.secureMessage.findFirst({ where: { id: afterId, conversationId }, select: { id: true } })
+      : null;
+    if (afterId && !cursorMessage) {
       return apiErr(400, "نشانگر صفحه‌بندی معتبر نیست.", "INVALID_CURSOR");
     }
 
     const messages = await db.secureMessage.findMany({
-      where: { conversationId, ...(afterDate ? { createdAt: { gt: afterDate } } : {}) },
-      orderBy: { createdAt: "asc" },
+      where: { conversationId },
+      ...(cursorMessage ? { cursor: { id: cursorMessage.id }, skip: 1 } : {}),
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       take: limit,
       select: {
         id: true, senderUserId: true, senderDeviceId: true, clientMessageId: true,
@@ -91,9 +97,14 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
     const existing = await db.secureMessage.findUnique({
       where: { senderDeviceId_clientMessageId: { senderDeviceId: deviceId, clientMessageId } },
-      select: { id: true, createdAt: true },
+      select: { id: true, conversationId: true, createdAt: true },
     });
-    if (existing) return apiOk({ message: existing, duplicate: true });
+    if (existing) {
+      if (existing.conversationId !== conversationId) {
+        return apiErr(409, "شناسه پیام قبلاً در گفتگوی دیگری استفاده شده است.", "MESSAGE_ID_REUSED");
+      }
+      return apiOk({ message: { id: existing.id, createdAt: existing.createdAt }, duplicate: true });
+    }
 
     const message = await db.secureMessage.create({
       data: {
