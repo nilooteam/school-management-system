@@ -9,7 +9,7 @@ use openmls::{
 use openmls_basic_credential::SignatureKeyPair;
 use openmls_rust_crypto::OpenMlsRustCrypto;
 use openmls_traits::{signatures::Signer, OpenMlsProvider};
-use tls_codec::{Deserialize, DeserializeBytes, Serialize};
+use tls_codec::{DeserializeBytes, Serialize};
 use wasm_bindgen::prelude::*;
 use zeroize::Zeroize;
 
@@ -36,33 +36,12 @@ impl Provider {
 
     #[wasm_bindgen(js_name = fromStorage)]
     pub fn from_storage(bytes: &[u8]) -> Result<Provider, JsError> {
-        if bytes.len() > MAX_STORAGE_BYTES {
-            return Err(JsError::new("MLS local state exceeds the permitted size."));
-        }
-        let mut cursor = 0usize;
-        let count = read_u64(bytes, &mut cursor)? as usize;
-        if count > MAX_STORAGE_ENTRIES {
-            return Err(JsError::new("MLS local state has too many records."));
-        }
-
+        let entries = parse_storage_snapshot(bytes).map_err(JsError::new)?;
         let provider = Provider::default();
         let mut values = provider.0.storage().values.write()
             .map_err(|_| JsError::new("MLS storage lock is unavailable."))?;
-
-        for _ in 0..count {
-            let key_len = read_u64(bytes, &mut cursor)? as usize;
-            let value_len = read_u64(bytes, &mut cursor)? as usize;
-            if key_len == 0 || key_len > 4096 || value_len > MAX_STORAGE_BYTES {
-                return Err(JsError::new("MLS local state record has an invalid size."));
-            }
-            let key = read_bytes(bytes, &mut cursor, key_len)?;
-            let value = read_bytes(bytes, &mut cursor, value_len)?;
-            if values.insert(key, value).is_some() {
-                return Err(JsError::new("MLS local state contains duplicate records."));
-            }
-        }
-        if cursor != bytes.len() {
-            return Err(JsError::new("MLS local state contains trailing bytes."));
+        for (key, value) in entries {
+            values.insert(key, value);
         }
         drop(values);
         Ok(provider)
@@ -96,18 +75,49 @@ impl Provider {
     }
 }
 
-fn read_u64(bytes: &[u8], cursor: &mut usize) -> Result<u64, JsError> {
-    let end = cursor.checked_add(8).ok_or_else(|| JsError::new("Invalid MLS storage offset."))?;
-    let slice = bytes.get(*cursor..end).ok_or_else(|| JsError::new("Truncated MLS storage snapshot."))?;
+fn parse_storage_snapshot(bytes: &[u8]) -> Result<Vec<(Vec<u8>, Vec<u8>)>, &'static str> {
+    if bytes.len() > MAX_STORAGE_BYTES {
+        return Err("MLS local state exceeds the permitted size.");
+    }
+    let mut cursor = 0usize;
+    let count = read_u64(bytes, &mut cursor)? as usize;
+    if count > MAX_STORAGE_ENTRIES {
+        return Err("MLS local state has too many records.");
+    }
+
+    let mut entries = Vec::with_capacity(count);
+    let mut seen = std::collections::HashSet::with_capacity(count);
+    for _ in 0..count {
+        let key_len = read_u64(bytes, &mut cursor)? as usize;
+        let value_len = read_u64(bytes, &mut cursor)? as usize;
+        if key_len == 0 || key_len > 4096 || value_len > MAX_STORAGE_BYTES {
+            return Err("MLS local state record has an invalid size.");
+        }
+        let key = read_bytes(bytes, &mut cursor, key_len)?;
+        let value = read_bytes(bytes, &mut cursor, value_len)?;
+        if !seen.insert(key.clone()) {
+            return Err("MLS local state contains duplicate records.");
+        }
+        entries.push((key, value));
+    }
+    if cursor != bytes.len() {
+        return Err("MLS local state contains trailing bytes.");
+    }
+    Ok(entries)
+}
+
+fn read_u64(bytes: &[u8], cursor: &mut usize) -> Result<u64, &'static str> {
+    let end = cursor.checked_add(8).ok_or("Invalid MLS storage offset.")?;
+    let slice = bytes.get(*cursor..end).ok_or("Truncated MLS storage snapshot.")?;
     let mut raw = [0u8; 8];
     raw.copy_from_slice(slice);
     *cursor = end;
     Ok(u64::from_be_bytes(raw))
 }
 
-fn read_bytes(bytes: &[u8], cursor: &mut usize, length: usize) -> Result<Vec<u8>, JsError> {
-    let end = cursor.checked_add(length).ok_or_else(|| JsError::new("Invalid MLS storage offset."))?;
-    let value = bytes.get(*cursor..end).ok_or_else(|| JsError::new("Truncated MLS storage record."))?.to_vec();
+fn read_bytes(bytes: &[u8], cursor: &mut usize, length: usize) -> Result<Vec<u8>, &'static str> {
+    let end = cursor.checked_add(length).ok_or("Invalid MLS storage offset.")?;
+    let value = bytes.get(*cursor..end).ok_or("Truncated MLS storage record.")?.to_vec();
     *cursor = end;
     Ok(value)
 }
@@ -380,6 +390,6 @@ mod tests {
 
     #[test]
     fn rejects_corrupted_local_storage_snapshot() {
-        assert!(Provider::from_storage(&[0, 0, 0, 0]).is_err());
+        assert!(parse_storage_snapshot(&[0, 0, 0, 0]).is_err());
     }
 }
