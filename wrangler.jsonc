@@ -4,7 +4,7 @@
   //   wrangler secret put SESSION_SECRET
   //   wrangler secret put CRON_SECRET
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "bahar",
+  "name": "bahar-development",
   "main": "worker.ts",
   "compatibility_date": "2025-09-23",
   "compatibility_flags": ["nodejs_compat"],
@@ -35,8 +35,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "bahar-db",
-      "database_id": "e62e92c2-b7d3-4dce-98f0-257fe176aa7a"
+      "database_name": "bahar-original-db",
+      "database_id": "d68a9c2f-4607-44cf-a86d-8e6cba1db933"
     }
   ],
   "triggers": {
