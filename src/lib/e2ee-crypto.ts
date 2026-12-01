@@ -26,15 +26,15 @@ export async function verifyEd25519Proof(
   signature: Uint8Array
 ): Promise<boolean> {
   try {
-    const key = await crypto.subtle.importKey("raw", publicKey, { name: "Ed25519" }, false, ["verify"]);
-    return await crypto.subtle.verify({ name: "Ed25519" }, key, signature, new TextEncoder().encode(message));
+    const key = await crypto.subtle.importKey("raw", new Uint8Array(publicKey).buffer, { name: "Ed25519" }, false, ["verify"]);
+    return await crypto.subtle.verify({ name: "Ed25519" }, key, new Uint8Array(signature).buffer, new TextEncoder().encode(message).buffer);
   } catch {
     return false;
   }
 }
 
 export async function sha256Base64Url(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value).buffer);
   return bytesToBase64Url(new Uint8Array(digest));
 }
 
