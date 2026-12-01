@@ -49,11 +49,10 @@ jobs:
           bunx prisma generate
           bunx tsc --noEmit
 
-      # The restored baseline does not contain the later migration history.
-      # Do not mutate the live D1 database automatically during this rollback.
+      # Do not mutate the live D1 database automatically during deployment.
       - name: Configure production session secret
         shell: bash
-        run: printf '%s' "$BAHAR_SESSION_SECRET" | bunx wrangler secret put SESSION_SECRET --name bahar
+        run: printf '%s' "$BAHAR_SESSION_SECRET" | bunx wrangler secret put SESSION_SECRET --name school-management-system
 
       - name: Build Cloudflare Worker
         run: bunx opennextjs-cloudflare build
@@ -61,6 +60,8 @@ jobs:
       - name: Deploy Cloudflare Worker
         run: bunx opennextjs-cloudflare deploy
 
-      - name: Verify Cloudflare deployment
+      - name: Verify Cloudflare deployment and live URL
+        shell: bash
         run: |
-          bunx wrangler deployments list --name bahar
+          bunx wrangler deployments list --name school-management-system
+          curl --retry 5 --retry-delay 2 --retry-all-errors --fail --silent --show-error --output /dev/null --write-out "Live URL HTTP %{http_code}\n" https://school-management-system.nilooteam-ir.workers.dev/
