@@ -1,10 +1,8 @@
-import { cookies, headers } from "next/headers";
-import { acceptLangCode } from "@/lib/browser-lang";
+import { cookies } from "next/headers";
 import { Landing } from "@/components/landing/landing";
 import { verifyToken, SESSION_COOKIE_NAME } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { getActiveCountryPublic } from "@/lib/country/server";
-import { siteStringsFor, longStringsFor, SITE_LANGS } from "@/lib/langs/shipped";
 
 export default async function Home() {
   let isLoggedIn = false;
@@ -32,14 +30,5 @@ export default async function Home() {
   } catch {
     /* دیفالت ایران */
   }
-  // زبان سایت عمومی: کوکی بازدیدکننده، وگرنه زبان مرورگر (Accept-Language)، وگرنه فارسی
-  let siteLang = "fa";
-  let browserLang = "fa";
-  try {
-    const cookieLang = (await cookies()).get("bahar_site_lang")?.value?.trim();
-    browserLang = acceptLangCode((await headers()).get("accept-language"), SITE_LANGS.map((l) => l.code));
-    siteLang = cookieLang || browserLang;
-  } catch { /* دیفالت فارسی */ }
-  const site = await siteStringsFor(siteLang);
-  return <Landing isLoggedIn={isLoggedIn} androidUrl={androidUrl} windowsUrl={windowsUrl} shadEnabled={shadEnabled} siteLang={site.code} browserLang={browserLang} siteDir={site.direction} siteStrings={site.siteStrings} longStrings={(await longStringsFor(siteLang)).longStrings} siteLangs={SITE_LANGS} />;
+  return <Landing isLoggedIn={isLoggedIn} androidUrl={androidUrl} windowsUrl={windowsUrl} shadEnabled={shadEnabled} />;
 }
