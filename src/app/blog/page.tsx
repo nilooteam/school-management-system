@@ -4,8 +4,6 @@ import { Sprout, BookOpen, Search, Clock, Eye, MessageSquare } from "lucide-reac
 import { db } from "@/lib/db";
 import { formatDateFa, faNumber } from "@/lib/persian";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { SiteLangSelect } from "@/components/shared/site-lang-select";
-import { cookies } from "next/headers";
 import { SITE_CATALOG } from "@/lib/langs";
 import { siteStringsFor } from "@/lib/langs/shipped";
 
@@ -13,9 +11,7 @@ export const dynamic = "force-dynamic";
 
 /** متادیتا به زبان سایت بازدیدکننده (کوکی bahar_site_lang) */
 export async function generateMetadata() {
-  let siteLang = "fa";
-  try { siteLang = (await cookies()).get("bahar_site_lang")?.value?.trim() || "fa"; } catch { /* fa */ }
-  const S = (await siteStringsFor(siteLang)).siteStrings;
+  const S = (await siteStringsFor()).siteStrings;
   return {
     title: S["site.meta.blog.title"] ?? SITE_CATALOG["site.meta.blog.title"],
     description: S["site.meta.blog.desc"] ?? SITE_CATALOG["site.meta.blog.desc"],
@@ -72,8 +68,6 @@ export default async function BlogIndexPage({ searchParams }: Props) {
   const [featured, ...rest] = showFeatured ? posts : [undefined, ...posts];
   const totalPages = Math.max(1, Math.ceil(total / perPage));
 
-  let siteLang = "fa";
-  try { siteLang = (await cookies()).get("bahar_site_lang")?.value?.trim() || "fa"; } catch { /* fa */ }
   const site = await siteStringsFor(siteLang);
   const S = site.siteStrings;
   const tx = (k: string, fb: string): string => S[k] ?? SITE_CATALOG[k] ?? fb;
@@ -87,7 +81,7 @@ export default async function BlogIndexPage({ searchParams }: Props) {
   };
 
   return (
-    <div dir={site.direction} className="min-h-screen bg-background text-foreground flex flex-col">
+    <div dir="rtl" className="min-h-screen bg-background text-foreground flex flex-col">
       <header className="sticky top-0 z-30 bg-background border-b border-hairline-soft">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center gap-3">
           <Link href="/" className="flex items-center gap-2">
@@ -96,7 +90,6 @@ export default async function BlogIndexPage({ searchParams }: Props) {
           </Link>
           <span className="text-xs text-steel">{tx("site.blog.label", "بلاگ")}</span>
           <div className="ms-auto flex items-center gap-1.5">
-            <SiteLangSelect current={siteLang} />
             <ThemeToggle />
             <Link href="/login" className="b-btn b-btn-spring b-btn-sm">{tx("site.blog.login", "ورود")}</Link>
           </div>
