@@ -75,6 +75,16 @@ impl Provider {
     }
 }
 
+fn encode_hex(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut output = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        output.push(HEX[(byte >> 4) as usize] as char);
+        output.push(HEX[(byte & 0x0f) as usize] as char);
+    }
+    output
+}
+
 fn parse_storage_snapshot(bytes: &[u8]) -> Result<Vec<(Vec<u8>, Vec<u8>)>, &'static str> {
     if bytes.len() > MAX_STORAGE_BYTES {
         return Err("MLS local state exceeds the permitted size.");
@@ -343,6 +353,22 @@ impl Group {
     #[wasm_bindgen(getter)]
     pub fn epoch(&self) -> f64 {
         self.inner.epoch().as_u64() as f64
+    }
+
+    #[wasm_bindgen(js_name = membersJson)]
+    pub fn members_json(&self) -> Result<String, JsError> {
+        let members: Result<Vec<serde_json::Value>, JsError> = self.inner.members().map(|member| {
+            let credential = BasicCredential::try_from(member.credential)
+                .map_err(|_| JsError::new("Unsupported MLS member credential type."))?;
+            let identity = String::from_utf8(credential.identity().to_vec())
+                .map_err(|_| JsError::new("MLS member identity is not valid UTF-8."))?;
+            Ok(serde_json::json!({
+                "identity": identity,
+                "signaturePublicKey": encode_hex(&member.signature_key),
+            }))
+        }).collect();
+        serde_json::to_string(&members?)
+            .map_err(|_| JsError::new("Could not serialize MLS member identities."))
     }
 
     #[wasm_bindgen(js_name = groupId)]
