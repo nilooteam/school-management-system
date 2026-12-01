@@ -2,7 +2,7 @@ name: Bahar quality gate
 
 on:
   push:
-    branches: [main, bahar-development]
+    branches: [main, bahar-development, feat/bahar-school-platform-expansion]
   pull_request:
     branches: [main]
 
@@ -60,8 +60,8 @@ jobs:
       - name: Audit Meta design conventions
         run: node scripts/meta-design-check.mjs
 
-      - name: Deploy production Worker
-        if: github.event_name == 'push' && github.ref == 'refs/heads/bahar-development'
+      - name: Deploy development Worker
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/bahar-development' || github.ref == 'refs/heads/feat/bahar-school-platform-expansion')
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: "b98b102c9d2258b004e7b5e1bebcf113"

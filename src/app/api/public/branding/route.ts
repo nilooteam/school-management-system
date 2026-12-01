@@ -13,8 +13,8 @@ export async function GET() {
   try {
     const s = await getSettings();
     return apiOk({
-      logoUrl: s.logoUrl || "",
-      logotypeUrl: s.logotypeUrl || "",
+      logoUrl: s.logoUrl || "/logo.svg",
+      logotypeUrl: s.logotypeUrl || "/logotype.svg",
       siteTitle: s.siteTitle || "بهار",
     });
   } catch (e) {

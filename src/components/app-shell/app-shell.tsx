@@ -287,16 +287,15 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
     <div className="flex flex-col h-full">
       <div className={`flex items-center gap-2.5 h-16 shrink-0 border-b border-hairline-soft ${collapsed ? "justify-center px-2" : "px-5"}`}>
         <Link href="/app" className="flex items-center gap-2.5 min-w-0">
-          <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={30} height={30} className="shrink-0" />
+          <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={30} height={30} className={`shrink-0 ${brand.logoUrl ? "" : "dark:invert"}`} />
           {!collapsed && (
-            brand.logotypeUrl ? (
-              <Image src={brand.logotypeUrl} alt="بهار" width={96} height={30} className="h-7 w-auto object-contain" />
-            ) : (
-              <span className="flex flex-col leading-none min-w-0">
-                <span className="text-lg font-bold" style={{ fontFamily: "var(--font-heading)" }}>بهار</span>
-                <span className="text-[12px] text-steel truncate">{user.schoolName ?? "سرویس بهار"}</span>
-              </span>
-            )
+            <Image
+              src={brand.logotypeUrl || "/logotype.svg"}
+              alt="بهار"
+              width={96}
+              height={39}
+              className={`h-7 w-auto object-contain ${brand.logotypeUrl ? "" : "dark:invert"}`}
+            />
           )}
         </Link>
       </div>
@@ -437,12 +436,14 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
           </button>
           {pathname === "/app" ? (
             <Link href="/app" className="flex items-center gap-2 min-w-0">
-              <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={28} height={28} className="shrink-0" />
-              {brand.logotypeUrl ? (
-                <Image src={brand.logotypeUrl} alt="بهار" width={88} height={28} className="h-6 w-auto object-contain" />
-              ) : (
-                <span className="font-bold text-lg truncate min-w-0" style={{ fontFamily: "var(--font-heading)" }}>بهار</span>
-              )}
+              <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={28} height={28} className={`shrink-0 ${brand.logoUrl ? "" : "dark:invert"}`} />
+              <Image
+                src={brand.logotypeUrl || "/logotype.svg"}
+                alt="بهار"
+                width={88}
+                height={36}
+                className={`h-6 w-auto object-contain ${brand.logotypeUrl ? "" : "dark:invert"}`}
+              />
             </Link>
           ) : (
             <>
@@ -667,10 +668,14 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
               aria-label={t("shell.mobileMenu")}
             >
               <div className="flex items-center gap-2.5 h-16 px-4 border-b border-hairline-soft shrink-0">
-                <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={28} height={28} className="shrink-0" />
-                <span className="font-bold text-[18px] flex-1 truncate" style={{ fontFamily: "var(--font-heading)" }}>
-                  بهار
-                </span>
+                <Image src={brand.logoUrl || "/logo.svg"} alt="" width={28} height={28} className={`shrink-0 ${brand.logoUrl ? "" : "dark:invert"}`} />
+                <Image
+                  src={brand.logotypeUrl || "/logotype.svg"}
+                  alt="بهار"
+                  width={112}
+                  height={45}
+                  className={`h-7 w-auto flex-1 object-contain object-start ${brand.logotypeUrl ? "" : "dark:invert"}`}
+                />
                 <button
                   onClick={() => setMobileNavOpen(false)}
                   className="w-9 h-9 rounded-full flex items-center justify-center text-steel hover:bg-spring-tint transition-colors shrink-0"
