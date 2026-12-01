@@ -8,7 +8,7 @@ use openmls::{
 };
 use openmls_basic_credential::SignatureKeyPair;
 use openmls_rust_crypto::OpenMlsRustCrypto;
-use openmls_traits::OpenMlsProvider;
+use openmls_traits::{signatures::Signer, OpenMlsProvider};
 use tls_codec::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 use zeroize::Zeroize;
@@ -116,6 +116,7 @@ fn read_bytes(bytes: &[u8], cursor: &mut usize, length: usize) -> Result<Vec<u8>
 pub struct Identity {
     credential: CredentialWithKey,
     key_pair: SignatureKeyPair,
+    identity: String,
 }
 
 #[wasm_bindgen]
@@ -133,7 +134,7 @@ impl Identity {
             credential: BasicCredential::new(identity.as_bytes().to_vec()).into(),
             signature_key: key_pair.public().into(),
         };
-        Ok(Identity { credential, key_pair })
+        Ok(Identity { credential, key_pair, identity: identity.to_owned() })
     }
 
     #[wasm_bindgen(js_name = load)]
@@ -153,6 +154,20 @@ impl Identity {
     #[wasm_bindgen(js_name = publicKey)]
     pub fn public_key(&self) -> Vec<u8> {
         self.key_pair.to_public_vec()
+    }
+
+    #[wasm_bindgen(js_name = signProof)]
+    pub fn sign_proof(&self, payload: &[u8]) -> Result<Vec<u8>, JsError> {
+        if payload.is_empty() || payload.len() > 1024 {
+            return Err(JsError::new("Device proof payload has an invalid size."));
+        }
+        self.key_pair.sign(payload)
+            .map_err(|_| JsError::new("Could not sign the device proof with the local MLS identity."))
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn identity(&self) -> String {
+        self.identity.clone()
     }
 
     #[wasm_bindgen(js_name = createKeyPackage)]
