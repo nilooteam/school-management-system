@@ -16,7 +16,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     env:
       DATABASE_URL: "file:./db/custom.db"
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -41,6 +41,17 @@ jobs:
 
       - name: Install dependencies
         run: bun install
+
+      - name: Set up Rust and WebAssembly target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install matching wasm-bindgen CLI
+        run: cargo install wasm-bindgen-cli --version 0.2.104 --locked
+
+      - name: Build Bahar MLS WebAssembly module
+        run: bun run build:e2ee-wasm
 
       - name: Validate Prisma schema and types
         run: |
