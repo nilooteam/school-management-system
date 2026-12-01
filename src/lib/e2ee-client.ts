@@ -269,7 +269,6 @@ export async function revokeE2EEDevice(deviceId: string): Promise<void> {
 /** Publishes one signed MLS KeyPackage for this device; the private key stays local. */
 export async function publishE2EEKeyPackage(deviceId: string): Promise<{ id: string; expiresAt: string }> {
   const runtime = await loadE2EEDeviceRuntime(deviceId);
-  const mls = await loadBaharMlsModule();
   const keyPackage = runtime.identity.createKeyPackage(runtime.provider);
   const bytes = keyPackage.toBytes();
   try {
@@ -285,7 +284,6 @@ export async function publishE2EEKeyPackage(deviceId: string): Promise<{ id: str
     return result.keyPackage;
   } finally {
     bytes.fill(0);
-    void mls;
   }
 }
 
@@ -316,7 +314,7 @@ export async function createE2EEDirectConversation(
     const packageBytes = decodeBase64Url(claimedPackage.keyPackage);
     if (!packageBytes) throw new Error("بسته کلید مخاطب خراب است.");
     const groupId = crypto.getRandomValues(new Uint8Array(32));
-    const group = new mls.Group.createNew(runtime.provider, runtime.identity, groupId);
+    const group = mls.Group.createNew(runtime.provider, runtime.identity, groupId);
     try {
       const keyPackage = mls.KeyPackage.fromBytes(runtime.provider, packageBytes);
       const added = group.addMember(runtime.provider, runtime.identity, keyPackage);
