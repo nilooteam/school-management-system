@@ -1,6 +1,7 @@
 "use client";
 
 import { bytesToBase64Url, decodeBase64Url } from "@/lib/e2ee-crypto";
+import { loadBaharMlsModule } from "@/lib/e2ee-mls";
 
 const DB_NAME = "bahar-e2ee-device-v1";
 const STORE_NAME = "device-keys";
@@ -11,7 +12,7 @@ type StoredDeviceKey = {
   userId: string;
   label: string;
   signingPublicKey: string;
-  privateKey: CryptoKey;
+  mlsIdentity: string;
   stateKey: CryptoKey;
   createdAt: number;
 };
@@ -92,19 +93,21 @@ async function requestJson<T>(path: string, method: "POST" | "DELETE", body?: un
 }
 
 /**
- * Generates a non-extractable Ed25519 device key, proves possession to the
- * server, then persists the private CryptoKey in IndexedDB. If local key
- * persistence fails, the just-created server device is immediately revoked.
+ * Creates the device identity inside OpenMLS itself. The public key registered
+ * with the server is therefore the exact signing key embedded in MLS credentials.
+ * The private key remains in the encrypted local OpenMLS storage snapshot.
  */
 export async function registerE2EEDevice(userId: string, label = "این دستگاه") {
   if (!globalThis.isSecureContext || !crypto?.subtle) {
     throw new Error("ثبت دستگاه امن فقط در اتصال HTTPS و مرورگر سازگار امکان‌پذیر است.");
   }
 
-  const keyPair = await crypto.subtle.generateKey({ name: "Ed25519" }, false, ["sign", "verify"]);
   const stateKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-  const publicKeyBytes = new Uint8Array(await crypto.subtle.exportKey("raw", keyPair.publicKey));
-  const signingPublicKey = bytesToBase64Url(publicKeyBytes);
+  const mls = await loadBaharMlsModule();
+  const provider = new mls.Provider();
+  const mlsIdentity = `${userId}:${crypto.randomUUID()}`;
+  const identity = new mls.Identity(provider, mlsIdentity);
+  const signingPublicKey = bytesToBase64Url(identity.publicKey());
 
   const challengeResult = await requestJson<{ challenge: { id: string; nonce: string } }>(
     "/api/e2ee/devices/challenge",
@@ -114,9 +117,7 @@ export async function registerE2EEDevice(userId: string, label = "این دست�
   if (!challenge?.id || !challenge.nonce) throw new Error("پاسخ چالش دستگاه نامعتبر است.");
 
   const signedPayload = `bahar-e2ee-device-v1:${userId}:${challenge.nonce}:${signingPublicKey}`;
-  const proofSignature = bytesToBase64Url(new Uint8Array(
-    await crypto.subtle.sign({ name: "Ed25519" }, keyPair.privateKey, new TextEncoder().encode(signedPayload))
-  ));
+  const proofSignature = bytesToBase64Url(identity.signProof(new TextEncoder().encode(signedPayload)));
 
   const registration = await requestJson<{ device: { id: string; label: string; createdAt: string } }>(
     "/api/e2ee/devices",
@@ -132,16 +133,17 @@ export async function registerE2EEDevice(userId: string, label = "این دست�
       userId,
       label: device.label,
       signingPublicKey,
-      privateKey: keyPair.privateKey,
+      mlsIdentity,
       stateKey,
       createdAt: Date.now(),
     });
+    await saveE2EEProviderState(device.id, provider.exportStorage());
   } catch (error) {
     try {
       await requestJson(`/api/e2ee/devices?id=${encodeURIComponent(device.id)}`, "DELETE");
+      await deleteStoredDevice(device.id);
     } catch {
-      // Preserve the original storage error; the server-side device is revoked
-      // by the cleanup request when connectivity is available.
+      // Preserve the original storage error; cleanup is retried by device management.
     }
     throw error;
   }
@@ -149,7 +151,7 @@ export async function registerE2EEDevice(userId: string, label = "این دست�
   try {
     await navigator.storage?.persist?.();
   } catch {
-    // Persistence permission is best-effort; the private key remains in IndexedDB.
+    // Persistence permission is best-effort; the private key is still encrypted in IndexedDB.
   }
 
   return device;
@@ -225,6 +227,26 @@ export async function loadE2EEProviderState(deviceId: string): Promise<Uint8Arra
   }
 }
 
+export async function loadE2EEDeviceRuntime(deviceId: string) {
+  const localDevice = await getLocalE2EEDevice(deviceId);
+  if (!localDevice) throw new Error("کلید محلی این دستگاه پیدا نشد.");
+  const snapshot = await loadE2EEProviderState(deviceId);
+  if (!snapshot) throw new Error("وضعیت رمزنگاری محلی هنوز ذخیره نشده است.");
+  const mls = await loadBaharMlsModule();
+  try {
+    const provider = mls.Provider.fromStorage(snapshot);
+    const publicKey = decodeBase64Url(localDevice.signingPublicKey, 32);
+    if (!publicKey) throw new Error("کلید عمومی دستگاه خراب است.");
+    const identity = mls.Identity.load(provider, localDevice.mlsIdentity, publicKey);
+    return {
+      provider,
+      identity,
+      save: () => saveE2EEProviderState(deviceId, provider.exportStorage()),
+    };
+  } finally {
+    snapshot.fill(0);
+  }
+}
 
 /**
  * Serialize access to a device's MLS ratchet state across browser tabs.
