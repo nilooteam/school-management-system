@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, bahar-development]
   pull_request:
-    branches: [main]
+    branches: [main, bahar-development]
 
 permissions:
   contents: read
