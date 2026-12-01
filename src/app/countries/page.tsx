@@ -7,7 +7,6 @@ import {
 import { db } from "@/lib/db";
 import { faDigits } from "@/lib/persian";
 import { SITE_CATALOG, LONG_CATALOG } from "@/lib/langs";
-import { siteStringsFor, longStringsFor } from "@/lib/langs/shipped";
 import { SHIPPED_SUMMARIES } from "@/lib/country/shipped";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { CALENDAR_LABELS, ALGORITHM_LABELS } from "@/lib/country/iran";
@@ -17,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 /** متادیتا به زبان سایت بازدیدکننده (کوکی bahar_site_lang) */
 export async function generateMetadata() {
-  const S = (await siteStringsFor()).siteStrings;
+  const S = SITE_CATALOG;
   return {
     title: S["site.meta.countries.title"] ?? SITE_CATALOG["site.meta.countries.title"],
     description: S["site.meta.countries.desc"] ?? SITE_CATALOG["site.meta.countries.desc"],
@@ -156,7 +155,7 @@ export default async function CountriesPage() {
   // گام‌ها، مستند فیلدها، نکات و متن‌های بلند کیت به زبان سایت بازدیدکننده (fallback فارسی)
   const S = (await siteStringsFor(siteLang)).siteStrings;
   const st = (k: string): string => S[k] ?? SITE_CATALOG[k] ?? k;
-  const L = (await longStringsFor()).longStrings;
+  const L = LONG_CATALOG;
   const tx = (k: string, fb: string): string => L[k] ?? S[k] ?? fb;
   const fieldKey = (n: string): string => n.toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "");
   const fieldRule = (sec: string, f: { name: string; rule: string }): string => {
