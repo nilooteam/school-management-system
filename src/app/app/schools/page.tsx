@@ -450,7 +450,7 @@ export default function SchoolsPage() {
                 </label>
               </div>
 
-              {/* راند ۱۸: ماژول‌های اختیاری — شاد و نقش سرایدار */}
+              {/* تنظیمات اختیاری مدرسه */}
               <div className="b-card-sm p-5">
                 <h3 className="font-bold text-sm flex items-center gap-2 mb-1.5"><Puzzle className="w-4 h-4 text-spring" /> {t("schools.modules.title")}</h3>
                 <p className="text-xs text-steel mb-4 leading-relaxed">
