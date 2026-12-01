@@ -1,9 +1,10 @@
 "use client";
 
-import { bytesToBase64Url } from "@/lib/e2ee-crypto";
+import { bytesToBase64Url, decodeBase64Url } from "@/lib/e2ee-crypto";
 
 const DB_NAME = "bahar-e2ee-device-v1";
 const STORE_NAME = "device-keys";
+const STATE_STORE = "group-state";
 
 type StoredDeviceKey = {
   deviceId: string;
@@ -11,17 +12,21 @@ type StoredDeviceKey = {
   label: string;
   signingPublicKey: string;
   privateKey: CryptoKey;
+  stateKey: CryptoKey;
   createdAt: number;
 };
 
 function openKeyDatabase(): Promise<IDBDatabase> {
   if (typeof indexedDB === "undefined") return Promise.reject(new Error("ذخیره‌سازی امن دستگاه در این مرورگر در دسترس نیست."));
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
+    const request = indexedDB.open(DB_NAME, 2);
     request.onupgradeneeded = () => {
       const database = request.result;
       if (!database.objectStoreNames.contains(STORE_NAME)) {
         database.createObjectStore(STORE_NAME, { keyPath: "deviceId" });
+      }
+      if (!database.objectStoreNames.contains(STATE_STORE)) {
+        database.createObjectStore(STATE_STORE, { keyPath: "deviceId" });
       }
     };
     request.onsuccess = () => resolve(request.result);
@@ -49,8 +54,9 @@ async function deleteStoredDevice(deviceId: string): Promise<void> {
   const database = await openKeyDatabase();
   try {
     await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction(STORE_NAME, "readwrite");
+      const transaction = database.transaction([STORE_NAME, STATE_STORE], "readwrite");
       transaction.objectStore(STORE_NAME).delete(deviceId);
+      transaction.objectStore(STATE_STORE).delete(deviceId);
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error ?? new Error("حذف کلید دستگاه ناموفق بود."));
     });
@@ -96,6 +102,7 @@ export async function registerE2EEDevice(userId: string, label = "این دست�
   }
 
   const keyPair = await crypto.subtle.generateKey({ name: "Ed25519" }, false, ["sign", "verify"]);
+  const stateKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
   const publicKeyBytes = new Uint8Array(await crypto.subtle.exportKey("raw", keyPair.publicKey));
   const signingPublicKey = bytesToBase64Url(publicKeyBytes);
 
@@ -126,6 +133,7 @@ export async function registerE2EEDevice(userId: string, label = "این دست�
       label: device.label,
       signingPublicKey,
       privateKey: keyPair.privateKey,
+      stateKey,
       createdAt: Date.now(),
     });
   } catch (error) {
@@ -145,6 +153,76 @@ export async function registerE2EEDevice(userId: string, label = "این دست�
   }
 
   return device;
+}
+
+
+type StoredGroupState = {
+  deviceId: string;
+  iv: string;
+  ciphertext: string;
+  updatedAt: number;
+};
+
+async function putGroupState(record: StoredGroupState): Promise<void> {
+  const database = await openKeyDatabase();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(STATE_STORE, "readwrite");
+      transaction.objectStore(STATE_STORE).put(record);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error ?? new Error("ذخیره وضعیت رمزگذاری‌شده گفتگو ناموفق بود."));
+      transaction.onabort = () => reject(transaction.error ?? new Error("ذخیره وضعیت گفتگو لغو شد."));
+    });
+  } finally {
+    database.close();
+  }
+}
+
+/** Encrypts the OpenMLS storage snapshot locally before it reaches IndexedDB. */
+export async function saveE2EEProviderState(deviceId: string, snapshot: Uint8Array): Promise<void> {
+  const device = await getLocalE2EEDevice(deviceId);
+  if (!device) throw new Error("کلید محلی این دستگاه پیدا نشد.");
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const aad = new TextEncoder().encode(`bahar-e2ee-local-state-v1:${deviceId}`);
+  try {
+    const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: aad }, device.stateKey, snapshot);
+    await putGroupState({
+      deviceId,
+      iv: bytesToBase64Url(iv),
+      ciphertext: bytesToBase64Url(new Uint8Array(encrypted)),
+      updatedAt: Date.now(),
+    });
+  } finally {
+    snapshot.fill(0);
+  }
+}
+
+/** Returns decrypted MLS state; callers must zero the returned buffer after restoring the WASM provider. */
+export async function loadE2EEProviderState(deviceId: string): Promise<Uint8Array | null> {
+  const device = await getLocalE2EEDevice(deviceId);
+  if (!device) throw new Error("کلید محلی این دستگاه پیدا نشد.");
+  const database = await openKeyDatabase();
+  let stored: StoredGroupState | undefined;
+  try {
+    stored = await new Promise((resolve, reject) => {
+      const request = database.transaction(STATE_STORE, "readonly").objectStore(STATE_STORE).get(deviceId);
+      request.onsuccess = () => resolve(request.result as StoredGroupState | undefined);
+      request.onerror = () => reject(request.error ?? new Error("خواندن وضعیت رمزگذاری‌شده گفتگو ناموفق بود."));
+    });
+  } finally {
+    database.close();
+  }
+  if (!stored) return null;
+  const iv = decodeBase64Url(stored.iv, 12);
+  const ciphertext = decodeBase64Url(stored.ciphertext);
+  if (!iv || !ciphertext) throw new Error("ذخیره وضعیت رمزگذاری‌شده خراب است.");
+  const aad = new TextEncoder().encode(`bahar-e2ee-local-state-v1:${deviceId}`);
+  try {
+    const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: aad }, device.stateKey, ciphertext);
+    return new Uint8Array(plaintext);
+  } catch {
+    throw new Error("تأیید اصالت وضعیت محلی MLS ناموفق بود؛ داده دستکاری شده یا کلید دستگاه متفاوت است.");
+  }
 }
 
 export async function revokeE2EEDevice(deviceId: string): Promise<void> {
