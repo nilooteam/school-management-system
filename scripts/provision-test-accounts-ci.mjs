@@ -131,6 +131,13 @@ function main() {
   const rows = runSql(
     `SELECT nationalId, role, firstName, lastName, mustChangePassword, isActive, schoolId FROM "User" WHERE nationalId IN ('${ids}') ORDER BY nationalId`,
   );
+  // The artifact always comes from the DB itself (tempPassword holds the
+  // initial password until first login clears it), so a re-run can recover
+  // the passwords of accounts created by an earlier run, too.
+  const recoverable = runSql(
+    `SELECT nationalId, role, firstName, lastName, tempPassword AS password FROM "User" WHERE nationalId IN ('${ids}') AND tempPassword IS NOT NULL ORDER BY nationalId`,
+  );
+  writeFileSync(OUT, JSON.stringify(recoverable, null, 2));
   console.log(
     JSON.stringify(
       {
