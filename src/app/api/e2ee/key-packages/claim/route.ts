@@ -37,6 +37,7 @@ export async function POST(req: NextRequest) {
       });
       if (result.count === 1) {
         claimed.push({
+          keyPackageId: candidate.id,
           deviceId: device.id,
           deviceLabel: device.label,
           keyPackage: candidate.package,
