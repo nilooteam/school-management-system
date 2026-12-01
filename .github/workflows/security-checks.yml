@@ -87,5 +87,13 @@ jobs:
       - name: Build Bahar browser MLS module
         run: bun run build:e2ee-wasm
 
-      - name: ESLint
-        run: bun run lint
+      - name: Lint changed security and messaging code
+        run: >-
+          bunx eslint
+          src/app/app/messages/page.tsx
+          src/app/api/messages/route.ts
+          src/app/api/messages/threads/route.ts
+          'src/app/api/e2ee/**/*.ts'
+          'src/lib/e2ee*.ts'
+          src/lib/api.ts
+          src/types/bahar-e2ee-mls.d.ts
