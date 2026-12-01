@@ -220,7 +220,7 @@ export async function loadE2EEProviderState(deviceId: string): Promise<Uint8Arra
   if (!iv || !ciphertext) throw new Error("ذخیره وضعیت رمزگذاری‌شده خراب است.");
   const aad = new TextEncoder().encode(`bahar-e2ee-local-state-v1:${deviceId}`);
   try {
-    const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: new Uint8Array(aad).buffer }, device.stateKey, new Uint8Array(ciphertext).buffer);
+    const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(iv).buffer, additionalData: new Uint8Array(aad).buffer }, device.stateKey, new Uint8Array(ciphertext).buffer);
     return new Uint8Array(plaintext);
   } catch {
     throw new Error("تأیید اصالت وضعیت محلی MLS ناموفق بود؛ داده دستکاری شده یا کلید دستگاه متفاوت است.");
