@@ -86,6 +86,9 @@ export async function POST(req: NextRequest) {
     });
     const creatorIsPresent = activeDevices.some((device) => device.id === creatorDeviceId && device.userId === me.id);
     if (!creatorIsPresent) return apiErr(409, "دستگاه سازنده در فهرست دستگاه‌های فعال نیست.", "DEVICE_STATE_CHANGED");
+    if (memberUserIds.some((userId) => !activeDevices.some((device) => device.userId === userId))) {
+      return apiErr(409, "هر عضو گفتگو باید دست‌کم یک دستگاه رمزگذاری‌شده فعال داشته باشد.", "MEMBER_DEVICE_REQUIRED");
+    }
 
     const welcomeByDevice = new Map<string, { keyPackageId: string; ciphertext: string }>();
     for (const item of welcomes) {
