@@ -9,8 +9,8 @@
    re-themed with the proprietary Bahar spring palette,
    Material 3 motion principles (capsules, spring physics,
    origin-aware transitions) and Arad Dots2 display type.
-   - Spring Green  #00825E  (custom primary)
-   - Blossom Pink  #E5548B  (seasonal accent, used sparingly)
+   - Bahar Blue  #2563EB  (primary)
+   - Sky Blue  #60A5FA  (secondary highlight)
    ============================================================ */
 
 /* --- Arad Dots2 (display/headings — Persian, fused dots, Farsi digits) --- */
@@ -244,150 +244,138 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
 }
 
 :root {
-  --radius: 0.5rem;
-
-  /* Bahar spring palette (custom) */
-  --spring: #00825e;
-  --spring-deep: #006749;
-  --spring-soft: #00b37d;
-  --spring-tint: #e2f3ec;
-  --blossom: #e5548b;
-  --blossom-tint: #fdeef4;
-  --ink-deep: #0b1416;
-  --ink: #1c2523;
-  --steel: #5d6f66;
-  --stone: #8a9b92;
-  --hairline: #cdd5d1;
-  --hairline-soft: #e2eae6;
-  --cloud: #f2f6f3;
-
-  /* Status tokens — «رنگ» برای fill/dot و «foreground» متن روی fill */
-  --success: #1b8148;
+  --radius: 0.75rem;
+  --spring: #2563eb;
+  --spring-deep: #1d4ed8;
+  --spring-soft: #3b82f6;
+  --spring-tint: #eff6ff;
+  --blossom: #60a5fa;
+  --blossom-tint: #dbeafe;
+  --ink-deep: #101828;
+  --ink: #1f2937;
+  --steel: #596579;
+  --stone: #8995a8;
+  --hairline: #d6deea;
+  --hairline-soft: #e8eef7;
+  --cloud: #f6f8fc;
+  --success: #16834a;
   --success-foreground: #ffffff;
   --warning: #f2a918;
-  --warning-foreground: #0b1416;
-  --warning-deep: #8a4c0b; /* متن کهربایی خوانا روی پس‌زمینه روشن */
-  --info: #1972c4;
+  --warning-foreground: #101828;
+  --warning-deep: #8a4c0b;
+  --info: #0284c7;
   --info-foreground: #ffffff;
-  --blossom-foreground: #ffffff;
-  /* سیستم */
-  --overlay: #0b1416;      /* اسکریم دیالوگ/جستجو — در دارک تقریباً سیاه */
-  --invert: #0b1416;       /* چیپ معکوسِ امضای بهار (کپسول‌ها، دکمه ink) */
+  --blossom-foreground: #1e40af;
+  --overlay: #070b14;
+  --invert: #2563eb;
   --invert-foreground: #ffffff;
-  --autofill-bg: #eef4f0;  /* پس‌زمینه autofill مرورگر */
-  /* نقشه ایران (SVG) */
-  --map-land: #e3e8e5;
-  --map-hover: #c9ded3;
+  --autofill-bg: #f2f7ff;
+  --map-land: #e8eef7;
+  --map-hover: #d6e5fb;
   --map-stroke: #ffffff;
-  --map-label: #5b6b66;
-  --map-label-strong: #005a42;
+  --map-label: #58677f;
+  --map-label-strong: #1d4ed8;
   --map-label-selected: #ffffff;
 
-  /* shadcn mapping */
   --background: #ffffff;
-  --foreground: #0b1416;
+  --foreground: #101828;
   --card: #ffffff;
-  --card-foreground: #0b1416;
+  --card-foreground: #101828;
   --popover: #ffffff;
-  --popover-foreground: #0b1416;
-  --primary: #00825e;
+  --popover-foreground: #101828;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
-  --secondary: #f2f6f3;
-  --secondary-foreground: #0b1416;
-  --muted: #f2f6f3;
-  --muted-foreground: #5d6f66;
-  --accent: #e2f3ec;
-  --accent-foreground: #00553e;
-  --destructive: #e41e3f;
+  --secondary: #f3f6fb;
+  --secondary-foreground: #1f2937;
+  --muted: #f3f6fb;
+  --muted-foreground: #596579;
+  --accent: #eaf2ff;
+  --accent-foreground: #1d4ed8;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #e2eae6;
-  --input: #cdd5d1;
-  --ring: #00b37d;
-  --chart-1: #00825e;
-  --chart-2: #00b37d;
-  --chart-3: #e5548b;
-  --chart-4: #f2a918;
-  --chart-5: #5d6f66;
+  --border: #e3eaf4;
+  --input: #cbd6e5;
+  --ring: #60a5fa;
+  --chart-1: #2563eb;
+  --chart-2: #60a5fa;
+  --chart-3: #0ea5e9;
+  --chart-4: #1d4ed8;
+  --chart-5: #93c5fd;
   --sidebar: #ffffff;
-  --sidebar-foreground: #1c2523;
-  --sidebar-primary: #00825e;
+  --sidebar-foreground: #1f2937;
+  --sidebar-primary: #2563eb;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e2f3ec;
-  --sidebar-accent-foreground: #00553e;
-  --sidebar-border: #e2eae6;
-  --sidebar-ring: #00b37d;
+  --sidebar-accent: #eff6ff;
+  --sidebar-accent-foreground: #1d4ed8;
+  --sidebar-border: #e8eef7;
+  --sidebar-ring: #60a5fa;
 }
 
 .dark {
-  --spring: #00b37d;
-  --spring-deep: #35d69c;
-  --spring-soft: #2ecf9a;
-  --spring-tint: #10312a;
-  --blossom: #f06fa4;
-  --blossom-tint: #331420;
-  --blossom-foreground: #380f22;
-  --ink-deep: #e8f0ec;
-  --ink: #d7e3dd;
-  --steel: #9aada3;
-  --stone: #7d8f85;
-  --hairline: #33403a;
-  --hairline-soft: #232e29;
-  --cloud: #141b18;
-
-  /* Status tokens — در دارک روشن‌تر تا به‌عنوان متن هم خوانا باشند */
-  --success: #3fbf77;
-  --success-foreground: #04150c;
+  --spring: #2563eb;
+  --spring-deep: #93c5fd;
+  --spring-soft: #1d4ed8;
+  --spring-tint: #142744;
+  --blossom: #60a5fa;
+  --blossom-tint: #172a46;
+  --blossom-foreground: #dbeafe;
+  --ink-deep: #f3f6fc;
+  --ink: #e1e9f5;
+  --steel: #a4b2c8;
+  --stone: #7e8da5;
+  --hairline: #27364d;
+  --hairline-soft: #1b2940;
+  --cloud: #070b12;
+  --success: #45c47a;
+  --success-foreground: #06160d;
   --warning: #f5b73d;
   --warning-foreground: #221803;
-  --warning-deep: #f7c04a; /* متن کهربایی خوانا روی پس‌زمینه تیره */
-  --info: #58a8ec;
-  --info-foreground: #0a1b2e;
-  /* سیستم */
-  --overlay: #030605;
-  --invert: #e8f0ec;
-  --invert-foreground: #0b1416;
-  --autofill-bg: #1a2420;
-  /* نقشه ایران */
-  --map-land: #1c2823;
-  --map-hover: #2c4239;
-  --map-stroke: #0c1210;
-  --map-label: #8fa39a;
-  --map-label-strong: #7fe3bd;
-  --map-label-selected: #051610;
+  --warning-deep: #f7c04a;
+  --info: #60b8f2;
+  --info-foreground: #061b2b;
+  --overlay: #02050b;
+  --invert: #1d4ed8;
+  --invert-foreground: #ffffff;
+  --autofill-bg: #101b2d;
+  --map-land: #142036;
+  --map-hover: #1d3558;
+  --map-stroke: #070b12;
+  --map-label: #a4b2c8;
+  --map-label-strong: #93c5fd;
+  --map-label-selected: #ffffff;
 
-  /* سلسله‌مراتب سطح در دارک: background ← sidebar ← card ← popover */
-  --background: #0c1210;
-  --foreground: #e8f0ec;
-  --card: #131b18;
-  --card-foreground: #e8f0ec;
-  --popover: #19231f;
-  --popover-foreground: #e8f0ec;
-  --primary: #00b37d;
-  --primary-foreground: #051610;
-  --secondary: #1a2420;
-  --secondary-foreground: #e8f0ec;
-  --muted: #1a2420;
-  --muted-foreground: #9aada3;
-  --accent: #1d382e;
-  --accent-foreground: #7fe3bd;
-  --destructive: #f0284a;
+  --background: #05080f;
+  --foreground: #f3f6fc;
+  --card: #0b1220;
+  --card-foreground: #f3f6fc;
+  --popover: #111c2e;
+  --popover-foreground: #f3f6fc;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #101a2b;
+  --secondary-foreground: #e7eefb;
+  --muted: #101a2b;
+  --muted-foreground: #a4b2c8;
+  --accent: #142744;
+  --accent-foreground: #bfdbfe;
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: #26312b;
-  --input: #36443d;
-  --ring: #00b37d;
-  --chart-1: #00b37d;
-  --chart-2: #2ecf9a;
-  --chart-3: #f06fa4;
-  --chart-4: #f2a918;
-  --chart-5: #93a69c;
-  --sidebar: #0f1613;
-  --sidebar-foreground: #d7e3dd;
-  --sidebar-primary: #00b37d;
-  --sidebar-primary-foreground: #051610;
-  --sidebar-accent: #1d382e;
-  --sidebar-accent-foreground: #8ee8c4;
-  --sidebar-border: #232e29;
-  --sidebar-ring: #00b37d;
+  --border: #26354c;
+  --input: #33445f;
+  --ring: #60a5fa;
+  --chart-1: #60a5fa;
+  --chart-2: #93c5fd;
+  --chart-3: #38bdf8;
+  --chart-4: #2563eb;
+  --chart-5: #1d4ed8;
+  --sidebar: #080e19;
+  --sidebar-foreground: #e1e9f5;
+  --sidebar-primary: #2563eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #142744;
+  --sidebar-accent-foreground: #bfdbfe;
+  --sidebar-border: #1b2940;
+  --sidebar-ring: #60a5fa;
 }
 
 @layer base {
@@ -501,11 +489,11 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
 }
 /* Meta buy-CTA: cobalt pill, only for commerce actions (wallet top-up/sell) */
 .b-btn-buy {
-  background: #0064e0;
+  background: #2563eb;
   color: #fff;
 }
 .b-btn-buy:not(:disabled):hover {
-  background: #0457cb;
+  background: #1d4ed8;
 }
 .b-btn-buy:active {
   background: #0457cb;
@@ -523,7 +511,7 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
   background: var(--spring-deep);
 }
 .dark .b-btn-ink:not(:disabled):hover {
-  background: #fff;
+  background: var(--spring-soft);
 }
 .b-btn-spring {
   background: var(--spring);
@@ -532,7 +520,7 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
   overflow: hidden;
 }
 .dark .b-btn-spring {
-  color: #051610;
+  color: #ffffff;
 }
 .b-btn-spring:not(:disabled):hover {
   background: var(--spring-soft);
@@ -813,7 +801,7 @@ html[data-scrolling] .b-scroll::-webkit-scrollbar-thumb:hover,
   color: #fff;
   border-radius: 18px 18px 18px 4px;
 }
-.dark .bubble-me { color: #051610; }
+.dark .bubble-me { color: #ffffff; }
 .bubble-them {
   background: var(--cloud);
   color: var(--ink);
@@ -891,7 +879,7 @@ html.bahar-slowmo .animate-spin {
   img { max-width: 100%; }
   .b-print-head {
     display: flex !important; align-items: flex-end; justify-content: space-between; gap: 12px;
-    border-bottom: 2px solid #00825E; padding-bottom: 8px; margin-bottom: 16px;
+    border-bottom: 2px solid #2563EB; padding-bottom: 8px; margin-bottom: 16px;
   }
   .b-print-head .ph-school { font-size: 16px; font-weight: 800; }
   .b-print-head .ph-title { font-size: 12px; color: #555; margin-top: 2px; }
@@ -1400,7 +1388,7 @@ header.hidden.lg\:flex {
   border-color: var(--hairline-soft);
 }
 aside a[aria-current="page"],
-aside a[aria-current="page"]:hover { color: var(--spring-deep); }
+aside a[aria-current="page"]:hover { color: var(--primary-foreground); }
 aside a[aria-current="page"] > span[style*="z-index"] {
   background: var(--spring-tint);
 }
@@ -1439,7 +1427,7 @@ aside a:not([aria-current="page"]):hover {
   background: var(--card);
 }
 [data-bahar-shell] > .flex-1 > aside a[aria-current="page"] {
-  color: var(--spring-deep);
+  color: var(--primary-foreground);
   font-weight: 800;
 }
 [data-bahar-shell] > .flex-1 > aside a[aria-current="page"] > span[style*="z-index"] {
@@ -1545,4 +1533,119 @@ aside a:not([aria-current="page"]):hover {
   [data-radix-dialog-content],
   [data-radix-alert-dialog-content] { border-radius: 1.15rem; }
   [role="tablist"] { max-width: 100%; overflow-x: auto; justify-content: flex-start; }
+}
+
+
+/* Bahar visual consistency pass — shared rhythm and blue surfaces. */
+:root {
+  --bahar-surface-radius: 1.25rem;
+  --bahar-surface-radius-lg: 1.6rem;
+  --bahar-control-radius: .85rem;
+  --bahar-shadow-card: 0 1px 2px rgb(15 23 42 / 4%), 0 12px 30px -26px rgb(15 23 42 / 22%);
+  --bahar-shadow-float: 0 18px 48px -28px rgb(15 23 42 / 28%);
+}
+body {
+  background: var(--cloud);
+  color: var(--foreground);
+  text-rendering: optimizeLegibility;
+}
+#main-content {
+  min-width: 0;
+  width: 100%;
+  background: var(--cloud);
+}
+#main-content > div { margin-inline: auto; }
+#main-content [data-bahar-page-heading] {
+  align-items: center;
+  gap: 1rem;
+  margin-block-end: 1.25rem;
+}
+#main-content [data-bahar-page-heading] h1 {
+  font-size: clamp(1.45rem, 1.15rem + 1vw, 2rem);
+  line-height: 1.35;
+  letter-spacing: -.025em;
+}
+#main-content :is(h2, h3) {
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+#main-content .b-card,
+#main-content .b-card-sm,
+#main-content .b-card-md {
+  border-color: var(--hairline-soft);
+  box-shadow: var(--bahar-shadow-card);
+}
+#main-content .b-card { border-radius: var(--bahar-surface-radius); }
+#main-content .b-card-md { border-radius: var(--bahar-surface-radius-lg); }
+#main-content .b-card-sm { border-radius: 1rem; }
+#main-content .b-btn-spring {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 6px 16px -10px var(--spring);
+}
+#main-content .b-btn-spring:not(:disabled):hover { background: var(--spring-soft); }
+.dark #main-content .b-btn-spring:not(:disabled):hover { background: #1d4ed8; }
+.dark #main-content .b-btn-spring:active { background: #1e40af; }
+#main-content .b-btn-soft {
+  background: var(--spring-tint);
+  color: var(--spring-deep);
+}
+#main-content .b-btn-outline {
+  border-color: color-mix(in srgb, var(--spring) 55%, var(--hairline));
+  color: var(--spring-deep);
+}
+#main-content .b-btn-outline:hover,
+#main-content .b-btn-ghost:hover {
+  background: var(--spring-tint);
+  color: var(--spring-deep);
+}
+#main-content :is(input, select, textarea, .b-input) {
+  border-radius: var(--bahar-control-radius);
+}
+#main-content :is(input, select, textarea, .b-input):focus {
+  border-color: var(--spring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--spring) 18%, transparent);
+}
+#main-content table { width: 100%; }
+#main-content thead th {
+  background: var(--secondary);
+  border-block-end: 1px solid var(--hairline-soft);
+  padding-block: .8rem;
+}
+#main-content tbody tr:hover {
+  background: color-mix(in srgb, var(--spring-tint) 78%, transparent);
+}
+#main-content :is(.b-filter-bar, .b-toolbar, .b-table-toolbar) {
+  border-color: var(--hairline-soft);
+  border-radius: 1.1rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 3%);
+}
+aside a[aria-current="page"],
+aside a[aria-current="page"]:hover,
+[data-bahar-shell] > .flex-1 > aside a[aria-current="page"] {
+  color: var(--primary-foreground);
+}
+[data-bahar-shell] > .flex-1 > aside a[aria-current="page"] > span[style*="z-index"] {
+  background: var(--primary);
+  border-color: transparent;
+}
+[data-bahar-shell] > .flex-1 > aside a:not([aria-current="page"]):hover {
+  color: var(--spring-deep);
+  background: var(--spring-tint);
+}
+[data-bahar-shell] header { border-color: var(--hairline-soft); }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  #main-content { padding-inline: 1rem; padding-block: 1.1rem 2rem; }
+  #main-content [data-bahar-page-heading] { align-items: flex-start; }
+  #main-content .b-card,
+  #main-content .b-card-md { border-radius: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #main-content *,
+  #main-content *::before,
+  #main-content *::after { scroll-behavior: auto !important; }
 }
