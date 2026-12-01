@@ -16,7 +16,8 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "db:d1:generate": "prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script --output migrations/0001_initial.sql",
     "db:d1:apply": "wrangler d1 migrations apply bahar-db --remote",
-    "test:security": "bun test scripts/security"
+    "test:security": "bun test scripts/security",
+    "security:generate-key": "node scripts/security/generate-data-encryption-key.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
