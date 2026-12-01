@@ -11,7 +11,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
     const blocked = await demoWriteBlock(me);
     if (blocked) return blocked;
     const { deviceId } = await context.params;
-    if (!rateLimit(`e2ee:keypackage:${deviceId}`, 30, 60_000)) {
+    if (!rateLimit(`e2ee:keypackage:${me.id}`, 30, 60_000)) {
       return apiErr(429, "تعداد بارگذاری بسته‌های کلید بیش از حد مجاز است.", "RATE_LIMITED");
     }
 
