@@ -1,7 +1,7 @@
 "use client";
 
 import { bytesToBase64Url, decodeBase64Url } from "@/lib/e2ee-crypto";
-import { loadBaharMlsModule } from "@/lib/e2ee-mls";
+import { loadBaharMlsModule, type BaharMlsGroup } from "@/lib/e2ee-mls";
 
 const DB_NAME = "bahar-e2ee-device-v1";
 const STORE_NAME = "device-keys";
@@ -340,7 +340,7 @@ export async function publishE2EEKeyPackage(deviceId: string): Promise<{ id: str
 }
 
 function verifyMlsGroupMembers(
-  group: Awaited<ReturnType<typeof loadBaharMlsModule>>["Group"] extends { load: (...args: never[]) => infer T } ? T : never,
+  group: BaharMlsGroup,
   expected: Array<{ mlsIdentity: string; signingPublicKey: string }>
 ): void {
   const actual = JSON.parse(group.membersJson()) as Array<{ identity: string; signaturePublicKey: string }>;
