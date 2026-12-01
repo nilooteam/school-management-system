@@ -4,13 +4,9 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================
-   بهار | Bahar School Management — Design Language v4
-   Meta design system (pills, 32px cards, hairlines, dual CTA)
-   re-themed with the proprietary Bahar spring palette,
-   Material 3 motion principles (capsules, spring physics,
-   origin-aware transitions) and Arad Dots2 display type.
-   - Spring Green  #00825E  (custom primary)
-   - Blossom Pink  #E5548B  (seasonal accent, used sparingly)
+   بهار | Bahar — Unified visual system
+   Expressive public landing + focused application workspace.
+   Cobalt blue is the sole brand/action accent in both themes.
    ============================================================ */
 
 /* --- Arad Dots2 (display/headings — Persian, fused dots, Farsi digits) --- */
@@ -246,150 +242,153 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
 :root {
   --radius: 0.5rem;
 
-  /* Bahar spring palette (custom) */
-  --spring: #00825e;
-  --spring-deep: #006749;
-  --spring-soft: #00b37d;
-  --spring-tint: #e2f3ec;
-  --blossom: #e5548b;
-  --blossom-tint: #fdeef4;
-  --ink-deep: #0b1416;
-  --ink: #1c2523;
-  --steel: #5d6f66;
-  --stone: #8a9b92;
-  --hairline: #cdd5d1;
-  --hairline-soft: #e2eae6;
-  --cloud: #f2f6f3;
+  /* Bahar blue palette — white canvas, cobalt actions, cool neutral surfaces */
+  --spring: #2563eb;
+  --spring-deep: #1d4ed8;
+  --spring-soft: #3b82f6;
+  --spring-tint: #eff6ff;
+  --blossom: #0ea5e9;
+  --blossom-tint: #e0f2fe;
+  --ink-deep: #0f172a;
+  --ink: #1e293b;
+  --steel: #64748b;
+  --stone: #94a3b8;
+  --hairline: #cbd5e1;
+  --hairline-soft: #e2e8f0;
+  --cloud: #f8fafc;
 
-  /* Status tokens — «رنگ» برای fill/dot و «foreground» متن روی fill */
+  /* Semantic status colors stay distinct for clear feedback. */
   --success: #1b8148;
   --success-foreground: #ffffff;
   --warning: #f2a918;
   --warning-foreground: #0b1416;
-  --warning-deep: #8a4c0b; /* متن کهربایی خوانا روی پس‌زمینه روشن */
+  --warning-deep: #8a4c0b;
   --info: #1972c4;
   --info-foreground: #ffffff;
-  --blossom-foreground: #ffffff;
-  /* سیستم */
-  --overlay: #0b1416;      /* اسکریم دیالوگ/جستجو — در دارک تقریباً سیاه */
-  --invert: #0b1416;       /* چیپ معکوسِ امضای بهار (کپسول‌ها، دکمه ink) */
+  --blossom-foreground: #082f49;
+
+  /* System surfaces */
+  --overlay: #0b1220;
+  --invert: #0f172a;
   --invert-foreground: #ffffff;
-  --autofill-bg: #eef4f0;  /* پس‌زمینه autofill مرورگر */
-  /* نقشه ایران (SVG) */
-  --map-land: #e3e8e5;
-  --map-hover: #c9ded3;
+  --autofill-bg: #f1f5f9;
+
+  /* Map surfaces */
+  --map-land: #e2e8f0;
+  --map-hover: #bfdbfe;
   --map-stroke: #ffffff;
-  --map-label: #5b6b66;
-  --map-label-strong: #005a42;
+  --map-label: #475569;
+  --map-label-strong: #1d4ed8;
   --map-label-selected: #ffffff;
 
   /* shadcn mapping */
   --background: #ffffff;
-  --foreground: #0b1416;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #0b1416;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #0b1416;
-  --primary: #00825e;
+  --popover-foreground: #0f172a;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
-  --secondary: #f2f6f3;
-  --secondary-foreground: #0b1416;
-  --muted: #f2f6f3;
-  --muted-foreground: #5d6f66;
-  --accent: #e2f3ec;
-  --accent-foreground: #00553e;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #eff6ff;
+  --accent-foreground: #1d4ed8;
   --destructive: #e41e3f;
   --destructive-foreground: #ffffff;
-  --border: #e2eae6;
-  --input: #cdd5d1;
-  --ring: #00b37d;
-  --chart-1: #00825e;
-  --chart-2: #00b37d;
-  --chart-3: #e5548b;
-  --chart-4: #f2a918;
-  --chart-5: #5d6f66;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #3b82f6;
+  --chart-1: #2563eb;
+  --chart-2: #60a5fa;
+  --chart-3: #0ea5e9;
+  --chart-4: #93c5fd;
+  --chart-5: #1d4ed8;
   --sidebar: #ffffff;
-  --sidebar-foreground: #1c2523;
-  --sidebar-primary: #00825e;
+  --sidebar-foreground: #1e293b;
+  --sidebar-primary: #2563eb;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e2f3ec;
-  --sidebar-accent-foreground: #00553e;
-  --sidebar-border: #e2eae6;
-  --sidebar-ring: #00b37d;
+  --sidebar-accent: #eff6ff;
+  --sidebar-accent-foreground: #1d4ed8;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #3b82f6;
 }
 
 .dark {
-  --spring: #00b37d;
-  --spring-deep: #35d69c;
-  --spring-soft: #2ecf9a;
-  --spring-tint: #10312a;
-  --blossom: #f06fa4;
-  --blossom-tint: #331420;
-  --blossom-foreground: #380f22;
-  --ink-deep: #e8f0ec;
-  --ink: #d7e3dd;
-  --steel: #9aada3;
-  --stone: #7d8f85;
-  --hairline: #33403a;
-  --hairline-soft: #232e29;
-  --cloud: #141b18;
+  --spring: #60a5fa;
+  --spring-deep: #93c5fd;
+  --spring-soft: #3b82f6;
+  --spring-tint: #172554;
+  --blossom: #38bdf8;
+  --blossom-tint: #0c2945;
+  --blossom-foreground: #e0f2fe;
+  --ink-deep: #f1f5f9;
+  --ink: #e2e8f0;
+  --steel: #94a3b8;
+  --stone: #64748b;
+  --hairline: #334155;
+  --hairline-soft: #1e293b;
+  --cloud: #080d18;
 
-  /* Status tokens — در دارک روشن‌تر تا به‌عنوان متن هم خوانا باشند */
+  /* Semantic status colors stay distinct for clear feedback. */
   --success: #3fbf77;
   --success-foreground: #04150c;
   --warning: #f5b73d;
   --warning-foreground: #221803;
-  --warning-deep: #f7c04a; /* متن کهربایی خوانا روی پس‌زمینه تیره */
+  --warning-deep: #f7c04a;
   --info: #58a8ec;
   --info-foreground: #0a1b2e;
-  /* سیستم */
-  --overlay: #030605;
-  --invert: #e8f0ec;
-  --invert-foreground: #0b1416;
-  --autofill-bg: #1a2420;
-  /* نقشه ایران */
-  --map-land: #1c2823;
-  --map-hover: #2c4239;
-  --map-stroke: #0c1210;
-  --map-label: #8fa39a;
-  --map-label-strong: #7fe3bd;
-  --map-label-selected: #051610;
 
-  /* سلسله‌مراتب سطح در دارک: background ← sidebar ← card ← popover */
-  --background: #0c1210;
-  --foreground: #e8f0ec;
-  --card: #131b18;
-  --card-foreground: #e8f0ec;
-  --popover: #19231f;
-  --popover-foreground: #e8f0ec;
-  --primary: #00b37d;
-  --primary-foreground: #051610;
-  --secondary: #1a2420;
-  --secondary-foreground: #e8f0ec;
-  --muted: #1a2420;
-  --muted-foreground: #9aada3;
-  --accent: #1d382e;
-  --accent-foreground: #7fe3bd;
+  /* System surfaces */
+  --overlay: #030712;
+  --invert: #f1f5f9;
+  --invert-foreground: #0f172a;
+  --autofill-bg: #111c2e;
+
+  /* Map surfaces */
+  --map-land: #1e293b;
+  --map-hover: #1e3a8a;
+  --map-stroke: #080d18;
+  --map-label: #94a3b8;
+  --map-label-strong: #93c5fd;
+  --map-label-selected: #071327;
+
+  /* Surface hierarchy: canvas → sidebar → card → popover */
+  --background: #070b14;
+  --foreground: #e5eefc;
+  --card: #0c1424;
+  --card-foreground: #e5eefc;
+  --popover: #111c2f;
+  --popover-foreground: #e5eefc;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #121e31;
+  --secondary-foreground: #e5eefc;
+  --muted: #121e31;
+  --muted-foreground: #94a3b8;
+  --accent: #172554;
+  --accent-foreground: #bfdbfe;
   --destructive: #f0284a;
   --destructive-foreground: #ffffff;
-  --border: #26312b;
-  --input: #36443d;
-  --ring: #00b37d;
-  --chart-1: #00b37d;
-  --chart-2: #2ecf9a;
-  --chart-3: #f06fa4;
-  --chart-4: #f2a918;
-  --chart-5: #93a69c;
-  --sidebar: #0f1613;
-  --sidebar-foreground: #d7e3dd;
-  --sidebar-primary: #00b37d;
-  --sidebar-primary-foreground: #051610;
-  --sidebar-accent: #1d382e;
-  --sidebar-accent-foreground: #8ee8c4;
-  --sidebar-border: #232e29;
-  --sidebar-ring: #00b37d;
+  --border: #1e293b;
+  --input: #334155;
+  --ring: #60a5fa;
+  --chart-1: #60a5fa;
+  --chart-2: #3b82f6;
+  --chart-3: #38bdf8;
+  --chart-4: #93c5fd;
+  --chart-5: #1d4ed8;
+  --sidebar: #0a1220;
+  --sidebar-foreground: #e2e8f0;
+  --sidebar-primary: #60a5fa;
+  --sidebar-primary-foreground: #071327;
+  --sidebar-accent: #172554;
+  --sidebar-accent-foreground: #bfdbfe;
+  --sidebar-border: #1e293b;
+  --sidebar-ring: #60a5fa;
 }
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -516,15 +515,14 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
   min-height: 52px;
 }
 .b-btn-ink {
-  background: var(--invert);
-  color: var(--invert-foreground);
+  background: var(--spring);
+  color: #fff;
+  box-shadow: 0 8px 22px -14px var(--spring);
 }
 .b-btn-ink:not(:disabled):hover {
   background: var(--spring-deep);
 }
-.dark .b-btn-ink:not(:disabled):hover {
-  background: #fff;
-}
+
 .b-btn-spring {
   background: var(--spring);
   color: #fff;
@@ -532,7 +530,7 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
   overflow: hidden;
 }
 .dark .b-btn-spring {
-  color: #051610;
+  color: #ffffff;
 }
 .b-btn-spring:not(:disabled):hover {
   background: var(--spring-soft);
@@ -1545,4 +1543,136 @@ aside a:not([aria-current="page"]):hover {
   [data-radix-dialog-content],
   [data-radix-alert-dialog-content] { border-radius: 1.15rem; }
   [role="tablist"] { max-width: 100%; overflow-x: auto; justify-content: flex-start; }
+}
+
+
+/* ==========================================================================
+   BAHAR EXPERIENCE C — expressive public site, focused application workspace
+   The public surface is more editorial; the authenticated workspace stays
+   quiet, information-dense and consistent. All colors come from theme tokens.
+   ========================================================================== */
+[data-bahar-home] {
+  color: var(--foreground);
+  background: var(--background);
+  overflow: clip;
+}
+[data-bahar-home] > header {
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  border-color: var(--hairline-soft);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+[data-bahar-home] > main > section:first-child {
+  isolation: isolate;
+  background:
+    radial-gradient(48rem 34rem at 8% 10%, color-mix(in srgb, var(--spring) 11%, transparent), transparent 70%),
+    radial-gradient(36rem 30rem at 96% 84%, color-mix(in srgb, var(--blossom) 10%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--background), var(--cloud));
+}
+[data-bahar-home] .t-hero {
+  max-width: 12ch;
+  font-size: clamp(2.6rem, 5.2vw, 4.65rem);
+  line-height: 1.16;
+  text-wrap: balance;
+  letter-spacing: 0;
+}
+[data-bahar-home] .t-sub {
+  max-width: 58ch;
+  line-height: 1.9;
+}
+[data-bahar-home] > main > section:first-child .b-card {
+  border-radius: 2rem;
+  border-color: color-mix(in srgb, var(--spring) 16%, var(--hairline-soft));
+  box-shadow: 0 28px 72px -42px color-mix(in srgb, var(--spring) 38%, transparent);
+}
+[data-bahar-home] #features > div > div,
+[data-bahar-home] #roles > div > div {
+  border-color: var(--hairline-soft);
+  box-shadow: 0 12px 32px -28px var(--foreground);
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+[data-bahar-home] #features > div > div:hover,
+[data-bahar-home] #roles > div > div:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--spring) 32%, var(--hairline-soft));
+  box-shadow: 0 22px 42px -32px color-mix(in srgb, var(--spring) 38%, transparent);
+}
+[data-bahar-home] main > section[id],
+[data-bahar-home] main > section {
+  scroll-margin-top: 5.5rem;
+}
+[data-bahar-home] footer {
+  background: var(--cloud);
+  border-color: var(--hairline-soft);
+}
+[data-bahar-home] .b-badge-blossom {
+  background: var(--blossom-tint);
+  color: var(--blossom);
+}
+
+/* Workspace: calm canvas, crisp rail, strong current location and restrained depth. */
+[data-bahar-shell] {
+  background: var(--cloud);
+}
+[data-bahar-shell] > .flex-1 > aside {
+  background: var(--card);
+  border-color: var(--hairline-soft);
+}
+[data-bahar-shell] > .flex-1 > aside a[aria-current="page"] {
+  background: var(--spring-tint);
+  color: var(--spring-deep);
+  border-radius: 1rem;
+}
+[data-bahar-shell] > .flex-1 > aside a:not([aria-current="page"]):hover {
+  background: color-mix(in srgb, var(--spring-tint) 76%, transparent);
+  border-radius: 1rem;
+}
+[data-bahar-shell] > .flex-1 > div > header,
+[data-bahar-shell] header.lg\\:hidden {
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+  border-color: var(--hairline-soft);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+[data-bahar-shell] #main-content {
+  background: var(--cloud);
+}
+[data-bahar-shell] #main-content .b-card,
+[data-bahar-shell] #main-content .b-card-md,
+[data-bahar-shell] #main-content .b-card-sm {
+  box-shadow: 0 10px 30px -28px var(--foreground);
+}
+[data-bahar-shell] #main-content .b-btn-ink,
+[data-bahar-shell] #main-content .b-btn-spring {
+  background: var(--spring);
+  color: #ffffff;
+}
+.dark [data-bahar-shell],
+.dark [data-bahar-shell] #main-content {
+  background: var(--background);
+}
+.dark [data-bahar-shell] > .flex-1 > aside {
+  background: var(--sidebar);
+}
+.dark [data-bahar-shell] > .flex-1 > aside a[aria-current="page"] {
+  background: var(--spring-tint);
+  color: var(--spring-deep);
+}
+
+@media (max-width: 767px) {
+  [data-bahar-home] .t-hero {
+    max-width: 13ch;
+    font-size: clamp(2.25rem, 10vw, 3.2rem);
+  }
+  [data-bahar-home] > main > section:first-child .max-w-6xl {
+    padding-block: 3rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-bahar-home] #features > div > div,
+  [data-bahar-home] #roles > div > div {
+    transition: none;
+  }
+  [data-bahar-home] #features > div > div:hover,
+  [data-bahar-home] #roles > div > div:hover {
+    transform: none;
+  }
 }
