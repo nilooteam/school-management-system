@@ -20,12 +20,12 @@ export async function POST(req: NextRequest) {
       select: { id: true, label: true },
       orderBy: { createdAt: "asc" },
     });
-    const claimed: Array<{ deviceId: string; deviceLabel: string; keyPackage: string; expiresAt: Date }> = [];
+    const claimed: Array<{ keyPackageId: string; deviceId: string; deviceLabel: string; keyPackage: string; expiresAt: Date }> = [];
     const now = new Date();
 
     for (const device of devices) {
       const candidate = await db.messageKeyPackage.findFirst({
-        where: { deviceId: device.id, claimedAt: null, expiresAt: { gt: now } },
+        where: { deviceId: device.id, claimedAt: null, usedAt: null, expiresAt: { gt: now } },
         orderBy: { createdAt: "asc" },
         select: { id: true, package: true, expiresAt: true },
       });
