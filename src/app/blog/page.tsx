@@ -5,13 +5,12 @@ import { db } from "@/lib/db";
 import { formatDateFa, faNumber } from "@/lib/persian";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { SITE_CATALOG } from "@/lib/langs";
-import { siteStringsFor } from "@/lib/langs/shipped";
 
 export const dynamic = "force-dynamic";
 
 /** متادیتا به زبان سایت بازدیدکننده (کوکی bahar_site_lang) */
 export async function generateMetadata() {
-  const S = (await siteStringsFor()).siteStrings;
+  const S = SITE_CATALOG;
   return {
     title: S["site.meta.blog.title"] ?? SITE_CATALOG["site.meta.blog.title"],
     description: S["site.meta.blog.desc"] ?? SITE_CATALOG["site.meta.blog.desc"],
