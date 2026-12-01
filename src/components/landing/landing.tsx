@@ -544,7 +544,6 @@ export function Landing({
             <ul className="flex flex-col gap-2 t-sm text-steel">
               <li><Link href="/introduce" className="hover:text-spring">{t("site.intro")}</Link></li>
               <li><Link href="/blog" className="hover:text-spring">{t("site.blogTitle")}</Link></li>
-              <li><Link href="/languages" className="hover:text-spring">{t("site.langKit")}</Link></li>
               <li><Link href="/login" className="hover:text-spring">{t("site.login")}</Link></li>
             </ul>
           </div>
