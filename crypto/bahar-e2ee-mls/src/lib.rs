@@ -64,6 +64,7 @@ impl Provider {
         if cursor != bytes.len() {
             return Err(JsError::new("MLS local state contains trailing bytes."));
         }
+        drop(values);
         Ok(provider)
     }
 
@@ -218,6 +219,17 @@ impl Group {
         Ok(Group { inner })
     }
 
+    #[wasm_bindgen(js_name = load)]
+    pub fn load(provider: &Provider, group_id: &[u8]) -> Result<Group, JsError> {
+        if group_id.len() != 32 {
+            return Err(JsError::new("MLS group ID must be exactly 32 bytes."));
+        }
+        let inner = MlsGroup::load(&provider.0, &GroupId::from_slice(group_id))
+            .map_err(|_| JsError::new("Could not read the local MLS group state."))?
+            .ok_or_else(|| JsError::new("The local MLS group state does not exist."))?;
+        Ok(Group { inner })
+    }
+
     #[wasm_bindgen(js_name = join)]
     pub fn join(provider: &Provider, welcome_bytes: &[u8], ratchet_tree_bytes: &[u8]) -> Result<Group, JsError> {
         let welcome_message = MlsMessageIn::tls_deserialize_exact_bytes(welcome_bytes)
@@ -306,5 +318,49 @@ impl Group {
     #[wasm_bindgen(js_name = groupId)]
     pub fn group_id(&self) -> Vec<u8> {
         self.inner.group_id().as_slice().to_vec()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn two_clients_exchange_messages_and_restore_private_state() {
+        let mut alice_provider = Provider::new();
+        let alice_identity = Identity::new(&alice_provider, "user-alice:device-a").unwrap();
+        let alice_public_key = alice_identity.public_key();
+        let alice_key_package = alice_identity.create_key_package(&alice_provider).unwrap();
+        let group_id = [7u8; 32];
+        let mut alice_group = Group::create_new(&alice_provider, &alice_identity, &group_id).unwrap();
+
+        let mut bob_provider = Provider::new();
+        let bob_identity = Identity::new(&bob_provider, "user-bob:device-b").unwrap();
+        let bob_key_package = bob_identity.create_key_package(&bob_provider).unwrap();
+        let encoded_bob_package = bob_key_package.to_bytes().unwrap();
+        let decoded_bob_package = KeyPackage::from_bytes(&alice_provider, &encoded_bob_package).unwrap();
+
+        let add_result = alice_group.add_member(&mut alice_provider, &alice_identity, &decoded_bob_package).unwrap();
+        let ratchet_tree = alice_group.export_ratchet_tree().unwrap();
+        let mut bob_group = Group::join(&bob_provider, &add_result.welcome, &ratchet_tree).unwrap();
+
+        let plaintext = "پیام خصوصی آزمایشی بهار".as_bytes();
+        let ciphertext = alice_group.create_message(&alice_provider, &alice_identity, plaintext).unwrap();
+        let decrypted = bob_group.process_message(&mut bob_provider, &ciphertext).unwrap().unwrap();
+        assert_eq!(decrypted, plaintext);
+
+        let snapshot = alice_provider.export_storage().unwrap();
+        let restored_provider = Provider::from_storage(&snapshot).unwrap();
+        let restored_identity = Identity::load(&restored_provider, "user-alice:device-a", &alice_public_key).unwrap();
+        let mut restored_group = Group::load(&restored_provider, &group_id).unwrap();
+
+        let second = restored_group.create_message(&restored_provider, &restored_identity, b"state restored").unwrap();
+        let decrypted_second = bob_group.process_message(&mut bob_provider, &second).unwrap().unwrap();
+        assert_eq!(decrypted_second, b"state restored");
+    }
+
+    #[test]
+    fn rejects_corrupted_local_storage_snapshot() {
+        assert!(Provider::from_storage(&[0, 0, 0, 0]).is_err());
     }
 }
