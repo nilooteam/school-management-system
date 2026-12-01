@@ -2,7 +2,7 @@ name: Bahar quality gate
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/bahar-school-platform-expansion]
   pull_request:
     branches: [main]
 
@@ -55,10 +55,47 @@ jobs:
         run: node scripts/patch-prisma-client-exports.mjs
 
       - name: Build Cloudflare Worker bundle
-        run: bunx opennextjs-cloudflare build --skipNextBuild
+        run: |
+          if [ "$GITHUB_REF" = "refs/heads/feat/bahar-school-platform-expansion" ]; then
+            bunx opennextjs-cloudflare build --skipNextBuild --config=wrangler.development.jsonc
+          else
+            bunx opennextjs-cloudflare build --skipNextBuild
+          fi
 
       - name: Audit Meta design conventions
         run: node scripts/meta-design-check.mjs
+
+
+
+      - name: Deploy Bahar development Worker
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/bahar-school-platform-expansion'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "b98b102c9d2258b004e7b5e1bebcf113"
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Cloudflare deployment skipped: CLOUDFLARE_API_TOKEN secret is not configured."
+            exit 1
+          fi
+          bunx wrangler deploy --config wrangler.development.jsonc --message "Bahar development build $GITHUB_SHA"
+
+      - name: Smoke test Bahar development Worker
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/bahar-school-platform-expansion'
+        run: |
+          URL="https://bahar-development.nilooteam-ir.workers.dev"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if curl --fail --silent --show-error --location "$URL/" -o /tmp/bahar-home.html; then
+              break
+            fi
+            sleep 6
+          done
+          grep -Eiq '<html|<!doctype html' /tmp/bahar-home.html
+          curl --fail --silent --show-error --location "$URL/login" -o /tmp/bahar-login.html
+          curl --fail --silent --show-error --location "$URL/logo.svg" -o /tmp/bahar-logo.svg
+          curl --fail --silent --show-error --location "$URL/logotype.svg" -o /tmp/bahar-logotype.svg
+          grep -q '<svg' /tmp/bahar-logo.svg
+          grep -q '<svg' /tmp/bahar-logotype.svg
+          echo "Bahar development homepage, login page and official brand assets are responding."
 
       - name: Deploy production Worker
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
