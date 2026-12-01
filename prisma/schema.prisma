@@ -547,6 +547,7 @@ model MessageDevice {
   user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   label             String
   signingPublicKey  String
+  mlsIdentity       String?  @unique
   status            String   @default("ACTIVE")
   createdAt         DateTime @default(now())
   lastSeenAt        DateTime?
