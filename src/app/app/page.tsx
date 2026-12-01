@@ -144,7 +144,7 @@ function fmtUptime(sec: number, t: (k: string) => string): string {
 
 function ServiceDashboard({ data }: { data: Dash }) {
   const { t, lang } = useLang();
-  const isRtl = lang.direction !== "ltr";
+  const isRtl = true;
   const s = data.stats as Record<string, unknown>;
   const growth = (data.schoolGrowth as Array<{ month: string; count: number }>) ?? [];
   const wc = (data.whatChanged as Record<string, number>) ?? {};
@@ -466,7 +466,7 @@ function HealthMiniRow({ label, ok, okText, badText }: { label: string; ok: bool
 /* ═══════════ داشبورد مدیر ═══════════ */
 function ManagerDashboard({ data, why, setWhy }: { data: Dash; why: string | null; setWhy: (v: string | null) => void }) {
   const { t, lang } = useLang();
-  const isRtl = lang.direction !== "ltr";
+  const isRtl = true;
   const s = data.stats as Record<string, number>;
   const hs = (data.healthScore ?? {}) as Partial<{ academics: number | null; attendance: number | null; finance: number | null; communication: number | null; staffLoad: number | null; overall: number | null }>;
   const trend = (data.attendanceTrend as Array<{ date: string; present: number; total: number }>) ?? [];
@@ -676,7 +676,7 @@ function WhyBtn({ id, open, setOpen, content }: { id: string; open: string | nul
 /* ═══════════ داشبورد معلم ═══════════ */
 function TeacherDashboard({ data }: { data: Dash }) {
   const { t, lang } = useLang();
-  const isRtl = lang.direction !== "ltr";
+  const isRtl = true;
   const s = data.stats as Record<string, number>;
   const slots = (data.todaySlots as Array<{ id: string; period: number; class: { name: string }; subject: { name: string } }>) ?? [];
   const assignments = (data.assignments as Array<{ id: string; title: string; dueDate: string; class: { name: string }; subject: { name: string } | null }>) ?? [];
