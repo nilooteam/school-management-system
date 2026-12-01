@@ -32,7 +32,6 @@ CREATE TABLE "User" (
     "failedAttempts" INTEGER NOT NULL DEFAULT 0,
     "lockedUntil" DATETIME,
     "tokenVersion" INTEGER NOT NULL DEFAULT 0,
-    "langCode" TEXT,
     "twoFactorSecret" TEXT,
     "twoFactorEnabled" BOOLEAN NOT NULL DEFAULT false,
     "backupCodes" TEXT,
@@ -1055,25 +1054,6 @@ CREATE TABLE "ScheduledReport" (
 );
 
 -- CreateTable
-CREATE TABLE "LanguagePack" (
-    "id" TEXT NOT NULL PRIMARY KEY,
-    "code" TEXT NOT NULL,
-    "name" TEXT NOT NULL,
-    "nativeName" TEXT NOT NULL,
-    "direction" TEXT NOT NULL DEFAULT 'rtl',
-    "status" TEXT NOT NULL DEFAULT 'DRAFT',
-    "author" TEXT,
-    "version" TEXT NOT NULL DEFAULT '1.0.0',
-    "notes" TEXT,
-    "data" TEXT NOT NULL,
-    "keyCount" INTEGER NOT NULL DEFAULT 0,
-    "coverage" INTEGER NOT NULL DEFAULT 0,
-    "createdBy" TEXT,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" DATETIME NOT NULL
-);
-
--- CreateTable
 CREATE TABLE "CountryPack" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "code" TEXT NOT NULL,
@@ -1432,12 +1412,6 @@ CREATE INDEX "GradeHistory_studentId_idx" ON "GradeHistory"("studentId");
 
 -- CreateIndex
 CREATE INDEX "ScheduledReport_active_nextRunAt_idx" ON "ScheduledReport"("active", "nextRunAt");
-
--- CreateIndex
-CREATE UNIQUE INDEX "LanguagePack_code_key" ON "LanguagePack"("code");
-
--- CreateIndex
-CREATE INDEX "LanguagePack_status_idx" ON "LanguagePack"("status");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "CountryPack_code_key" ON "CountryPack"("code");
