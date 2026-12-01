@@ -243,7 +243,7 @@ export function Landing({
   const platformLink = (url?: string | null) => (url && url.startsWith("http") ? url : "/introduce");
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div data-bahar-home className="min-h-screen flex flex-col bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-background border-b border-hairline-soft">
         <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3">
