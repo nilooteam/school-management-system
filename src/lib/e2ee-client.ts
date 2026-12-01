@@ -225,6 +225,19 @@ export async function loadE2EEProviderState(deviceId: string): Promise<Uint8Arra
   }
 }
 
+
+/**
+ * Serialize access to a device's MLS ratchet state across browser tabs.
+ * The Web Locks API is required; falling back to an unsafe localStorage lock
+ * could reuse sender ratchet state and is deliberately not allowed.
+ */
+export async function withE2EEDeviceLock<T>(deviceId: string, operation: () => Promise<T>): Promise<T> {
+  if (!navigator.locks?.request) {
+    throw new Error("این مرورگر قفل بین‌زبانه‌ای امن ندارد؛ پیام‌رسان رمزگذاری‌شده در این مرورگر فعال نمی‌شود.");
+  }
+  return navigator.locks.request(`bahar-e2ee-device:${deviceId}`, { mode: "exclusive" }, operation);
+}
+
 export async function revokeE2EEDevice(deviceId: string): Promise<void> {
   await requestJson(`/api/e2ee/devices?id=${encodeURIComponent(deviceId)}`, "DELETE");
   await deleteStoredDevice(deviceId);
