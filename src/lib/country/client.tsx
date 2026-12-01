@@ -43,8 +43,6 @@ export function CountryProvider({
         setCountryCache(d.profile);
         setCountry(d.profile);
         setReady(true);
-        // جهت سند — بسته زبان هم همین کار را می‌کند؛ اینجا فقط همگام‌سازی اطمینانی
-        document.documentElement.dir = d.profile.direction;
       })
       .catch(() => setReady(true));
     return () => {
