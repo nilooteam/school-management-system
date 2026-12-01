@@ -63,7 +63,7 @@ export default function DashboardPage() {
   if (!data || !actionCenter) return <LoadingBlock label={t("dashboard.loading")} />;
 
   return (
-    <div className="bahar-dashboard">
+    <div data-bahar-dashboard className="bahar-dashboard">
       <ScrollReveal className="mb-2"><PageHeader title={greeting(t)} desc={subTitle(data, t)} grad /></ScrollReveal>
 
       {/* ═══ مرکز اقدامات ═══ */}
