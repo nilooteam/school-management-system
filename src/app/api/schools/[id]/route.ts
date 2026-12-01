@@ -82,7 +82,7 @@ export async function DELETE(req: NextRequest, ctx: Ctx) {
       return apiErr(409, "حذف کامل مدرسه تا تکمیل بررسی وابستگی‌های داده‌ای در دسترس نیست؛ مدرسه را غیرفعال کنید.", "HARD_DELETE_DISABLED");
     }
     const isSuper = me.role === "SUPER_ADMIN";
-    const isAdmin = me.role === "ADMIN" && hasPermission(me, "delete_schools");
+    const isAdmin = me.role === "ADMIN" && (hasPermission(me, "delete_schools") || hasPermission(me, "edit_schools"));
     if (!isSuper && !isAdmin) {
       return apiErr(403, "غیرفعال‌سازی مدرسه برای شما مجاز نیست.", "FORBIDDEN");
     }
