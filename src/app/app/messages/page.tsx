@@ -36,7 +36,11 @@ type Conversation = {
   id: string;
   mlsGroupId: string;
   kind: "DIRECT" | "GROUP";
-  members: Array<{ userId: string; user: { firstName: string; lastName: string; role: string } }>;
+  members: Array<{
+    userId: string;
+    user: { firstName: string; lastName: string; role: string };
+    device: { id: string; mlsIdentity: string | null; signingPublicKey: string; status: string };
+  }>;
   updatedAt: string;
 };
 type SecureMessage = { id: string; senderUserId: string; createdAt: string; body: string };
@@ -113,7 +117,13 @@ export default function MessagesPage() {
       if (initial) cursorRef.current = await getE2EEConversationCursor(id, conversation.id);
       const encrypted = await fetchE2EEMessages(id, conversation.id, cursorRef.current || undefined);
       if (encrypted.length === 0) return;
-      const decrypted = await decryptE2EEMessages(id, conversation.mlsGroupId, conversation.id, encrypted);
+      const expectedMembers = conversation.members.map((member) => {
+        if (!member.device.mlsIdentity || member.device.status !== "ACTIVE") {
+          throw new Error("یکی از اعضای گفتگو هویت MLS تأییدشده ندارد.");
+        }
+        return { mlsIdentity: member.device.mlsIdentity, signingPublicKey: member.device.signingPublicKey };
+      });
+      const decrypted = await decryptE2EEMessages(id, conversation.mlsGroupId, conversation.id, expectedMembers, encrypted);
       const lastId = encrypted[encrypted.length - 1]?.id;
       if (lastId) cursorRef.current = lastId;
       if (decrypted.length) {
