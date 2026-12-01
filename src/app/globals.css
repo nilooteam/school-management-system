@@ -1585,7 +1585,7 @@ body {
 }
 #main-content .b-btn-spring:not(:disabled):hover { background: var(--spring-soft); }
 .dark #main-content .b-btn-spring:not(:disabled):hover { background: #1d4ed8; }
-.dark #main-content .b-btn-spring:active { background: #1e40af; }
+.dark .b-btn-spring:active { background: #1e40af; }
 #main-content .b-btn-soft {
   background: var(--spring-tint);
   color: var(--spring-deep);
