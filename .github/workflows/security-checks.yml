@@ -44,7 +44,7 @@ jobs:
   security:
     name: Encryption and authorization checks
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -76,6 +76,12 @@ jobs:
 
       - name: Check OpenMLS WebAssembly target
         run: cargo check --manifest-path crypto/bahar-e2ee-mls/Cargo.toml --target wasm32-unknown-unknown
+
+      - name: Install matching wasm-bindgen CLI
+        run: cargo install wasm-bindgen-cli --version 0.2.104 --locked
+
+      - name: Build Bahar browser MLS module
+        run: bun run build:e2ee-wasm
 
       - name: ESLint
         run: bun run lint
