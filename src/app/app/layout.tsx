@@ -5,22 +5,16 @@ import { verifyToken, SESSION_COOKIE_NAME } from "@/lib/auth";
 import { parsePermissions } from "@/lib/roles";
 import { avatarApiFields } from "@/lib/avatar";
 import { AppShell } from "@/components/app-shell/app-shell";
-let _primarySchoolCache: { at: number; value: { id: string; name: string; shadEnabled: boolean } | null } | null = null;
-async function getPrimarySchool() {
-  if (_primarySchoolCache && Date.now() - _primarySchoolCache.at < 60_000) return _primarySchoolCache.value;
-  const value = await db.school.findFirst({
-    where: { isActive: true }, orderBy: { createdAt: "asc" },
-    select: { id: true, name: true, shadEnabled: true },
-  });
-  _primarySchoolCache = { at: Date.now(), value };
-  return value;
-}
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE_NAME)?.value;
   const payload = token ? verifyToken(token) : null;
-  if (!payload || typeof payload.sub !== "string") redirect("/login");
+  if (!payload || typeof payload.sub !== "string") {
+    redirect("/login");
+  }
+
+  const actingSchoolId = store.get("bahar_acting_school")?.value ?? null;
 
   const user = await db.user.findUnique({
     where: { id: payload.sub },
@@ -33,32 +27,53 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       school: { select: { id: true, name: true, code: true, shadEnabled: true } },
     },
   });
-  if (!user || !user.isActive) redirect("/login");
-  if (typeof payload.tv === "number" && user.tokenVersion !== payload.tv) redirect("/login");
+  if (!user || !user.isActive) {
+    redirect("/login");
+  }
+  // FIX (راند ۱۶): نشست باطل‌شده (خروج اجباری همه دستگاه‌ها) → ریدایرکت به‌موقع، نه ارور صفحه‌ها
+  if (typeof payload.tv === "number" && user.tokenVersion !== payload.tv) {
+    redirect("/login");
+  }
 
-  const primarySchool = await getPrimarySchool();
-  if (!primarySchool) redirect("/login");
-  if (!["SUPER_ADMIN", "ADMIN"].includes(user.role) && user.schoolId !== primarySchool.id) redirect("/login");
-  const school = primarySchool;
-  const schoolModules = school
-    ? { shadEnabled: school.shadEnabled }
-    : null;
+  let actingSchoolName: string | null = null;
+  let actingSchoolIdLive: string | null = null;
+  let actingShadEnabled: boolean | null = null;
+  if (actingSchoolId && (user.role === "SUPER_ADMIN" || user.role === "ADMIN")) {
+    const acting = await db.school.findUnique({
+      where: { id: actingSchoolId },
+      select: { id: true, name: true, shadEnabled: true },
+    });
+    if (acting) {
+      actingSchoolName = acting.name;
+      actingSchoolIdLive = acting.id;
+      actingShadEnabled = acting.shadEnabled;
+    }
+  }
+
+  // راند ۱۸: ماژول‌های مدرسهٔ مؤثر (مدرسهٔ خود کاربر یا پنل فعال) — گیت‌های رابط کاربری شاد
+  const schoolModules = actingSchoolIdLive
+    ? { shadEnabled: actingShadEnabled ?? true }
+    : user.school
+      ? { shadEnabled: user.school.shadEnabled }
+      : null;
 
   return (
-    <AppShell user={{
-      id: user.id,
-      nationalId: user.nationalId,
-      role: user.role,
-      permissions: parsePermissions(user.permissions),
-      firstName: user.firstName,
-      lastName: user.lastName,
-      mustChangePassword: user.mustChangePassword,
-      schoolName: school?.name ?? null,
-      actingSchoolId: null,
-      langCode: "fa",
-      schoolModules,
-      ...avatarApiFields(user),
-    }}>
+    <AppShell
+      user={{
+        id: user.id,
+        nationalId: user.nationalId,
+        role: user.role,
+        permissions: parsePermissions(user.permissions),
+        firstName: user.firstName,
+        lastName: user.lastName,
+        mustChangePassword: user.mustChangePassword,
+        schoolName: actingSchoolName ?? user.school?.name ?? null,
+        actingSchoolId: actingSchoolIdLive,
+        langCode: user.langCode,
+        schoolModules,
+        ...avatarApiFields(user),
+      }}
+    >
       {children}
     </AppShell>
   );
