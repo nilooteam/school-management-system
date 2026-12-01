@@ -1702,3 +1702,25 @@ aside a:not([aria-current="page"]):hover {
 .dark .b-btn-spring:not(:disabled):hover {
   background: var(--primary);
 }
+
+[data-bahar-login] {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(44rem 30rem at 12% 4%, color-mix(in srgb, var(--spring) 10%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--background), var(--cloud));
+}
+[data-bahar-login] > div:first-child {
+  border-color: var(--hairline-soft);
+  background: color-mix(in srgb, var(--background) 84%, transparent);
+  backdrop-filter: blur(16px);
+}
+[data-bahar-login] .b-card {
+  border-color: color-mix(in srgb, var(--spring) 18%, var(--hairline-soft));
+  border-radius: 2rem;
+  box-shadow: 0 28px 76px -46px color-mix(in srgb, var(--spring) 34%, transparent);
+}
+[data-bahar-login] .b-input:focus {
+  border-color: var(--spring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--spring) 15%, transparent);
+}
