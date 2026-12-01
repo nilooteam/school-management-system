@@ -32,13 +32,14 @@ export default async function Home() {
   } catch {
     /* دیفالت ایران */
   }
-  // زبان سایت عمومی: کوکی بازدیدکننده، وگرنه زبان مرورگر (Accept-Language)، وگرنه فارسی
+  // زبان سایت عمومی: انتخاب صریح بازدیدکننده؛ در غیر این صورت فارسی
+  // زبان مرورگر فقط برای نمایش گزینه در انتخاب‌گر استفاده می‌شود، نه برای تغییر خودکار زبان.
   let siteLang = "fa";
   let browserLang = "fa";
   try {
     const cookieLang = (await cookies()).get("bahar_site_lang")?.value?.trim();
     browserLang = acceptLangCode((await headers()).get("accept-language"), SITE_LANGS.map((l) => l.code));
-    siteLang = cookieLang || browserLang;
+    siteLang = cookieLang || "fa";
   } catch { /* دیفالت فارسی */ }
   const site = await siteStringsFor(siteLang);
   return <Landing isLoggedIn={isLoggedIn} androidUrl={androidUrl} windowsUrl={windowsUrl} shadEnabled={shadEnabled} siteLang={site.code} browserLang={browserLang} siteDir={site.direction} siteStrings={site.siteStrings} longStrings={(await longStringsFor(siteLang)).longStrings} siteLangs={SITE_LANGS} />;

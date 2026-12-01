@@ -34,15 +34,13 @@ export function LangProvider({
   const [lang, setLang] = useState<ActiveLang>(FA);
   const [ready, setReady] = useState(false);
 
-  // بارگذاری اولیه — از کوکی مرورگر یا ترجیح کاربر
+  // بارگذاری اولیه — انتخاب صریح کاربر، ترجیح پروفایل، و در نهایت فارسی
   useEffect(() => {
     let cancelled = false;
-    const browserCode = typeof navigator !== "undefined" ? (navigator.language || "").split("-")[0].toLowerCase() : "";
-    // کوکی، انتخابِ صریح و تازهٔ کاربر است — بر ترجیحِ ذخیره‌شدهٔ قدیمی
-    // در پایگاه داده ارجحیت دارد، وگرنه «اعمال» زبان پس از بارگذاریِ
-    // دوباره، زیر مقدارِ قدیمیِ سرور دفن می‌شد و پنل فارسی می‌ماند.
+    // کوکی انتخاب صریح و تازهٔ کاربر است؛ پس از آن ترجیح پروفایل و سپس فارسی.
+    // زبان سیستم‌عامل/مرورگر به‌تنهایی نباید زبان سامانه را ناخواسته تغییر دهد.
     const cookieCode = document.cookie.match(/(?:^|;\s*)bahar_lang=([^;]+)/)?.[1];
-    const code = (cookieCode || initialCode || browserCode || "fa").trim();
+    const code = (cookieCode || initialCode || "fa").trim();
     const apply = (pack: ActiveLang) => {
       if (cancelled) return;
       setLang(pack);
