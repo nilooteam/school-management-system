@@ -88,7 +88,6 @@ export async function GET(req: NextRequest) {
         mustChangePassword: user.mustChangePassword,
         lastLoginAt: user.lastLoginAt,
         isActive: user.isActive,
-        langCode: user.langCode,
         ...avatarApiFields(user),
         school: user.school
           ? {
