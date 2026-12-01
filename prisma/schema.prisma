@@ -570,6 +570,7 @@ model MessageKeyPackage {
   packageHash String  @unique
   expiresAt  DateTime
   claimedAt  DateTime?
+  usedAt     DateTime?
   createdAt  DateTime @default(now())
 
   @@index([deviceId, claimedAt, expiresAt])
