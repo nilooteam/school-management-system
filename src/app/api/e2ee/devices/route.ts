@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
       nonce?: string;
       label?: string;
       signingPublicKey?: string;
+      mlsIdentity?: string;
       proofSignature?: string;
     }>(req);
     const challengeId = String(body.challengeId ?? "");
@@ -38,8 +39,10 @@ export async function POST(req: NextRequest) {
     const label = String(body.label ?? "").trim().slice(0, 48);
     const publicKey = decodeBase64Url(body.signingPublicKey, 32);
     const signature = decodeBase64Url(body.proofSignature, 64);
+    const mlsIdentity = String(body.mlsIdentity ?? "");
 
-    if (!challengeId || !nonce || !label || !publicKey || !signature) {
+    if (!challengeId || !nonce || !label || !publicKey || !signature ||
+        !mlsIdentity.startsWith(`${me.id}:`) || !/^[A-Za-z0-9:_-]{16,200}$/.test(mlsIdentity)) {
       return apiErr(400, "اطلاعات ثبت دستگاه معتبر نیست.", "BAD_INPUT");
     }
 
@@ -61,7 +64,7 @@ export async function POST(req: NextRequest) {
     if (consumed.count !== 1) return apiErr(409, "این چالش قبلاً استفاده شده است.", "CHALLENGE_REPLAYED");
 
     const device = await db.messageDevice.create({
-      data: { userId: me.id, label, signingPublicKey: body.signingPublicKey!, status: "ACTIVE" },
+      data: { userId: me.id, label, signingPublicKey: body.signingPublicKey!, mlsIdentity, status: "ACTIVE" },
       select: { id: true, label: true, status: true, createdAt: true },
     });
     return apiOk({ device });
