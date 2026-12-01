@@ -1,444 +1,275 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import {
-  Send, MessageCircle, ArrowRight, Search, Loader2, ExternalLink, Smartphone, ChevronDown,
-} from "lucide-react";
-import { useApi, usePolling, apiPost, ApiClientError } from "@/lib/client";
-import { LoadingBlock, EmptyState, RoleBadge, ErrorBox } from "@/components/shared/bits";
+import { LockKeyhole, MessageCircle, Send, ShieldCheck, Loader2, RefreshCw, UserPlus } from "lucide-react";
+import { useApi } from "@/lib/client";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { useShellUser } from "@/components/app-shell/app-shell";
-import type { AvatarParams } from "@/lib/avatar";
-import { relativeTimeFa, formatTimeFa, formatDateFa, faNumber, enDigits } from "@/lib/persian";
-import { ROLE_ORDER } from "@/lib/roles";
-import { useLang } from "@/lib/i18n";
+import { formatTimeFa, faNumber } from "@/lib/persian";
+import {
+  acceptE2EEInvites,
+  createE2EEDirectConversation,
+  decryptE2EEMessages,
+  fetchE2EEMessages,
+  listE2EEConversations,
+  listLocalE2EEDevices,
+  publishE2EEKeyPackage,
+  registerE2EEDevice,
+  sendE2EEMessage,
+} from "@/lib/e2ee-client";
 
-const ROLE_TKEY: Record<string, string> = { SUPER_ADMIN: "enum.role.SUPER_ADMIN", ADMIN: "enum.role.ADMIN", MANAGER: "enum.role.MANAGER", DEPUTY: "enum.role.DEPUTY", TEACHER: "enum.role.TEACHER", STUDENT: "enum.role.STUDENT", PARENT: "enum.role.PARENT" };
-
-type AvatarFields = {
+type Contact = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+  shadNumber?: string | null;
   profileImageType?: "upload" | "avatar" | null;
   photoUrl?: string | null;
-  avatar?: AvatarParams | null;
+  avatar?: unknown;
 };
-
-type Thread = {
-  partner: { id: string; firstName: string; lastName: string; role: string } & AvatarFields;
-  lastMessage: { body: string; sentAt: string; mine: boolean } | null;
-  unread: number;
+type Conversation = {
+  id: string;
+  mlsGroupId: string;
+  kind: "DIRECT" | "GROUP";
+  members: Array<{ userId: string; user: { firstName: string; lastName: string; role: string } }>;
+  updatedAt: string;
 };
-type Contact = { id: string; firstName: string; lastName: string; role: string; shadNumber?: string | null; schoolName?: string | null } & AvatarFields;
-type Msg = { id: string; senderId: string; recipientId: string; body: string; sentAt: string; readAt: string | null };
-
-const SHAD_URL = "https://web.shad.ir";
-const MAX_LEN = 400;
-
-/** جداکننده روز بین پیام‌ها */
-function DaySeparator({ iso }: { iso: string }) {
-  return (
-    <div className="flex items-center gap-3 my-4">
-      <span className="flex-1 h-px bg-hairline-soft" />
-      <span className="text-xs text-stone bg-cloud rounded-full px-3 py-1">{formatDateFa(iso)}</span>
-      <span className="flex-1 h-px bg-hairline-soft" />
-    </div>
-  );
-}
+type SecureMessage = { id: string; senderUserId: string; createdAt: string; body: string };
 
 export default function MessagesPage() {
-  const { t } = useLang();
-  const [active, setActive] = useState<Contact | null>(null);
-  const { user: shellUser } = useShellUser();
-  // راند ۱۸: شاد اختیاری — لینک‌های شاد فقط وقتی دیده می‌شوند که ماژول فعال باشد
-  const shadVisible = shellUser.schoolModules ? shellUser.schoolModules.shadEnabled !== false : true;
-  const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
-  const [showContacts, setShowContacts] = useState(false);
-  const [q, setQ] = useState("");
-  /** جستجوی داخل دیالوگ «گفتگوی جدید» (راند ۱۸) */
-  const [contactQ, setContactQ] = useState("");
-  /** گروه‌های جمع‌شده در دیالوگ مخاطبین */
-  const [collapsedGroups, setCollapsedGroups] = useState<string[]>([]);
-  const [showJump, setShowJump] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  const { data: threadsData, error: threadsError, refetch: refetchThreads } = usePolling<{ threads: Thread[] }>("/api/messages/threads", 6000);
+  const { user } = useShellUser();
   const { data: contactsData, error: contactsError } = useApi<{ contacts: Contact[] }>("/api/messages/contacts");
-  const { data: chatData, error: chatError, refetch: refetchChat, setData: setChatData } = usePolling<{ messages: Msg[]; other: Contact; maxLen: number }>(
-    active ? `/api/messages?withUserId=${active.id}` : null,
-    5000
-  );
+  const [deviceId, setDeviceId] = useState("");
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [active, setActive] = useState<Conversation | null>(null);
+  const [messages, setMessages] = useState<SecureMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [creatingFor, setCreatingFor] = useState("");
+  const [error, setError] = useState("");
+  const [deviceWarning, setDeviceWarning] = useState("");
+  const cursorRef = useRef("");
+  const pollLockRef = useRef(false);
 
-  const threads = threadsData?.threads ?? [];
-  const contacts = (contactsData?.contacts ?? []).filter((c) =>
-    q ? `${c.firstName} ${c.lastName}`.includes(q) : true
-  );
-  const messages = chatData?.messages ?? [];
+  const refreshConversations = useCallback(async (id: string) => {
+    const next = await listE2EEConversations(id);
+    setConversations(next);
+    return next;
+  }, []);
 
-  /* راند ۱۸: دسته‌بندی مخاطبین دیالوگ «گفتگوی جدید» بر اساس نقش + جستجو */
-  const contactGroups = useMemo(() => {
-    const needle = contactQ.trim();
-    const filtered = (contactsData?.contacts ?? []).filter((c) =>
-      needle
-        ? `${c.firstName} ${c.lastName}`.includes(needle) ||
-          (ROLE_TKEY[c.role] ? t(ROLE_TKEY[c.role]) : "").includes(needle) ||
-          (c.schoolName ?? "").includes(needle)
-        : true
-    );
-    const groups: Array<{ key: string; label: string; items: typeof filtered }> = [];
-    for (const role of ROLE_ORDER) {
-      const items = filtered.filter((c) => c.role === role);
-      if (items.length > 0) groups.push({ key: role, label: ROLE_TKEY[role] ? t(ROLE_TKEY[role]) : role, items });
-    }
-    // نقش‌های خارج از فهرست هم دیده شوند
-    for (const c of filtered) {
-      if (!ROLE_ORDER.includes(c.role) && !groups.some((g) => g.key === c.role)) {
-        const items = filtered.filter((x) => x.role === c.role);
-        groups.push({ key: c.role, label: ROLE_TKEY[c.role] ? t(ROLE_TKEY[c.role]) : c.role, items });
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const [localDevices, serverResponse] = await Promise.all([
+          listLocalE2EEDevices(),
+          fetch("/api/e2ee/devices", { credentials: "same-origin", cache: "no-store" }),
+        ]);
+        const serverData = await serverResponse.json() as { devices?: Array<{ id: string; status: string }> };
+        if (!serverResponse.ok) throw new Error("فهرست دستگاه‌های پیام‌رسان امن دریافت نشد.");
+        const activeServerDevices = (serverData.devices ?? []).filter((item) => item.status === "ACTIVE");
+        let current = localDevices.find((item) => item.userId === user.id && activeServerDevices.some((remote) => remote.id === item.deviceId));
+        if (!current) {
+          if (activeServerDevices.length > 0) {
+            throw new Error("برای این حساب دستگاه فعال دیگری ثبت شده که کلید خصوصی آن در این مرورگر موجود نیست. برای جلوگیری از ساخت هویت متناقض، ابتدا دستگاه قبلی باید از بخش مدیریت دستگاه‌ها لغو شود.");
+          }
+          const registered = await registerE2EEDevice(user.id);
+          current = { deviceId: registered.id, userId: user.id, label: registered.label, createdAt: Date.now() };
+        }
+        if (activeServerDevices.length > 1) {
+          setDeviceWarning("فعلاً هر حساب باید فقط یک دستگاه فعال داشته باشد؛ پشتیبانی امن از چنددستگاهی و همگام‌سازی تغییر epoch هنوز در حال تکمیل است.");
+        } else {
+          setDeviceWarning("");
+        }
+        if (cancelled) return;
+        setDeviceId(current.deviceId);
+        await publishE2EEKeyPackage(current.deviceId);
+        await acceptE2EEInvites(current.deviceId);
+        const next = await refreshConversations(current.deviceId);
+        if (!cancelled && next.length > 0) setActive(next[0]);
+      } catch (cause) {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : "راه‌اندازی پیام‌رسان امن ناموفق بود.");
+      } finally {
+        if (!cancelled) setLoading(false);
       }
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id, refreshConversations]);
+
+  const loadNewMessages = useCallback(async (conversation: Conversation, id: string, initial = false) => {
+    if (pollLockRef.current) return;
+    pollLockRef.current = true;
+    try {
+      const encrypted = await fetchE2EEMessages(id, conversation.id, initial ? undefined : cursorRef.current || undefined);
+      if (encrypted.length === 0) return;
+      const decrypted = await decryptE2EEMessages(id, conversation.mlsGroupId, encrypted);
+      const lastId = encrypted[encrypted.length - 1]?.id;
+      if (lastId) cursorRef.current = lastId;
+      if (decrypted.length) {
+        setMessages((previous) => {
+          const known = new Set(previous.map((message) => message.id));
+          return [...previous, ...decrypted.filter((message) => !known.has(message.id))];
+        });
+      }
+    } catch (cause) {
+      if (initial) setError(cause instanceof Error ? cause.message : "خواندن پیام‌های رمزگذاری‌شده ناموفق بود.");
+      else console.error("E2EE message polling failed", cause);
+    } finally {
+      pollLockRef.current = false;
     }
-    return groups;
-  }, [contactsData, contactQ]);
+  }, []);
 
-  // اسکرول به پایین
   useEffect(() => {
-    if (messages.length > 0) {
-      bottomRef.current?.scrollIntoView({ behavior: messages.length > 30 ? "auto" : "smooth" });
+    if (!active || !deviceId) {
+      setMessages([]);
+      cursorRef.current = "";
+      return;
     }
-  }, [chatData?.messages?.length, active?.id]);
+    setMessages([]);
+    cursorRef.current = "";
+    void loadNewMessages(active, deviceId, true);
+    const timer = window.setInterval(() => void loadNewMessages(active, deviceId), 4000);
+    return () => window.clearInterval(timer);
+  }, [active?.id, active?.mlsGroupId, deviceId, loadNewMessages]);
 
-  useEffect(() => {
-    if (active && chatData?.other) {
-      setActive(chatData.other);
+  async function startConversation(contact: Contact) {
+    if (!deviceId || creatingFor) return;
+    setCreatingFor(contact.id);
+    setError("");
+    try {
+      const conversation = await createE2EEDirectConversation(user.id, deviceId, contact.id);
+      const next = await refreshConversations(deviceId);
+      setActive(next.find((item) => item.id === conversation.id) ?? conversation as Conversation);
+      toast.success("گفتگوی رمزگذاری‌شده ساخته شد.");
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "ساخت گفتگوی امن ناموفق بود.";
+      setError(message);
+      toast.error(message);
+    } finally {
+      setCreatingFor("");
     }
-  }, [chatData?.other, active]);
-
-  // دکمه پرش به پایین وقتی کاربر بالا اسکرول کرده
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const onScroll = () => {
-      const far = el.scrollHeight - el.scrollTop - el.clientHeight > 300;
-      setShowJump(far);
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
-  }, [chatData]);
-
-  function pickContact(c: Contact) {
-    setActive(c);
-    setShowContacts(false);
-    setText("");
-    refetchThreads();
   }
 
   async function send() {
-    if (!active || !text.trim()) return;
-    const value = text.trim();
-    if (value.length > MAX_LEN) {
-      toast.custom((_toast) => (
-        <div className="b-card-md p-4 max-w-sm">
-          <b className="text-sm block mb-1">{t("messages.tooLong.before")} {faNumber(MAX_LEN)} {t("messages.tooLong.after")}</b>
-          <p className="t-sm text-steel">{t("messages.lightNote")}</p>
-          {shadVisible && (
-            <a href={SHAD_URL} target="_blank" rel="noreferrer" className="b-btn b-btn-soft b-btn-sm mt-3">
-              <Smartphone className="w-3.5 h-3.5" /> {t("messages.goToShad")}
-            </a>
-          )}
-        </div>
-      ));
-      return;
-    }
+    if (!active || !deviceId || !draft.trim() || sending) return;
+    const value = draft.trim();
     setSending(true);
+    setError("");
     try {
-      await apiPost("/api/messages", { recipientId: active.id, body: value });
-      setText("");
-      refetchChat();
-      refetchThreads();
-    } catch (err) {
-      if (err instanceof ApiClientError && err.shad) {
-        toast.custom(() => (
-          <div className="b-card-md p-4 max-w-sm">
-            <b className="text-sm block mb-1">{t("messages.heavyContent")}</b>
-            <p className="t-sm text-steel">{err.message}</p>
-            {shadVisible && (
-              <a href={SHAD_URL} target="_blank" rel="noreferrer" className="b-btn b-btn-soft b-btn-sm mt-3">
-                <Smartphone className="w-3.5 h-3.5" /> {t("messages.goToShad")}
-              </a>
-            )}
-          </div>
-        ));
-      } else {
-        toast.error(err instanceof Error ? err.message : t("messages.error.send"));
-      }
+      await sendE2EEMessage(deviceId, active.id, active.mlsGroupId, value);
+      setDraft("");
+      cursorRef.current = "";
+      await loadNewMessages(active, deviceId, true);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "ارسال پیام رمزگذاری‌شده ناموفق بود.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSending(false);
     }
   }
 
-  // گروه‌بندی پیام‌ها بر اساس روز
-  const dayGroups = useMemo(() => {
-    const groups: Array<{ day: string; items: Msg[] }> = [];
-    for (const m of messages) {
-      const day = formatDateFa(m.sentAt);
-      const last = groups[groups.length - 1];
-      if (last && last.day === day) last.items.push(m);
-      else groups.push({ day, items: [m] });
-    }
-    return groups;
-  }, [messages]);
-
-  const totalUnread = threads.reduce((s, th) => s + th.unread, 0);
+  const contacts = contactsData?.contacts ?? [];
+  const activePartner = active?.members.find((member) => member.userId !== user?.id);
+  const activePartnerName = activePartner ? `${activePartner.user.firstName} ${activePartner.user.lastName}` : "گفتگوی امن";
 
   return (
     <div className="flex flex-col gap-5">
-      {/* هدر ثابت صفحه (بدون ارتفاع ثابت کلی — رفع باگ اسکرول) */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
+      <header className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
-            {t("messages.title")}
-            {totalUnread > 0 && <span className="b-badge b-badge-critical">{faNumber(totalUnread)} {t("messages.unread")}</span>}
+            <LockKeyhole className="w-5 h-5 text-spring" />
+            پیام‌رسان امن بهار
           </h1>
-          <p className="t-sm text-steel">{t("messages.headerDesc")}{shadVisible ? t("messages.headerDesc.shad") : t("messages.headerDesc.internal")}.</p>
+          <p className="t-sm text-steel mt-1">پیام‌ها روی دستگاه شما رمزگذاری و فقط روی دستگاه اعضای گفتگو رمزگشایی می‌شوند.</p>
         </div>
-        <button className="b-btn b-btn-spring b-btn-sm" onClick={() => setShowContacts(true)}>
-          <MessageCircle className="w-4 h-4" /> {t("messages.newChat")}
-        </button>
-      </div>
+        <span className="b-badge b-badge-success flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5" /> رمزگذاری سرتاسری MLS</span>
+      </header>
 
-      {/* چیدمان دو ستونه — ارتفاع بر اساس ویوپورت با حداقل مطمئن */}
-      <div className="flex gap-4 b-card-sm !p-0 overflow-hidden h-[calc(100vh-13rem)] min-h-115">
-        {/* فهرست گفتگوها */}
-        <div className={`flex flex-col w-full sm:w-80 shrink-0 border-l border-hairline-soft ${active ? "hidden sm:flex" : "flex"}`}>
-          <div className="p-3 border-b border-hairline-soft shrink-0">
-            <div className="b-search-pill">
-              <Search className="w-4 h-4 shrink-0" />
-              <input className="b-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("messages.searchThreads")} />
-            </div>
-          </div>
-          <div className="flex-1 overflow-y-auto b-scroll">
-            {threadsError ? (
-              <div className="p-4 text-center text-xs text-destructive">{threadsError}</div>
-            ) : threads.length === 0 && (
-              <p className="t-sm text-steel text-center py-10 px-4 leading-relaxed">
-                {t("messages.noThreads.before")} «{t("messages.newChat")}» {t("messages.noThreads.after")}
-              </p>
-            )}
-            {threads.map((th) => (
-              <button
-                key={th.partner.id}
-                onClick={() => pickContact(th.partner)}
-                className={`b-btn b-btn-ghost w-full text-end px-4 py-3.5 flex items-center gap-3 border-b border-hairline-soft/50 transition-colors ${
-                  active?.id === th.partner.id ? "bg-spring-tint" : "hover:bg-cloud"
-                }`}
-              >
-                <UserAvatar user={th.partner} size={40} />
-                <span className="flex flex-col min-w-0 flex-1">
-                  <span className="flex items-center justify-between gap-2">
-                    <b className="text-sm truncate">{th.partner.firstName} {th.partner.lastName}</b>
-                    {th.lastMessage && <span className="text-xs text-stone shrink-0">{relativeTimeFa(th.lastMessage.sentAt)}</span>}
-                  </span>
-                  <span className={`text-xs truncate ${th.unread > 0 ? "text-ink font-bold" : "text-steel"}`}>
-                    {th.lastMessage ? `${th.lastMessage.mine ? `${t("messages.you")} ` : ""}${th.lastMessage.body}` : "—"}
-                  </span>
-                </span>
-                {th.unread > 0 && <span className="b-badge b-badge-critical !px-2 !text-xs shrink-0">{faNumber(th.unread)}</span>}
-              </button>
-            ))}
-          </div>
-        </div>
+      {deviceWarning && <div className="b-card-sm p-3 text-sm text-warning-deep">{deviceWarning}</div>}
+      {error && <div className="b-card-sm p-3 text-sm text-destructive" role="alert">{error}</div>}
 
-        {/* گفتگو */}
-        <div className={`flex-1 flex-col min-w-0 ${active ? "flex" : "hidden sm:flex"}`}>
-          {!active ? (
-            <div className="flex-1 flex items-center justify-center p-6">
-              <EmptyState
-                icon={MessageCircle}
-                title={t("messages.empty.title")}
-                desc={`${t("messages.emptyDesc.before")} «${t("messages.newChat")}» ${t("messages.emptyDesc.after")}`}
-              />
+      {loading ? (
+        <div className="b-card p-10 flex items-center justify-center gap-3 text-steel"><Loader2 className="w-5 h-5 animate-spin" /> راه‌اندازی دستگاه و کلیدهای رمزنگاری…</div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-4 min-h-[65vh]">
+          <aside className="b-card-sm p-3 flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <b className="text-sm">گفتگوها</b>
+              <button className="b-btn b-btn-ghost b-btn-sm" onClick={() => deviceId && refreshConversations(deviceId)} aria-label="تازه‌سازی"><RefreshCw className="w-4 h-4" /></button>
             </div>
-          ) : (
-            <>
-              <div className="flex items-center gap-3 p-4 border-b border-hairline-soft shrink-0">
-                <button className="sm:hidden b-btn b-btn-ghost !p-0 w-9 h-9 !min-h-9" onClick={() => setActive(null)} aria-label={t("common.back")}>
-                  <ArrowRight className="w-5 h-5" />
+            {conversations.map((conversation) => {
+              const partner = conversation.members.find((member) => member.userId !== user?.id);
+              const name = partner ? `${partner.user.firstName} ${partner.user.lastName}` : "گفتگوی شخصی";
+              return (
+                <button key={conversation.id} onClick={() => setActive(conversation)} className={`b-btn b-btn-ghost w-full text-start justify-start p-3 ${active?.id === conversation.id ? "bg-spring-tint" : ""}`}>
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{name}</span>
+                  <LockKeyhole className="w-3.5 h-3.5 ms-auto text-spring shrink-0" />
                 </button>
-                <UserAvatar user={active} size={40} />
-                <span className="flex flex-col min-w-0">
-                  <b className="text-sm truncate">{active.firstName} {active.lastName}</b>
-                  <span className="text-xs text-steel">{ROLE_TKEY[active.role] ? t(ROLE_TKEY[active.role]) : active.role}</span>
-                </span>
-                {shadVisible && active.shadNumber && (
-                  <a
-                    href={SHAD_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="b-btn b-btn-ghost b-btn-sm ms-auto !text-xs !min-h-9"
-                    title={t("messages.shadChat")}
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" /> شاد
-                  </a>
-                )}
-              </div>
-
-              <div ref={scrollRef} className="flex-1 overflow-y-auto b-scroll p-4 md:p-6 flex flex-col gap-1">
-                {!chatData && !chatError && <LoadingBlock label={t("messages.loading")} />}
-                {chatError && (
-                  <div className="py-8 px-4">
-                    <ErrorBox message={typeof chatError === "string" ? chatError : t("messages.error.load")} />
-                    <button className="b-btn b-btn-sm b-btn-ghost mt-2" onClick={() => refetchChat()}>{t("common.retry")}</button>
-                  </div>
-                )}
-                {chatData?.messages.length === 0 && (
-                  <p className="t-sm text-steel text-center py-8">{t("messages.sendFirst")}</p>
-                )}
-                {chatData && dayGroups.map((g) => (
-                  <div key={g.day} className="flex flex-col gap-2.5">
-                    <DaySeparator iso={g.items[0].sentAt} />
-                    {g.items.map((m) => {
-                      const mine = m.senderId !== chatData.other.id;
-                      return (
-                        <div key={m.id} className={`flex flex-col max-w-[78%] sm:max-w-[70%] ${mine ? "self-end items-end" : "self-start items-start"}`}>
-                          <div className={`px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line break-words ${mine ? "bubble-me" : "bubble-them"}`}>
-                            {m.body}
-                          </div>
-                          <span className="text-xs text-stone mt-1 px-1 flex items-center gap-1">
-                            {formatTimeFa(m.sentAt)}
-                            {mine && !m.readAt && <span className="text-spring">· {t("messages.sent")}</span>}
-                            {mine && m.readAt && <span className="text-spring">· {t("messages.read")}</span>}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
-                <div ref={bottomRef} />
-
-                {showJump && (
-                  <button
-                    className="sticky bottom-2 ms-auto me-2 w-11 h-11 rounded-full bg-invert text-invert-foreground flex items-center justify-center b-shadow-rail b-pop"
-                    onClick={() => bottomRef.current?.scrollIntoView({ behavior: "smooth" })}
-                    aria-label={t("messages.jumpToLatest")}
-                  >
-                    <ChevronDown className="w-5 h-5" />
-                  </button>
-                )}
-              </div>
-
-              <div className="p-3 md:p-4 border-t border-hairline-soft flex items-end gap-2.5 shrink-0">
-                <div className="flex-1 flex flex-col gap-1">
-                  <textarea
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        send();
-                      }
-                    }}
-                    rows={1}
-                    maxLength={MAX_LEN + 50}
-                    placeholder={t("messages.placeholder")}
-                    className="b-input !min-h-11 resize-none"
-                  />
-                  <div className="flex items-center justify-between px-1">
-                    {shadVisible ? (
-                      <Link href={SHAD_URL} target="_blank" className="text-xs text-spring flex items-center gap-1 hover:underline">
-                        <Smartphone className="w-3 h-3" /> {t("messages.longToShad")}
-                      </Link>
-                    ) : <span />}
-                    <span className={`text-xs ${text.length > MAX_LEN ? "text-destructive font-bold" : "text-stone"}`}>
-                      {faNumber(text.length)}/{faNumber(MAX_LEN)}
-                    </span>
-                  </div>
-                </div>
-                <button className="b-btn b-btn-spring !min-h-11 w-11 !px-0" onClick={send} disabled={sending || !text.trim()} aria-label={t("messages.send")}>
-                  {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 flip-rtl" />}
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* انتخاب مخاطب — راند ۱۸: جستجو + دسته‌بندی نقش‌محور */}
-      {showContacts && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-ink-deep/40" onClick={() => setShowContacts(false)} aria-hidden />
-          <div className="relative b-card p-0 w-full max-w-md max-h-[80vh] overflow-hidden flex flex-col b-pop">
-            <div className="p-5 pb-3 shrink-0">
-              <h2 className="font-bold text-lg mb-1">{t("messages.newChat")}</h2>
-              <p className="t-sm text-steel mb-3">{t("messages.contactsNote")}</p>
-              <div className="b-search-pill">
-                <Search className="w-4 h-4 text-stone shrink-0" />
-                <input
-                  autoFocus
-                  value={contactQ}
-                  onChange={(e) => setContactQ(e.target.value)}
-                  placeholder={t("messages.searchContacts")}
-                  className="flex-1 bg-transparent outline-none text-sm min-w-0"
-                />
-                {contactQ && (
-                  <button onClick={() => setContactQ("")} className="b-btn b-btn-ghost text-stone hover:text-foreground text-base leading-none shrink-0" aria-label={t("messages.clearSearch")}>
-                    ×
-                  </button>
-                )}
-              </div>
-            </div>
-            <div className="flex-1 overflow-y-auto b-scroll px-5 pb-5">
-              {contactsError && <p className="b-card-sm p-3 text-xs text-warning-deep">{t("messages.contactsLoadError")}: {contactsError}</p>}
-              {contactGroups.length === 0 && !contactsError && (
-                <p className="t-sm text-steel py-8 text-center">
-                  {contactQ ? t("messages.noContactFound") : t("messages.noContacts")}
-                </p>
-              )}
-              {contactGroups.map((g) => {
-                const collapsed = collapsedGroups.includes(g.key);
+              );
+            })}
+            <hr className="border-hairline-soft" />
+            <b className="text-sm">گفتگوی جدید</b>
+            <div className="max-h-80 overflow-y-auto flex flex-col gap-1">
+              {contacts.map((contact) => {
+                const existing = conversations.some((conversation) => conversation.kind === "DIRECT" && conversation.members.some((member) => member.userId === contact.id));
                 return (
-                  <div key={g.key} className="mb-3">
-                    <button
-                      onClick={() =>
-                        setCollapsedGroups((prev) =>
-                          prev.includes(g.key) ? prev.filter((x) => x !== g.key) : [...prev, g.key]
-                        )
-                      }
-                      className="b-btn b-btn-ghost w-full flex items-center gap-2 py-1.5 mb-1 text-start group"
-                      aria-expanded={!collapsed}
-                    >
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 text-stone transition-transform duration-200 ${collapsed ? "-rotate-90" : ""}`}
-                      />
-                      <b className="text-xs">{g.label}</b>
-                      <span className="b-badge b-badge-neutral !text-xs !px-1.5 !py-0">{faNumber(g.items.length)}</span>
-                      <span className="flex-1 h-px bg-hairline-soft" />
-                    </button>
-                    {!collapsed && (
-                      <div className="flex flex-col gap-2">
-                        {g.items.map((c) => (
-                          <button
-                            key={c.id}
-                            onClick={() => pickContact(c)}
-                            className="b-btn b-btn-ghost p-3.5 flex items-center gap-3 text-end hover:border-spring/40 transition-colors"
-                          >
-                            <UserAvatar user={c} size={40} />
-                            <span className="flex flex-col min-w-0 flex-1">
-                              <b className="text-sm truncate">{c.firstName} {c.lastName}</b>
-                              {c.schoolName && <span className="text-xs text-stone truncate">{c.schoolName}</span>}
-                            </span>
-                            <RoleBadge role={c.role} />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  <button key={contact.id} disabled={existing || Boolean(creatingFor)} onClick={() => startConversation(contact)} className="b-btn b-btn-ghost w-full text-start justify-start p-2.5 disabled:opacity-50">
+                    <UserAvatar user={contact} size={32} />
+                    <span className="text-sm truncate flex-1">{contact.firstName} {contact.lastName}</span>
+                    {creatingFor === contact.id ? <Loader2 className="w-4 h-4 animate-spin" /> : existing ? <LockKeyhole className="w-3.5 h-3.5 text-spring" /> : <UserPlus className="w-4 h-4" />}
+                  </button>
                 );
               })}
+              {contactsError && <p className="text-xs text-destructive">{String(contactsError)}</p>}
             </div>
-          </div>
+          </aside>
+
+          <section className="b-card-sm p-0 overflow-hidden flex flex-col min-h-[60vh]">
+            {!active ? (
+              <div className="flex-1 flex flex-col items-center justify-center gap-3 p-8 text-center">
+                <LockKeyhole className="w-10 h-10 text-spring" />
+                <b>یک گفتگوی امن انتخاب کنید</b>
+                <p className="t-sm text-steel">برای شروع، مخاطبی را از فهرست «گفتگوی جدید» انتخاب کنید.</p>
+              </div>
+            ) : (
+              <>
+                <div className="p-4 border-b border-hairline-soft flex items-center gap-2">
+                  <LockKeyhole className="w-4 h-4 text-spring" />
+                  <b className="text-sm">{activePartnerName}</b>
+                  <span className="text-xs text-spring ms-auto">رمزگذاری سرتاسری فعال</span>
+                </div>
+                <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
+                  {messages.map((message) => {
+                    const mine = message.senderUserId === user?.id;
+                    return (
+                      <div key={message.id} className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${mine ? "self-end bg-spring text-white" : "self-start bg-cloud text-ink"}`}>
+                        <p className="whitespace-pre-wrap break-words">{message.body}</p>
+                        <span className={`block text-[10px] mt-1 ${mine ? "text-white/75" : "text-stone"}`}>{formatTimeFa(message.createdAt)}</span>
+                      </div>
+                    );
+                  })}
+                  {messages.length === 0 && <p className="text-sm text-steel text-center py-10">هنوز پیامی در این گفتگوی رمزگذاری‌شده نیست.</p>}
+                </div>
+                <form className="p-3 border-t border-hairline-soft flex items-end gap-2" onSubmit={(event) => { event.preventDefault(); void send(); }}>
+                  <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} rows={2} maxLength={4000} placeholder="پیام محرمانه خود را بنویسید…" className="b-input flex-1 resize-none" />
+                  <button type="submit" disabled={sending || !draft.trim()} className="b-btn b-btn-spring !min-h-11 w-11 !px-0" aria-label="ارسال پیام">
+                    {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                  </button>
+                </form>
+              </>
+            )}
+          </section>
         </div>
       )}
+      <p className="text-xs text-stone">مدیر سامانه نیز محتوای پیام‌های E2EE را نمی‌تواند بخواند. حذف دستگاه بدون چرخش مجدد کلید گروه، لغو رمزنگاری‌شده کامل محسوب نمی‌شود.</p>
     </div>
   );
 }
