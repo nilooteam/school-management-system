@@ -4,13 +4,11 @@ import {
   ArrowRight, Upload, RefreshCw, Map as MapIcon, CalendarDays, ShieldCheck,
   IdCard, Phone, Wallet, GraduationCap, Table2, Sparkles,
 } from "lucide-react";
-import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { faDigits } from "@/lib/persian";
 import { SITE_CATALOG, LONG_CATALOG } from "@/lib/langs";
 import { siteStringsFor, longStringsFor } from "@/lib/langs/shipped";
 import { SHIPPED_SUMMARIES } from "@/lib/country/shipped";
-import { SiteLangSelect } from "@/components/shared/site-lang-select";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { CALENDAR_LABELS, ALGORITHM_LABELS } from "@/lib/country/iran";
 import { getActiveCountryPublic } from "@/lib/country/server";
@@ -19,9 +17,7 @@ export const dynamic = "force-dynamic";
 
 /** متادیتا به زبان سایت بازدیدکننده (کوکی bahar_site_lang) */
 export async function generateMetadata() {
-  let siteLang = "fa";
-  try { siteLang = (await cookies()).get("bahar_site_lang")?.value?.trim() || "fa"; } catch { /* fa */ }
-  const S = (await siteStringsFor(siteLang)).siteStrings;
+  const S = (await siteStringsFor()).siteStrings;
   return {
     title: S["site.meta.countries.title"] ?? SITE_CATALOG["site.meta.countries.title"],
     description: S["site.meta.countries.desc"] ?? SITE_CATALOG["site.meta.countries.desc"],
@@ -158,11 +154,9 @@ export default async function CountriesPage() {
   // شاد فقط بسته ایران — در ریجن‌های فعال دیگر هیچ نامی از آن نیست
   const shadEnabled = active?.modules.shad ?? true;
   // گام‌ها، مستند فیلدها، نکات و متن‌های بلند کیت به زبان سایت بازدیدکننده (fallback فارسی)
-  let siteLang = "fa";
-  try { siteLang = (await cookies()).get("bahar_site_lang")?.value?.trim() || "fa"; } catch { /* fa */ }
   const S = (await siteStringsFor(siteLang)).siteStrings;
   const st = (k: string): string => S[k] ?? SITE_CATALOG[k] ?? k;
-  const L = (await longStringsFor(siteLang)).longStrings;
+  const L = (await longStringsFor()).longStrings;
   const tx = (k: string, fb: string): string => L[k] ?? S[k] ?? fb;
   const fieldKey = (n: string): string => n.toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "");
   const fieldRule = (sec: string, f: { name: string; rule: string }): string => {
@@ -181,7 +175,6 @@ export default async function CountriesPage() {
             بهار
           </Link>
           <div className="flex items-center gap-3">
-            <SiteLangSelect current={siteLang} />
             <Link href="/languages" className="t-sm font-bold text-steel hover:text-spring flex items-center gap-1.5">
               <BookOpen className="w-4 h-4" /> {tx("site.kit.countries.headerKitLink", "کیت زبان")}
             </Link>
