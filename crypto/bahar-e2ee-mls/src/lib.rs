@@ -341,8 +341,8 @@ impl Group {
     }
 
     #[wasm_bindgen(getter)]
-    pub fn epoch(&self) -> u64 {
-        self.inner.epoch().as_u64()
+    pub fn epoch(&self) -> f64 {
+        self.inner.epoch().as_u64() as f64
     }
 
     #[wasm_bindgen(js_name = groupId)]
