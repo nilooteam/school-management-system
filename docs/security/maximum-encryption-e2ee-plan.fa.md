@@ -173,6 +173,7 @@
 ## 10) وضعیت واقعی پیاده‌سازی در شاخه امنیتی
 
 ### انجام‌شده در مرحله اول
+- `.github/workflows/security-checks.yml`: گردش‌کار مستقل و بدون Deploy برای اجرای تست رمزگذاری، Prisma generate، TypeScript و ESLint روی push شاخه‌های امنیتی و PRها اضافه شد.
 - `src/lib/data-encryption.ts`: سرویس رمزگذاری فیلدی نسخه‌دار با AES-256-GCM، nonce تصادفی 96-bit، احراز اصالت، AAD وابسته به مدل/فیلد، key ID، keyring چندکلیدی، رمزگشایی fail-closed و تابع re-encrypt برای rotation اضافه شد.
 - `scripts/security/generate-data-encryption-key.mjs`: مولد کلید مستقل 32 بایتی اضافه شد؛ خروجی باید مستقیماً به‌عنوان secret امن پیکربندی و خارج از Git نگهداری شود.
 - `scripts/security/data-encryption.test.ts`: تست‌های round-trip فارسی، مقدار خالی، جداسازی context، دستکاری ciphertext، چرخش کلید و نبود/خرابی keyring اضافه شد.
