@@ -455,3 +455,48 @@ export async function decryptE2EEMessages(
     return output;
   });
 }
+
+
+export async function listLocalE2EEDevices(): Promise<Array<Pick<StoredDeviceKey, "deviceId" | "userId" | "label" | "createdAt">>> {
+  const database = await openKeyDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const request = database.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll();
+      request.onsuccess = () => resolve((request.result as StoredDeviceKey[]).map(({ deviceId, userId, label, createdAt }) => ({ deviceId, userId, label, createdAt })));
+      request.onerror = () => reject(request.error ?? new Error("فهرست دستگاه‌های محلی خوانده نشد."));
+    });
+  } finally {
+    database.close();
+  }
+}
+
+export async function listE2EEConversations(deviceId: string): Promise<Array<{
+  id: string;
+  mlsGroupId: string;
+  kind: "DIRECT" | "GROUP";
+  members: Array<{ userId: string; user: { firstName: string; lastName: string; role: string } }>;
+  updatedAt: string;
+}>> {
+  const result = await requestJson<{ conversations: Array<{
+    id: string;
+    mlsGroupId: string;
+    kind: "DIRECT" | "GROUP";
+    members: Array<{ userId: string; user: { firstName: string; lastName: string; role: string } }>;
+    updatedAt: string;
+  }> }>(`/api/e2ee/conversations?deviceId=${encodeURIComponent(deviceId)}`, "GET");
+  return result.conversations;
+}
+
+export async function fetchE2EEMessages(
+  deviceId: string,
+  conversationId: string,
+  afterId?: string
+): Promise<Array<{ id: string; ciphertext: string; senderUserId: string; createdAt: string }>> {
+  const query = new URLSearchParams({ deviceId, limit: "100" });
+  if (afterId) query.set("afterId", afterId);
+  const result = await requestJson<{ messages: Array<{ id: string; ciphertext: string; senderUserId: string; createdAt: string }> }>(
+    `/api/e2ee/conversations/${encodeURIComponent(conversationId)}/messages?${query.toString()}`,
+    "GET"
+  );
+  return result.messages;
+}
