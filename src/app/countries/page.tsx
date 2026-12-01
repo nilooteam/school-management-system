@@ -153,7 +153,7 @@ export default async function CountriesPage() {
   // شاد فقط بسته ایران — در ریجن‌های فعال دیگر هیچ نامی از آن نیست
   const shadEnabled = active?.modules.shad ?? true;
   // گام‌ها، مستند فیلدها، نکات و متن‌های بلند کیت به زبان سایت بازدیدکننده (fallback فارسی)
-  const S = (await siteStringsFor(siteLang)).siteStrings;
+  const S = SITE_CATALOG;
   const st = (k: string): string => S[k] ?? SITE_CATALOG[k] ?? k;
   const L = LONG_CATALOG;
   const tx = (k: string, fb: string): string => L[k] ?? S[k] ?? fb;
@@ -174,9 +174,6 @@ export default async function CountriesPage() {
             بهار
           </Link>
           <div className="flex items-center gap-3">
-            <Link href="/languages" className="t-sm font-bold text-steel hover:text-spring flex items-center gap-1.5">
-              <BookOpen className="w-4 h-4" /> {tx("site.kit.countries.headerKitLink", "کیت زبان")}
-            </Link>
             <ThemeToggle />
           </div>
         </div>
