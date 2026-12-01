@@ -1,6 +1,17 @@
 name: Security Checks
 
 on:
+  push:
+    branches:
+      - 'security/**'
+    paths:
+      - "src/lib/api.ts"
+      - "src/lib/data-encryption.ts"
+      - "scripts/security/**"
+      - "package.json"
+      - "bun.lock"
+      - "prisma/**"
+      - ".github/workflows/security-checks.yml"
   pull_request:
     branches:
       - main
