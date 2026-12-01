@@ -55,8 +55,7 @@ export default async function BlogPostPage({ params }: Props) {
         take: 3,
       })
     : [];
-  const site = await siteStringsFor(siteLang);
-  const S = site.siteStrings;
+  const S = SITE_CATALOG;
   const tx = (k: string, fb: string): string => S[k] ?? SITE_CATALOG[k] ?? fb;
 
   return (
