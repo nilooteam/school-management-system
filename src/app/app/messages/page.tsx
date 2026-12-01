@@ -6,12 +6,14 @@ import { LockKeyhole, MessageCircle, Send, ShieldCheck, Loader2, RefreshCw, User
 import { useApi } from "@/lib/client";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { useShellUser } from "@/components/app-shell/app-shell";
-import { formatTimeFa, faNumber } from "@/lib/persian";
+import { formatTimeFa } from "@/lib/persian";
+import type { AvatarParams } from "@/lib/avatar";
 import {
   acceptE2EEInvites,
   createE2EEDirectConversation,
   decryptE2EEMessages,
   fetchE2EEMessages,
+  getE2EEConversationCursor,
   listE2EEConversations,
   listLocalE2EEDevices,
   publishE2EEKeyPackage,
@@ -27,7 +29,7 @@ type Contact = {
   shadNumber?: string | null;
   profileImageType?: "upload" | "avatar" | null;
   photoUrl?: string | null;
-  avatar?: unknown;
+  avatar?: AvatarParams | null;
 };
 type Conversation = {
   id: string;
@@ -106,9 +108,10 @@ export default function MessagesPage() {
     if (pollLockRef.current) return;
     pollLockRef.current = true;
     try {
-      const encrypted = await fetchE2EEMessages(id, conversation.id, initial ? undefined : cursorRef.current || undefined);
+      if (initial) cursorRef.current = await getE2EEConversationCursor(id, conversation.id);
+      const encrypted = await fetchE2EEMessages(id, conversation.id, cursorRef.current || undefined);
       if (encrypted.length === 0) return;
-      const decrypted = await decryptE2EEMessages(id, conversation.mlsGroupId, encrypted);
+      const decrypted = await decryptE2EEMessages(id, conversation.mlsGroupId, conversation.id, encrypted);
       const lastId = encrypted[encrypted.length - 1]?.id;
       if (lastId) cursorRef.current = lastId;
       if (decrypted.length) {
@@ -162,10 +165,14 @@ export default function MessagesPage() {
     setSending(true);
     setError("");
     try {
-      await sendE2EEMessage(deviceId, active.id, active.mlsGroupId, value);
+      const sent = await sendE2EEMessage(deviceId, active.id, active.mlsGroupId, value);
       setDraft("");
-      cursorRef.current = "";
-      await loadNewMessages(active, deviceId, true);
+      setMessages((previous) => [...previous, {
+        id: sent.id,
+        senderUserId: user.id,
+        createdAt: sent.createdAt,
+        body: value,
+      }]);
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "ارسال پیام رمزگذاری‌شده ناموفق بود.";
       setError(message);
