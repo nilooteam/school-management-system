@@ -39,6 +39,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     res.cookies.set("bahar_acting_school", id, {
       path: "/",
       httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: 8 * 3600, // حداکثر ۸ ساعت
     });
