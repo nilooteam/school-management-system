@@ -1676,3 +1676,19 @@ aside a:not([aria-current="page"]):hover {
     transform: none;
   }
 }
+
+[data-bahar-home] .b-landing-panel-float {
+  filter: drop-shadow(0 24px 35px color-mix(in srgb, var(--spring) 16%, transparent));
+  transform: translateY(0);
+}
+[data-bahar-home] .b-landing-panel-float > div {
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  border-color: color-mix(in srgb, var(--spring) 18%, var(--hairline-soft));
+  box-shadow: 0 22px 58px -34px color-mix(in srgb, var(--foreground) 32%, transparent);
+  backdrop-filter: blur(14px);
+  transform: rotate(-1.5deg);
+}
+.dark [data-bahar-home] .b-landing-panel-float > div {
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  border-color: color-mix(in srgb, var(--spring) 24%, var(--hairline-soft));
+}
