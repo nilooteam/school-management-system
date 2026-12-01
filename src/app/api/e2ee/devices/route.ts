@@ -93,6 +93,7 @@ export async function DELETE(req: NextRequest) {
       where: { deviceId: device.id, leftAt: null },
       data: { leftAt: now },
     });
+    await db.messageKeyPackage.deleteMany({ where: { deviceId: device.id, usedAt: null } });
     return apiOk({ ok: true, revokedDeviceId: device.id });
   } catch (error) {
     return handleApiError(error);
