@@ -6,7 +6,17 @@ export type BaharMlsProvider = {
 export type BaharMlsIdentity = {
   publicKey(): Uint8Array;
   signProof(payload: Uint8Array): Uint8Array;
+  createKeyPackage(provider: BaharMlsProvider): BaharMlsKeyPackage;
   readonly identity: string;
+};
+export type BaharMlsKeyPackage = { toBytes(): Uint8Array };
+export type BaharMlsGroup = {
+  exportRatchetTree(): Uint8Array;
+  addMember(provider: BaharMlsProvider, sender: BaharMlsIdentity, keyPackage: BaharMlsKeyPackage): { readonly welcome: Uint8Array; readonly commit: Uint8Array };
+  createMessage(provider: BaharMlsProvider, sender: BaharMlsIdentity, plaintext: Uint8Array): Uint8Array;
+  processMessage(provider: BaharMlsProvider, bytes: Uint8Array): Uint8Array | undefined;
+  groupId(): Uint8Array;
+  readonly epoch: number;
 };
 export type BaharMlsModule = {
   default(input?: unknown): Promise<unknown>;
@@ -17,6 +27,13 @@ export type BaharMlsModule = {
   Identity: {
     new (provider: BaharMlsProvider, identity: string): BaharMlsIdentity;
     load(provider: BaharMlsProvider, identity: string, publicKey: Uint8Array): BaharMlsIdentity;
+  };
+  KeyPackage: {
+    fromBytes(provider: BaharMlsProvider, bytes: Uint8Array): BaharMlsKeyPackage;
+  };
+  Group: {
+    createNew(provider: BaharMlsProvider, founder: BaharMlsIdentity, groupId: Uint8Array): BaharMlsGroup;
+    load(provider: BaharMlsProvider, groupId: Uint8Array): BaharMlsGroup;
   };
 };
 
