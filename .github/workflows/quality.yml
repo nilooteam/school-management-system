@@ -39,6 +39,9 @@ jobs:
       - name: Install dependencies
         run: bun install
 
+      - name: Regenerate Bahar brand icons
+        run: node scripts/gen-icons.js
+
       - name: Generate Prisma client
         run: bunx prisma generate
 

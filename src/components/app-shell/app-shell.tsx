@@ -287,14 +287,14 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
     <div className="flex flex-col h-full">
       <div className={`flex items-center gap-2.5 h-16 shrink-0 border-b border-hairline-soft ${collapsed ? "justify-center px-2" : "px-5"}`}>
         <Link href="/app" className="flex items-center gap-2.5 min-w-0">
-          <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={30} height={30} className={`shrink-0 ${brand.logoUrl ? "" : "dark:invert"}`} />
+          <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={30} height={30} className={`shrink-0 ${brand.logoUrl ? "" : "dark:brightness-0 dark:invert"}`} />
           {!collapsed && (
             <Image
               src={brand.logotypeUrl || "/logotype.svg"}
               alt="بهار"
               width={96}
               height={39}
-              className={`h-7 w-auto object-contain ${brand.logotypeUrl ? "" : "dark:invert"}`}
+              className={`h-7 w-auto object-contain ${brand.logotypeUrl ? "" : "dark:brightness-0 dark:invert"}`}
             />
           )}
         </Link>
@@ -436,13 +436,13 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
           </button>
           {pathname === "/app" ? (
             <Link href="/app" className="flex items-center gap-2 min-w-0">
-              <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={28} height={28} className={`shrink-0 ${brand.logoUrl ? "" : "dark:invert"}`} />
+              <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={28} height={28} className={`shrink-0 ${brand.logoUrl ? "" : "dark:brightness-0 dark:invert"}`} />
               <Image
                 src={brand.logotypeUrl || "/logotype.svg"}
                 alt="بهار"
                 width={88}
                 height={36}
-                className={`h-6 w-auto object-contain ${brand.logotypeUrl ? "" : "dark:invert"}`}
+                className={`h-6 w-auto object-contain ${brand.logotypeUrl ? "" : "dark:brightness-0 dark:invert"}`}
               />
             </Link>
           ) : (
@@ -668,13 +668,13 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
               aria-label={t("shell.mobileMenu")}
             >
               <div className="flex items-center gap-2.5 h-16 px-4 border-b border-hairline-soft shrink-0">
-                <Image src={brand.logoUrl || "/logo.svg"} alt="" width={28} height={28} className={`shrink-0 ${brand.logoUrl ? "" : "dark:invert"}`} />
+                <Image src={brand.logoUrl || "/logo.svg"} alt="" width={28} height={28} className={`shrink-0 ${brand.logoUrl ? "" : "dark:brightness-0 dark:invert"}`} />
                 <Image
                   src={brand.logotypeUrl || "/logotype.svg"}
                   alt="بهار"
                   width={112}
                   height={45}
-                  className={`h-7 w-auto flex-1 object-contain object-start ${brand.logotypeUrl ? "" : "dark:invert"}`}
+                  className={`h-7 w-auto flex-1 object-contain object-start ${brand.logotypeUrl ? "" : "dark:brightness-0 dark:invert"}`}
                 />
                 <button
                   onClick={() => setMobileNavOpen(false)}

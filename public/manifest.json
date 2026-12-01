@@ -10,7 +10,7 @@
   "dir": "rtl",
   "lang": "fa-IR",
   "background_color": "#FFFFFF",
-  "theme_color": "#00825E",
+  "theme_color": "#2563EB",
   "categories": ["education", "productivity"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

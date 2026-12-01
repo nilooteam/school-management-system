@@ -249,7 +249,7 @@ export function Landing({
         <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 shrink-0" aria-label="بهار">
             <span className="flex flex-col leading-none gap-1">
-              <Image src="/logotype.svg" alt={t("site.footer.logoAlt")} width={102} height={41} className="h-7 w-auto dark:invert" priority />
+              <Image src="/logotype.svg" alt={t("site.footer.logoAlt")} width={102} height={41} className="h-7 w-auto dark:brightness-0 dark:invert" priority />
               <span className="text-[12px] text-steel font-medium hidden sm:block">{t("site.brand.tagline")}</span>
             </span>
           </Link>
@@ -491,7 +491,7 @@ export function Landing({
         {/* CTA */}
         <section className="max-w-6xl mx-auto px-4 md:px-6 pb-16 md:pb-24">
           <div className="b-card-tint p-8 md:p-14 text-center flex flex-col items-center gap-5">
-            <Image src="/logo.svg" alt="بهار" width={56} height={56} className="dark:invert" />
+            <Image src="/logo.svg" alt="بهار" width={56} height={56} className="dark:brightness-0 dark:invert" />
             <h2 className="t-h1 font-medium">{t("site.cta.heading")}</h2>
             <p className="t-sub max-w-xl">
               {t("site.cta.sub")}
@@ -513,7 +513,7 @@ export function Landing({
         <div className="max-w-6xl mx-auto px-4 md:px-6 py-10 md:py-12 grid sm:grid-cols-2 md:grid-cols-4 gap-8">
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <Image src="/logotype.svg" alt={t("site.footer.logoAlt")} width={110} height={45} className="h-8 w-auto dark:invert" />
+              <Image src="/logotype.svg" alt={t("site.footer.logoAlt")} width={110} height={45} className="h-8 w-auto dark:brightness-0 dark:invert" />
             </div>
             <p className="t-sm text-steel">
               {t("site.footer.about")}
