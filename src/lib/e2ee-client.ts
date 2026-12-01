@@ -290,6 +290,7 @@ export async function loadE2EEDeviceRuntime(deviceId: string) {
     return {
       provider,
       identity,
+      localDevice: { mlsIdentity: localDevice.mlsIdentity, signingPublicKey: localDevice.signingPublicKey },
       save: () => saveE2EEProviderState(deviceId, provider.exportStorage()),
       saveCursor: (conversationId: string, lastMessageId: string) =>
         saveE2EEProviderState(deviceId, provider.exportStorage(), { conversationId, lastMessageId }),
@@ -338,6 +339,22 @@ export async function publishE2EEKeyPackage(deviceId: string): Promise<{ id: str
   }
 }
 
+function verifyMlsGroupMembers(
+  group: Awaited<ReturnType<typeof loadBaharMlsModule>>["Group"] extends { load: (...args: never[]) => infer T } ? T : never,
+  expected: Array<{ mlsIdentity: string; signingPublicKey: string }>
+): void {
+  const actual = JSON.parse(group.membersJson()) as Array<{ identity: string; signaturePublicKey: string }>;
+  const toHex = (value: string) => {
+    const bytes = decodeBase64Url(value, 32);
+    if (!bytes) throw new Error("کلید عمومی دستگاه در فهرست اعتماد معتبر نیست.");
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  };
+  const expectedMap = new Map(expected.map((item) => [item.mlsIdentity, toHex(item.signingPublicKey)]));
+  if (actual.length !== expectedMap.size || actual.some((member) => expectedMap.get(member.identity) !== member.signaturePublicKey)) {
+    throw new Error("هویت یا کلید امضای یکی از اعضای MLS با فهرست دستگاه‌های تأییدشده سرور مطابقت ندارد؛ گفتگو متوقف شد.");
+  }
+}
+
 /**
  * Creates a one-to-one MLS conversation. The current backend deliberately
  * requires exactly one active device per participant until multi-device
@@ -352,7 +369,7 @@ export async function createE2EEDirectConversation(
   return withE2EEDeviceLock(deviceId, async () => {
     const runtime = await loadE2EEDeviceRuntime(deviceId);
     const mls = await loadBaharMlsModule();
-    const claimed = await requestJson<{ keyPackages: Array<{ keyPackageId: string; deviceId: string; keyPackage: string }> }>(
+    const claimed = await requestJson<{ keyPackages: Array<{ keyPackageId: string; deviceId: string; mlsIdentity: string; signingPublicKey: string; keyPackage: string }> }>(
       "/api/e2ee/key-packages/claim",
       "POST",
       { userId: recipientUserId }
@@ -368,7 +385,15 @@ export async function createE2EEDirectConversation(
     const group = mls.Group.createNew(runtime.provider, runtime.identity, groupId);
     try {
       const keyPackage = mls.KeyPackage.fromBytes(runtime.provider, packageBytes);
+      if (keyPackage.credentialIdentity() !== claimedPackage.mlsIdentity ||
+          bytesToBase64Url(keyPackage.signaturePublicKey()) !== claimedPackage.signingPublicKey) {
+        throw new Error("هویت یا کلید امضای بسته کلید مخاطب با فهرست دستگاه‌های تأییدشده سرور مطابقت ندارد.");
+      }
       const added = group.addMember(runtime.provider, runtime.identity, keyPackage);
+      verifyMlsGroupMembers(group, [
+        runtime.localDevice,
+        { mlsIdentity: claimedPackage.mlsIdentity, signingPublicKey: claimedPackage.signingPublicKey },
+      ]);
       const welcomeEnvelope = JSON.stringify({
         version: 1,
         welcome: bytesToBase64Url(added.welcome),
@@ -405,7 +430,11 @@ export async function acceptE2EEInvites(deviceId: string): Promise<number> {
     const mls = await loadBaharMlsModule();
     const result = await requestJson<{ invites: Array<{
       id: string;
-      conversation: { id: string; mlsGroupId: string };
+      conversation: {
+        id: string;
+        mlsGroupId: string;
+        members: Array<{ userId: string; device: { id: string; mlsIdentity: string | null; signingPublicKey: string; status: string } }>;
+      };
       welcomeCiphertext: string;
     }> }>(`/api/e2ee/invites?deviceId=${encodeURIComponent(deviceId)}`, "GET");
     let accepted = 0;
@@ -425,11 +454,19 @@ export async function acceptE2EEInvites(deviceId: string): Promise<number> {
       const welcome = decodeBase64Url(envelope.welcome);
       const ratchetTree = decodeBase64Url(envelope.ratchetTree);
       if (!welcome || !ratchetTree) throw new Error("داده Welcome یا درخت MLS خراب است.");
+      let group;
       try {
-        mls.Group.load(runtime.provider, groupId);
+        group = mls.Group.load(runtime.provider, groupId);
       } catch {
-        mls.Group.join(runtime.provider, welcome, ratchetTree);
+        group = mls.Group.join(runtime.provider, welcome, ratchetTree);
       }
+      const expectedMembers = invite.conversation.members.map((member) => {
+        if (!member.device.mlsIdentity || member.device.status !== "ACTIVE") {
+          throw new Error("یکی از اعضای دعوت‌شده هویت MLS تأییدشده ندارد.");
+        }
+        return { mlsIdentity: member.device.mlsIdentity, signingPublicKey: member.device.signingPublicKey };
+      });
+      verifyMlsGroupMembers(group, expectedMembers);
       await runtime.save();
       await requestJson("/api/e2ee/invites", "POST", { inviteId: invite.id, deviceId });
       accepted += 1;
@@ -529,6 +566,7 @@ export async function decryptE2EEMessages(
   deviceId: string,
   mlsGroupId: string,
   conversationId: string,
+  expectedMembers: Array<{ mlsIdentity: string; signingPublicKey: string }>,
   ciphertexts: Array<{ id: string; ciphertext: string; senderUserId: string; createdAt: string }>
 ): Promise<Array<{ id: string; senderUserId: string; createdAt: string; body: string }>> {
   return withE2EEDeviceLock(deviceId, async () => {
@@ -537,6 +575,7 @@ export async function decryptE2EEMessages(
     const groupId = decodeBase64Url(mlsGroupId, 32);
     if (!groupId) throw new Error("شناسه گروه MLS نامعتبر است.");
     const group = mls.Group.load(runtime.provider, groupId);
+    verifyMlsGroupMembers(group, expectedMembers);
     const output: Array<{ id: string; senderUserId: string; createdAt: string; body: string }> = [];
     for (const item of ciphertexts) {
       const bytes = decodeBase64Url(item.ciphertext);
@@ -579,14 +618,22 @@ export async function listE2EEConversations(deviceId: string): Promise<Array<{
   id: string;
   mlsGroupId: string;
   kind: "DIRECT" | "GROUP";
-  members: Array<{ userId: string; user: { firstName: string; lastName: string; role: string } }>;
+  members: Array<{
+    userId: string;
+    user: { firstName: string; lastName: string; role: string };
+    device: { id: string; mlsIdentity: string | null; signingPublicKey: string; status: string };
+  }>;
   updatedAt: string;
 }>> {
   const result = await requestJson<{ conversations: Array<{
     id: string;
     mlsGroupId: string;
     kind: "DIRECT" | "GROUP";
-    members: Array<{ userId: string; user: { firstName: string; lastName: string; role: string } }>;
+    members: Array<{
+      userId: string;
+      user: { firstName: string; lastName: string; role: string };
+      device: { id: string; mlsIdentity: string | null; signingPublicKey: string; status: string };
+    }>;
     updatedAt: string;
   }> }>(`/api/e2ee/conversations?deviceId=${encodeURIComponent(deviceId)}`, "GET");
   return result.conversations;
