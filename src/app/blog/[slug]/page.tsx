@@ -6,7 +6,6 @@ import { Markdown } from "@/components/shared/markdown";
 import { formatDateFa, faNumber } from "@/lib/persian";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { SITE_CATALOG } from "@/lib/langs";
-import { siteStringsFor } from "@/lib/langs/shipped";
 import { ViewPing } from "@/components/view-ping";
 import { ShareBar } from "./share-bar";
 import { CommentForm, CommentsList } from "./comments";
@@ -18,7 +17,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const post = await db.blogPost.findUnique({ where: { slug }, select: { title: true, excerpt: true } });
-  const S = (await siteStringsFor()).siteStrings;
+  const S = SITE_CATALOG;
   const notFound = S["site.blog.postNotFound"] ?? SITE_CATALOG["site.blog.postNotFound"] ?? "پست یافت نشد";
   if (!post) return { title: `${notFound} | بهار` };
   return { title: `${post.title} | ${S["site.blog.title"] ?? SITE_CATALOG["site.blog.title"] ?? "بلاگ بهار"}`, description: post.excerpt ?? undefined };
