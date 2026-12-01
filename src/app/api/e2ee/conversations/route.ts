@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { requireUser, apiOk, apiErr, handleApiError, readJson, rateLimit, demoWriteBlock } from "@/lib/api";
 import { canE2EEUsersCommunicate, decodeBase64Url, validOpaquePayload } from "@/lib/e2ee";
 
-type WelcomeInput = { deviceId: string; ciphertext: string };
+type WelcomeInput = { deviceId: string; keyPackageId: string; ciphertext: string };
 
 export async function GET(req: NextRequest) {
   try {
@@ -87,13 +87,13 @@ export async function POST(req: NextRequest) {
     const creatorIsPresent = activeDevices.some((device) => device.id === creatorDeviceId && device.userId === me.id);
     if (!creatorIsPresent) return apiErr(409, "دستگاه سازنده در فهرست دستگاه‌های فعال نیست.", "DEVICE_STATE_CHANGED");
 
-    const welcomeByDevice = new Map<string, string>();
+    const welcomeByDevice = new Map<string, { keyPackageId: string; ciphertext: string }>();
     for (const item of welcomes) {
-      if (!item || typeof item.deviceId !== "string" || !validOpaquePayload(item.ciphertext, 32 * 1024) ||
-          welcomeByDevice.has(item.deviceId)) {
+      if (!item || typeof item.deviceId !== "string" || typeof item.keyPackageId !== "string" ||
+          !validOpaquePayload(item.ciphertext, 32 * 1024) || welcomeByDevice.has(item.deviceId)) {
         return apiErr(400, "یکی از پیام‌های دعوت رمزگذاری‌شده نامعتبر است.", "INVALID_WELCOME");
       }
-      welcomeByDevice.set(item.deviceId, item.ciphertext);
+      welcomeByDevice.set(item.deviceId, { keyPackageId: item.keyPackageId, ciphertext: item.ciphertext });
     }
 
     const invitedDevices = activeDevices.filter((device) => device.id !== creatorDeviceId);
@@ -103,15 +103,25 @@ export async function POST(req: NextRequest) {
       return apiErr(409, "برای تمام دستگاه‌های دیگر اعضا باید پیام دعوت رمزگذاری‌شده وجود داشته باشد.", "WELCOME_SET_MISMATCH");
     }
 
-    // Every invited device must have had a one-time MLS KeyPackage claimed.
+    // Every welcome must correspond to the exact, claimed, still-unused
+    // one-time KeyPackage that the client used to create that welcome.
+    const packageIds: string[] = [];
     for (const device of invitedDevices) {
+      const welcome = welcomeByDevice.get(device.id)!;
       const claimedPackage = await db.messageKeyPackage.findFirst({
-        where: { deviceId: device.id, claimedAt: { not: null }, expiresAt: { gt: new Date() } },
+        where: {
+          id: welcome.keyPackageId,
+          deviceId: device.id,
+          claimedAt: { not: null },
+          usedAt: null,
+          expiresAt: { gt: new Date() },
+        },
         select: { id: true },
       });
       if (!claimedPackage) {
-        return apiErr(409, "یکی از دستگاه‌های اعضا هنوز بسته کلید یک‌بارمصرف معتبر ندارد.", "KEY_PACKAGE_REQUIRED");
+        return apiErr(409, "بسته کلید یک‌بارمصرف دستگاه معتبر، رزروشده یا استفاده‌نشده نیست.", "KEY_PACKAGE_REQUIRED");
       }
+      packageIds.push(claimedPackage.id);
     }
 
     const conversationId = crypto.randomUUID();
@@ -130,12 +140,34 @@ export async function POST(req: NextRequest) {
         invites: {
           create: invitedDevices.map((device) => ({
             deviceId: device.id,
-            welcomeCiphertext: welcomeByDevice.get(device.id)!,
+            welcomeCiphertext: welcomeByDevice.get(device.id)!.ciphertext,
           })),
         },
       },
       select: { id: true, mlsGroupId: true, kind: true, createdAt: true },
     });
+
+    // Consume every one-time KeyPackage exactly once. If any concurrent
+    // request wins a race, roll back the conversation and our reservations.
+    const usedAt = new Date();
+    const reservedIds: string[] = [];
+    for (const packageId of packageIds) {
+      const reservation = await db.messageKeyPackage.updateMany({
+        where: { id: packageId, claimedAt: { not: null }, usedAt: null, expiresAt: { gt: usedAt } },
+        data: { usedAt },
+      });
+      if (reservation.count !== 1) {
+        if (reservedIds.length) {
+          await db.messageKeyPackage.updateMany({
+            where: { id: { in: reservedIds }, usedAt },
+            data: { usedAt: null },
+          });
+        }
+        await db.secureConversation.delete({ where: { id: conversation.id } });
+        return apiErr(409, "بسته کلید هم‌زمان در گفتگوی دیگری مصرف شد؛ بسته تازه دریافت کنید.", "KEY_PACKAGE_REPLAY");
+      }
+      reservedIds.push(packageId);
+    }
 
     return apiOk({ conversation });
   } catch (error) {
