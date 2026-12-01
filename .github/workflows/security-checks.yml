@@ -26,6 +26,7 @@ on:
       - "src/app/api/e2ee/**"
       - "scripts/security/**"
       - "migrations/**"
+      - "crypto/**"
       - "package.json"
       - "bun.lock"
       - "prisma/**"
