@@ -94,7 +94,7 @@ function encode(value: Buffer): string {
 }
 
 function decode(value: string, expectedBytes?: number): Buffer {
-  if (!/^[A-Za-z0-9_-]+$/.test(value)) {
+  if (value !== "" && !/^[A-Za-z0-9_-]+$/.test(value)) {
     throw new Error("Encrypted value has an invalid base64url component.");
   }
   const decoded = Buffer.from(value, "base64url");
