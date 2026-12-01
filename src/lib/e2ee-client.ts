@@ -130,7 +130,7 @@ export async function registerE2EEDevice(userId: string, label = "این دست�
   const registration = await requestJson<{ device: { id: string; label: string; createdAt: string } }>(
     "/api/e2ee/devices",
     "POST",
-    { challengeId: challenge.id, nonce: challenge.nonce, label, signingPublicKey, proofSignature }
+    { challengeId: challenge.id, nonce: challenge.nonce, label, signingPublicKey, mlsIdentity, proofSignature }
   );
   const device = registration.device;
   if (!device?.id) throw new Error("سرور شناسه دستگاه را برنگرداند.");
