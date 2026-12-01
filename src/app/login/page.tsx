@@ -12,7 +12,6 @@ import { enDigits } from "@/lib/persian";
 import { useCountry } from "@/lib/country/client";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { LangProvider, useLang } from "@/lib/i18n";
-import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { CaptchaField, type CaptchaValue } from "@/components/shared/captcha-field";
 
 export default function LoginPage() {
@@ -201,7 +200,6 @@ function LoginForm() {
       <div className="flex items-center justify-between px-4 md:px-6 h-14 max-w-6xl w-full mx-auto">
         <span className="t-cap text-stone">بهار · سامانه مدیریت مدرسه</span>
         <div className="flex items-center gap-2">
-          <LanguageSwitcher compact />
           <ThemeToggle />
         </div>
       </div>
