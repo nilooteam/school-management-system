@@ -23,7 +23,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       id: true, nationalId: true, role: true, permissions: true,
       firstName: true, lastName: true, schoolId: true,
       mustChangePassword: true, isActive: true, shadNumber: true, tokenVersion: true,
-      langCode: true,
       profileImageType: true, photoUrl: true, avatarConfig: true,
       school: { select: { id: true, name: true, code: true, shadEnabled: true, custodianEnabled: true } },
     },
@@ -72,7 +71,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         mustChangePassword: user.mustChangePassword,
         schoolName: actingSchoolName ?? user.school?.name ?? null,
         actingSchoolId: actingSchoolIdLive,
-        langCode: user.langCode,
         schoolModules,
         ...avatarApiFields(user),
       }}
