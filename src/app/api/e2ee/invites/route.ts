@@ -16,7 +16,20 @@ export async function GET(req: NextRequest) {
 
     const invites = await db.secureConversationInvite.findMany({
       where: { deviceId, consumedAt: null },
-      include: { conversation: { select: { id: true, mlsGroupId: true, kind: true } } },
+      include: {
+        conversation: {
+          select: {
+            id: true, mlsGroupId: true, kind: true,
+            members: {
+              where: { leftAt: null },
+              select: {
+                userId: true,
+                device: { select: { id: true, mlsIdentity: true, signingPublicKey: true, status: true } },
+              },
+            },
+          },
+        },
+      },
       orderBy: { createdAt: "asc" },
     });
     await db.secureConversationInvite.updateMany({
