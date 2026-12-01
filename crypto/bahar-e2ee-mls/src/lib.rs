@@ -9,7 +9,7 @@ use openmls::{
 use openmls_basic_credential::SignatureKeyPair;
 use openmls_rust_crypto::OpenMlsRustCrypto;
 use openmls_traits::{signatures::Signer, OpenMlsProvider};
-use tls_codec::{Deserialize, Serialize};
+use tls_codec::{Deserialize, DeserializeBytes, Serialize};
 use wasm_bindgen::prelude::*;
 use zeroize::Zeroize;
 
@@ -148,7 +148,7 @@ impl Identity {
             credential: BasicCredential::new(identity.as_bytes().to_vec()).into(),
             signature_key: public_key.into(),
         };
-        Ok(Identity { credential, key_pair })
+        Ok(Identity { credential, key_pair, identity: identity.to_owned() })
     }
 
     #[wasm_bindgen(js_name = publicKey)]
@@ -239,7 +239,7 @@ impl Group {
         if group_id.len() != 32 {
             return Err(JsError::new("MLS group ID must be exactly 32 bytes."));
         }
-        let inner = MlsGroup::load(&provider.0, &GroupId::from_slice(group_id))
+        let inner = MlsGroup::load(provider.0.storage(), &GroupId::from_slice(group_id))
             .map_err(|_| JsError::new("Could not read the local MLS group state."))?
             .ok_or_else(|| JsError::new("The local MLS group state does not exist."))?;
         Ok(Group { inner })
@@ -350,7 +350,6 @@ mod tests {
         let mut alice_provider = Provider::new();
         let alice_identity = Identity::new(&alice_provider, "user-alice:device-a").unwrap();
         let alice_public_key = alice_identity.public_key();
-        let alice_key_package = alice_identity.create_key_package(&alice_provider).unwrap();
         let group_id = [7u8; 32];
         let mut alice_group = Group::create_new(&alice_provider, &alice_identity, &group_id).unwrap();
 
