@@ -4,20 +4,21 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000 2>&1 | tee dev.log",
-    "build": "prisma generate && next build",
+    "build": "bun run build:e2ee-wasm && prisma generate && next build",
     "start": "NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
     "lint": "eslint .",
     "db:push": "prisma db push --accept-data-loss",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "bun run db:d1:apply && opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "preview": "bun run build:e2ee-wasm && opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "bun run db:d1:apply && bun run build:e2ee-wasm && opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "db:d1:generate": "prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script --output migrations/0001_initial.sql",
     "db:d1:apply": "wrangler d1 migrations apply bahar-db --remote",
     "test:security": "bun test scripts/security",
-    "security:generate-key": "node scripts/security/generate-data-encryption-key.mjs"
+    "security:generate-key": "node scripts/security/generate-data-encryption-key.mjs",
+    "build:e2ee-wasm": "cargo build --manifest-path crypto/bahar-e2ee-mls/Cargo.toml --target-dir target/e2ee --target wasm32-unknown-unknown --release && wasm-bindgen target/e2ee/wasm32-unknown-unknown/release/bahar_e2ee_mls.wasm --target web --out-dir public/wasm/e2ee --out-name bahar_e2ee_mls"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
