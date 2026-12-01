@@ -6,6 +6,7 @@ import { loadBaharMlsModule } from "@/lib/e2ee-mls";
 const DB_NAME = "bahar-e2ee-device-v1";
 const STORE_NAME = "device-keys";
 const STATE_STORE = "group-state";
+const CURSOR_STORE = "conversation-cursors";
 
 type StoredDeviceKey = {
   deviceId: string;
@@ -20,7 +21,7 @@ type StoredDeviceKey = {
 function openKeyDatabase(): Promise<IDBDatabase> {
   if (typeof indexedDB === "undefined") return Promise.reject(new Error("ذخیره‌سازی امن دستگاه در این مرورگر در دسترس نیست."));
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 2);
+    const request = indexedDB.open(DB_NAME, 3);
     request.onupgradeneeded = () => {
       const database = request.result;
       if (!database.objectStoreNames.contains(STORE_NAME)) {
@@ -28,6 +29,9 @@ function openKeyDatabase(): Promise<IDBDatabase> {
       }
       if (!database.objectStoreNames.contains(STATE_STORE)) {
         database.createObjectStore(STATE_STORE, { keyPath: "deviceId" });
+      }
+      if (!database.objectStoreNames.contains(CURSOR_STORE)) {
+        database.createObjectStore(CURSOR_STORE, { keyPath: "key" });
       }
     };
     request.onsuccess = () => resolve(request.result);
@@ -165,12 +169,23 @@ type StoredGroupState = {
   updatedAt: number;
 };
 
-async function putGroupState(record: StoredGroupState): Promise<void> {
+type StoredConversationCursor = {
+  key: string;
+  deviceId: string;
+  conversationId: string;
+  lastMessageId: string;
+};
+
+async function putGroupState(record: StoredGroupState, cursor?: StoredConversationCursor): Promise<void> {
   const database = await openKeyDatabase();
   try {
     await new Promise<void>((resolve, reject) => {
-      const transaction = database.transaction(STATE_STORE, "readwrite");
+      const transaction = database.transaction(
+        cursor ? [STATE_STORE, CURSOR_STORE] : [STATE_STORE],
+        "readwrite"
+      );
       transaction.objectStore(STATE_STORE).put(record);
+      if (cursor) transaction.objectStore(CURSOR_STORE).put(cursor);
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error ?? new Error("ذخیره وضعیت رمزگذاری‌شده گفتگو ناموفق بود."));
       transaction.onabort = () => reject(transaction.error ?? new Error("ذخیره وضعیت گفتگو لغو شد."));
@@ -180,8 +195,22 @@ async function putGroupState(record: StoredGroupState): Promise<void> {
   }
 }
 
+export async function getE2EEConversationCursor(deviceId: string, conversationId: string): Promise<string> {
+  const database = await openKeyDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const key = `${deviceId}:${conversationId}`;
+      const request = database.transaction(CURSOR_STORE, "readonly").objectStore(CURSOR_STORE).get(key);
+      request.onsuccess = () => resolve((request.result as StoredConversationCursor | undefined)?.lastMessageId ?? "");
+      request.onerror = () => reject(request.error ?? new Error("نشانگر پیام‌های دریافت‌شده خوانده نشد."));
+    });
+  } finally {
+    database.close();
+  }
+}
+
 /** Encrypts the OpenMLS storage snapshot locally before it reaches IndexedDB. */
-export async function saveE2EEProviderState(deviceId: string, snapshot: Uint8Array): Promise<void> {
+export async function saveE2EEProviderState(deviceId: string, snapshot: Uint8Array, cursor?: { conversationId: string; lastMessageId: string }): Promise<void> {
   const device = await getLocalE2EEDevice(deviceId);
   if (!device) throw new Error("کلید محلی این دستگاه پیدا نشد.");
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -193,7 +222,12 @@ export async function saveE2EEProviderState(deviceId: string, snapshot: Uint8Arr
       iv: bytesToBase64Url(iv),
       ciphertext: bytesToBase64Url(new Uint8Array(encrypted)),
       updatedAt: Date.now(),
-    });
+    }, cursor ? {
+      key: `${deviceId}:${cursor.conversationId}`,
+      deviceId,
+      conversationId: cursor.conversationId,
+      lastMessageId: cursor.lastMessageId,
+    } : undefined);
   } finally {
     snapshot.fill(0);
   }
@@ -242,6 +276,8 @@ export async function loadE2EEDeviceRuntime(deviceId: string) {
       provider,
       identity,
       save: () => saveE2EEProviderState(deviceId, provider.exportStorage()),
+      saveCursor: (conversationId: string, lastMessageId: string) =>
+        saveE2EEProviderState(deviceId, provider.exportStorage(), { conversationId, lastMessageId }),
     };
   } finally {
     snapshot.fill(0);
@@ -424,6 +460,7 @@ export async function sendE2EEMessage(
 export async function decryptE2EEMessages(
   deviceId: string,
   mlsGroupId: string,
+  conversationId: string,
   ciphertexts: Array<{ id: string; ciphertext: string; senderUserId: string; createdAt: string }>
 ): Promise<Array<{ id: string; senderUserId: string; createdAt: string; body: string }>> {
   return withE2EEDeviceLock(deviceId, async () => {
@@ -450,7 +487,7 @@ export async function decryptE2EEMessages(
           plaintext.fill(0);
         }
       }
-      await runtime.save();
+      await runtime.saveCursor(conversationId, item.id);
     }
     return output;
   });
