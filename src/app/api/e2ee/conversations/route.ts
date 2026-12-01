@@ -25,7 +25,11 @@ export async function GET(req: NextRequest) {
             id: true, mlsGroupId: true, kind: true, createdAt: true, updatedAt: true,
             members: {
               where: { leftAt: null },
-              select: { userId: true, user: { select: { firstName: true, lastName: true, role: true } } },
+              select: {
+                userId: true,
+                user: { select: { firstName: true, lastName: true, role: true } },
+                device: { select: { id: true, mlsIdentity: true, signingPublicKey: true, status: true } },
+              },
             },
           },
         },
@@ -70,9 +74,9 @@ export async function POST(req: NextRequest) {
 
     const creatorDevice = await db.messageDevice.findFirst({
       where: { id: creatorDeviceId, userId: me.id, status: "ACTIVE" },
-      select: { id: true },
+      select: { id: true, mlsIdentity: true, signingPublicKey: true },
     });
-    if (!creatorDevice) return apiErr(403, "دستگاه فرستنده متعلق به شما یا فعال نیست.", "DEVICE_FORBIDDEN");
+    if (!creatorDevice || !creatorDevice.mlsIdentity) return apiErr(403, "دستگاه فرستنده هویت MLS تأییدشده ندارد.", "DEVICE_FORBIDDEN");
 
     for (const userId of memberUserIds) {
       if (userId !== me.id && !(await canE2EEUsersCommunicate(me, userId))) {
@@ -82,8 +86,11 @@ export async function POST(req: NextRequest) {
 
     const activeDevices = await db.messageDevice.findMany({
       where: { userId: { in: memberUserIds }, status: "ACTIVE" },
-      select: { id: true, userId: true },
+      select: { id: true, userId: true, mlsIdentity: true, signingPublicKey: true },
     });
+    if (activeDevices.some((device) => !device.mlsIdentity || !device.signingPublicKey)) {
+      return apiErr(409, "همه دستگاه‌های فعال اعضا باید هویت MLS تأییدشده داشته باشند.", "DEVICE_IDENTITY_REQUIRED");
+    }
     const creatorIsPresent = activeDevices.some((device) => device.id === creatorDeviceId && device.userId === me.id);
     if (!creatorIsPresent) return apiErr(409, "دستگاه سازنده در فهرست دستگاه‌های فعال نیست.", "DEVICE_STATE_CHANGED");
     if (memberUserIds.some((userId) => !activeDevices.some((device) => device.userId === userId))) {
