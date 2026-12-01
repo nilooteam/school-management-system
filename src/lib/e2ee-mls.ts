@@ -9,13 +9,14 @@ export type BaharMlsIdentity = {
   createKeyPackage(provider: BaharMlsProvider): BaharMlsKeyPackage;
   readonly identity: string;
 };
-export type BaharMlsKeyPackage = { toBytes(): Uint8Array };
+export type BaharMlsKeyPackage = { toBytes(): Uint8Array; credentialIdentity(): string; signaturePublicKey(): Uint8Array };
 export type BaharMlsGroup = {
   exportRatchetTree(): Uint8Array;
   addMember(provider: BaharMlsProvider, sender: BaharMlsIdentity, keyPackage: BaharMlsKeyPackage): { readonly welcome: Uint8Array; readonly commit: Uint8Array };
   createMessage(provider: BaharMlsProvider, sender: BaharMlsIdentity, plaintext: Uint8Array): Uint8Array;
   processMessage(provider: BaharMlsProvider, bytes: Uint8Array): Uint8Array | undefined;
   groupId(): Uint8Array;
+  membersJson(): string;
   readonly epoch: number;
 };
 export type BaharMlsModule = {
