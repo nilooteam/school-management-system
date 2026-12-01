@@ -1793,3 +1793,33 @@ aside a:not([aria-current="page"]):hover {
     border-radius: 1rem;
   }
 }
+
+
+/* Small-screen header: reserve room for the brand, login and menu controls. */
+@media (max-width: 767px) {
+  [data-bahar-home] > header > div:first-child {
+    gap: .5rem;
+    padding-inline: .75rem;
+  }
+  [data-bahar-home] > header > div:first-child > div:last-child {
+    gap: .25rem;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  [data-bahar-home] > header select[aria-label] {
+    min-width: 0;
+    max-width: 5.25rem;
+    padding-inline: .4rem !important;
+    font-size: .75rem;
+  }
+  [data-bahar-home] > header a[href="/languages"] {
+    display: none;
+  }
+  [data-bahar-home] > header > div:first-child > a:first-child {
+    gap: .35rem;
+  }
+  [data-bahar-home] > header > div:first-child > a:last-child {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
