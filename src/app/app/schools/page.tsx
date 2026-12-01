@@ -2,8 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import {
-  Plus, Pencil, Trash2, Loader2, DoorOpen, Globe, MapPin, Search, Building2, CheckCheck, Ban, Puzzle,
+import { Plus, Pencil, Loader2, DoorOpen, Globe, MapPin, Search, Building2, CheckCheck, Ban, Puzzle,
 } from "lucide-react";
 import { useApi, apiPost, apiPatch, apiDelete } from "@/lib/client";
 import { PageHeader, LoadingBlock, ErrorBox, EmptyState, StatusBadge } from "@/components/shared/bits";
@@ -72,7 +71,6 @@ export default function SchoolsPage() {
   const canEditSchools = isSuper || perms.includes("edit_schools");
   const canEnterPanels = isSuper || perms.includes("enter_school_panel");
   const canCreateSchools = isSuper || perms.includes("create_schools");
-  const canDeleteSchools = isSuper || perms.includes("delete_schools");
 
   const schools = useMemo(() => {
     const list = data?.schools ?? [];
@@ -126,18 +124,6 @@ export default function SchoolsPage() {
     try {
       await apiDelete(`/api/schools/${s.id}`);
       toast.success(t("schools.toast.deactivated"));
-      refetch();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("common.errorShort"));
-    }
-  }
-
-  async function hardDelete(s: SchoolRow) {
-    if (!(await confirm({ title: t("schools.delete.title"), description: <>{t("schools.delete.descBefore")} «{s.name}» {t("schools.delete.descMid")}<br />{t("schools.delete.descAfter")}</>, confirmLabel: t("schools.delete.confirm"), danger: true }))) return;
-    if (!(await confirm({ title: t("users.delete.finalTitle"), description: t("schools.delete.finalDesc"), confirmLabel: t("users.delete.confirmYes"), danger: true }))) return;
-    try {
-      await apiDelete(`/api/schools/${s.id}?mode=hard`);
-      toast.success(t("schools.toast.deleted"));
       refetch();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("common.errorShort"));
@@ -287,11 +273,6 @@ export default function SchoolsPage() {
                 ) : (
                   <span className="b-badge b-badge-neutral !text-xs">{t("common.inactive")}</span>
                 ))}
-                {canDeleteSchools && (
-                  <button className="b-btn b-btn-ghost b-btn-sm !text-destructive" onClick={() => hardDelete(s)} title={t("schools.delete.title")}>
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                )}
               </div>
             </div>
           );
