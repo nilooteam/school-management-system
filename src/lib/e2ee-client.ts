@@ -79,7 +79,7 @@ export async function getLocalE2EEDevice(deviceId: string): Promise<StoredDevice
   }
 }
 
-async function requestJson<T>(path: string, method: "POST" | "DELETE", body?: unknown): Promise<T> {
+async function requestJson<T>(path: string, method: "GET" | "POST" | "DELETE", body?: unknown): Promise<T> {
   const response = await fetch(path, {
     method,
     credentials: "same-origin",
@@ -263,4 +263,197 @@ export async function withE2EEDeviceLock<T>(deviceId: string, operation: () => P
 export async function revokeE2EEDevice(deviceId: string): Promise<void> {
   await requestJson(`/api/e2ee/devices?id=${encodeURIComponent(deviceId)}`, "DELETE");
   await deleteStoredDevice(deviceId);
+}
+
+
+/** Publishes one signed MLS KeyPackage for this device; the private key stays local. */
+export async function publishE2EEKeyPackage(deviceId: string): Promise<{ id: string; expiresAt: string }> {
+  const runtime = await loadE2EEDeviceRuntime(deviceId);
+  const mls = await loadBaharMlsModule();
+  const keyPackage = runtime.identity.createKeyPackage(runtime.provider);
+  const bytes = keyPackage.toBytes();
+  try {
+    await runtime.save();
+    const result = await requestJson<{ keyPackage: { id: string; expiresAt: string } }>(
+      `/api/e2ee/devices/${encodeURIComponent(deviceId)}/key-packages`,
+      "POST",
+      {
+        keyPackage: bytesToBase64Url(bytes),
+        expiresAt: new Date(Date.now() + 24 * 60 * 60_000).toISOString(),
+      }
+    );
+    return result.keyPackage;
+  } finally {
+    bytes.fill(0);
+    void mls;
+  }
+}
+
+/**
+ * Creates a one-to-one MLS conversation. The current backend deliberately
+ * requires exactly one active device per participant until multi-device
+ * Welcome fan-out and synchronized rekey commits are implemented.
+ */
+export async function createE2EEDirectConversation(
+  userId: string,
+  deviceId: string,
+  recipientUserId: string
+): Promise<{ id: string; mlsGroupId: string }> {
+  if (!recipientUserId || recipientUserId === userId) throw new Error("گیرنده گفتگوی امن معتبر نیست.");
+  return withE2EEDeviceLock(deviceId, async () => {
+    const runtime = await loadE2EEDeviceRuntime(deviceId);
+    const mls = await loadBaharMlsModule();
+    const claimed = await requestJson<{ keyPackages: Array<{ keyPackageId: string; deviceId: string; keyPackage: string }> }>(
+      "/api/e2ee/key-packages/claim",
+      "POST",
+      { userId: recipientUserId }
+    );
+    if (claimed.keyPackages.length !== 1) {
+      throw new Error("برای گفتگوی امن، مخاطب باید دقیقاً یک دستگاه رمزگذاری‌شده فعال و دارای بسته کلید داشته باشد.");
+    }
+
+    const claimedPackage = claimed.keyPackages[0];
+    const packageBytes = decodeBase64Url(claimedPackage.keyPackage);
+    if (!packageBytes) throw new Error("بسته کلید مخاطب خراب است.");
+    const groupId = crypto.getRandomValues(new Uint8Array(32));
+    const group = new mls.Group.createNew(runtime.provider, runtime.identity, groupId);
+    try {
+      const keyPackage = mls.KeyPackage.fromBytes(runtime.provider, packageBytes);
+      const added = group.addMember(runtime.provider, runtime.identity, keyPackage);
+      const welcomeEnvelope = JSON.stringify({
+        version: 1,
+        welcome: bytesToBase64Url(added.welcome),
+        ratchetTree: bytesToBase64Url(group.exportRatchetTree()),
+      });
+      const conversationResult = await requestJson<{ conversation: { id: string; mlsGroupId: string } }>(
+        "/api/e2ee/conversations",
+        "POST",
+        {
+          kind: "DIRECT",
+          mlsGroupId: bytesToBase64Url(groupId),
+          creatorDeviceId: deviceId,
+          memberUserIds: [userId, recipientUserId],
+          welcomeMessages: [{
+            deviceId: claimedPackage.deviceId,
+            keyPackageId: claimedPackage.keyPackageId,
+            ciphertext: bytesToBase64Url(new TextEncoder().encode(welcomeEnvelope)),
+          }],
+        }
+      );
+      await runtime.save();
+      return conversationResult.conversation;
+    } finally {
+      packageBytes.fill(0);
+      groupId.fill(0);
+    }
+  });
+}
+
+/** Accepts pending MLS Welcome invites and persists the joined group before acknowledging them. */
+export async function acceptE2EEInvites(deviceId: string): Promise<number> {
+  return withE2EEDeviceLock(deviceId, async () => {
+    const runtime = await loadE2EEDeviceRuntime(deviceId);
+    const mls = await loadBaharMlsModule();
+    const result = await requestJson<{ invites: Array<{
+      id: string;
+      conversation: { id: string; mlsGroupId: string };
+      welcomeCiphertext: string;
+    }> }>(`/api/e2ee/invites?deviceId=${encodeURIComponent(deviceId)}`, "GET");
+    let accepted = 0;
+    for (const invite of result.invites) {
+      const groupId = decodeBase64Url(invite.conversation.mlsGroupId, 32);
+      const envelopeBytes = decodeBase64Url(invite.welcomeCiphertext);
+      if (!groupId || !envelopeBytes) throw new Error("دعوت رمزگذاری‌شده قالب معتبری ندارد.");
+      let envelope: { version?: number; welcome?: string; ratchetTree?: string };
+      try {
+        envelope = JSON.parse(new TextDecoder().decode(envelopeBytes));
+      } catch {
+        throw new Error("ساختار دعوت رمزگذاری‌شده قابل خواندن نیست.");
+      }
+      if (envelope.version !== 1 || !envelope.welcome || !envelope.ratchetTree) {
+        throw new Error("نسخه یا محتوای دعوت MLS پشتیبانی نمی‌شود.");
+      }
+      const welcome = decodeBase64Url(envelope.welcome);
+      const ratchetTree = decodeBase64Url(envelope.ratchetTree);
+      if (!welcome || !ratchetTree) throw new Error("داده Welcome یا درخت MLS خراب است.");
+      try {
+        mls.Group.load(runtime.provider, groupId);
+      } catch {
+        mls.Group.join(runtime.provider, welcome, ratchetTree);
+      }
+      await runtime.save();
+      await requestJson("/api/e2ee/invites", "POST", { inviteId: invite.id, deviceId });
+      accepted += 1;
+    }
+    return accepted;
+  });
+}
+
+/** Encrypts and sends a message; callers must retain/retry the same ciphertext on network failure. */
+export async function sendE2EEMessage(
+  deviceId: string,
+  conversationId: string,
+  mlsGroupId: string,
+  plaintext: string
+): Promise<{ id: string; createdAt: string }> {
+  if (!plaintext.trim() || new TextEncoder().encode(plaintext).length > 64 * 1024) {
+    throw new Error("متن پیام خالی یا بیش از اندازه مجاز است.");
+  }
+  return withE2EEDeviceLock(deviceId, async () => {
+    const runtime = await loadE2EEDeviceRuntime(deviceId);
+    const mls = await loadBaharMlsModule();
+    const groupId = decodeBase64Url(mlsGroupId, 32);
+    if (!groupId) throw new Error("شناسه گروه MLS نامعتبر است.");
+    const group = mls.Group.load(runtime.provider, groupId);
+    const epoch = group.epoch;
+    const plaintextBytes = new TextEncoder().encode(plaintext);
+    const ciphertext = group.createMessage(runtime.provider, runtime.identity, plaintextBytes);
+    plaintextBytes.fill(0);
+    const clientMessageId = crypto.randomUUID().replace(/-/g, "");
+    const encodedCiphertext = bytesToBase64Url(ciphertext);
+    ciphertext.fill(0);
+    await runtime.save();
+    const response = await requestJson<{ message: { id: string; createdAt: string } }>(
+      `/api/e2ee/conversations/${encodeURIComponent(conversationId)}/messages`,
+      "POST",
+      { deviceId, clientMessageId, epoch, wireFormat: "MLS_PRIVATE_MESSAGE", ciphertext: encodedCiphertext }
+    );
+    return response.message;
+  });
+}
+
+/** Decrypts newly fetched ciphertexts locally; the server never receives plaintext. */
+export async function decryptE2EEMessages(
+  deviceId: string,
+  mlsGroupId: string,
+  ciphertexts: Array<{ id: string; ciphertext: string; senderUserId: string; createdAt: string }>
+): Promise<Array<{ id: string; senderUserId: string; createdAt: string; body: string }>> {
+  return withE2EEDeviceLock(deviceId, async () => {
+    const runtime = await loadE2EEDeviceRuntime(deviceId);
+    const mls = await loadBaharMlsModule();
+    const groupId = decodeBase64Url(mlsGroupId, 32);
+    if (!groupId) throw new Error("شناسه گروه MLS نامعتبر است.");
+    const group = mls.Group.load(runtime.provider, groupId);
+    const output: Array<{ id: string; senderUserId: string; createdAt: string; body: string }> = [];
+    for (const item of ciphertexts) {
+      const bytes = decodeBase64Url(item.ciphertext);
+      if (!bytes) throw new Error("پیام رمزگذاری‌شده خراب است.");
+      const plaintext = group.processMessage(runtime.provider, bytes);
+      bytes.fill(0);
+      if (plaintext) {
+        try {
+          output.push({
+            id: item.id,
+            senderUserId: item.senderUserId,
+            createdAt: item.createdAt,
+            body: new TextDecoder("utf-8", { fatal: true }).decode(plaintext),
+          });
+        } finally {
+          plaintext.fill(0);
+        }
+      }
+      await runtime.save();
+    }
+    return output;
+  });
 }
