@@ -17,7 +17,7 @@ export type SessionUser = {
   firstName: string;
   lastName: string;
   schoolId: string | null;
-  /** فیلد سازگاری برای مصرف‌کنندگان قدیمی؛ در نسخه تک‌هنرستانی همیشه null است. */
+  /** راند ۱۹: مدرسهٔ فعال سوپرادمین/ادمین (پنل مدرسه) — پس از ادغام در schoolId */
   actingSchoolId?: string | null;
   mustChangePassword: boolean;
   isActive: boolean;
@@ -73,17 +73,30 @@ export async function getSessionUser(req: NextRequest): Promise<SessionUser | nu
     impersonatedBy: typeof payload.imp === "string" ? payload.imp : null,
   };
 
-  // قفل دامنه نصب: هیچ نشست کاربری نمی‌تواند به مدرسه‌ای غیر از هنرستان اصلی تعلق داشته باشد.
-  const primarySchool = await db.school.findFirst({
-    where: { isActive: true },
-    orderBy: { createdAt: "asc" },
-    select: { id: true },
-  });
-  if (!primarySchool) return null;
-  if (["SUPER_ADMIN", "ADMIN"].includes(sessionUser.role)) {
-    sessionUser.schoolId = primarySchool.id;
-  } else if (sessionUser.schoolId !== primarySchool.id) {
-    return null;
+  /* راند ۱۹ — ادغام مدرسهٔ فعال در schoolId:
+     سوپرادمین/ادمینِ بدون مدرسه وقتی وارد «پنل مدرسه» شده‌اند (کوکی
+     bahar_acting_school از مسیر /api/schools/[id]/enter ست می‌شود)،
+     schoolId مؤثر همان مدرسهٔ فعال می‌شود تا همهٔ مسیرهایی که از
+     requireSchoolId/me.schoolId استفاده می‌کنند بی‌دردسر کار کنند.
+     امنیت: کوکی فقط برای نقش سرویسِ دارای مجوز enter_school_panel
+     معتبر است، هرگز schoolId کاربران مدرسه‌ای را دور نمی‌زند و
+     وجود/فعال‌بودن مدرسه در هر درخواست سمت سرور اعتبارسنجی می‌شود. */
+  if (!sessionUser.schoolId) {
+    const actingCookie = req.cookies.get("bahar_acting_school")?.value;
+    if (
+      actingCookie &&
+      (sessionUser.role === "SUPER_ADMIN" ||
+        (sessionUser.role === "ADMIN" && hasPermission(sessionUser, "enter_school_panel")))
+    ) {
+      const acting = await db.school.findUnique({
+        where: { id: actingCookie },
+        select: { id: true, isActive: true },
+      });
+      if (acting?.isActive) {
+        sessionUser.schoolId = acting.id;
+        sessionUser.actingSchoolId = acting.id;
+      }
+    }
   }
 
   assertWriteAllowed(req, sessionUser);
@@ -128,9 +141,17 @@ export function requireSchoolId(user: SessionUser): string {
   return user.schoolId;
 }
 
-/** شناسه هنرستان یگانه این نصب را از نشست معتبر کاربر برمی‌گرداند. */
-export function actingSchoolIdFor(_req: NextRequest, me: SessionUser): string | null {
-  return me.schoolId;
+/**
+ * مدرسه فعال سوپرادمین/ادمین (کوکی bahar_acting_school) — با اعتبارسنجی سمت سرور.
+ * کوکی از سمت کلاینت قابل جعل است؛ فقط برای نقش سرویسِ دارای مجوز enter_school_panel معتبر است
+ * و هرگز نباید schoolId کاربران مدرسه‌ای (مدیر/معاون/معلم) را دور بزند.
+ */
+export function actingSchoolIdFor(req: NextRequest, me: SessionUser): string | null {
+  const cookie = req.cookies.get("bahar_acting_school")?.value ?? null;
+  if (!cookie) return null;
+  if (me.role === "SUPER_ADMIN") return cookie;
+  if (me.role === "ADMIN" && hasPermission(me, "enter_school_panel")) return cookie;
+  return null;
 }
 
 export function apiOk(data: unknown = { ok: true }): NextResponse {
