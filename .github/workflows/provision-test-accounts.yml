@@ -1,0 +1,46 @@
+# Provision test accounts on the dev D1 (bahar-original-db), remote only.
+#
+# Manual use only (workflow_dispatch). The operator passes the SQL as an
+# input; this workflow never contains credentials or password hashes itself.
+# - Read: SELECT statements (user count, the 7 test nationalIds, School rows).
+# - Write: INSERT OR IGNORE statements (add missing test users only;
+#   existing rows are never updated or deleted).
+# Nothing here touches the production Worker or the production database.
+name: Provision test accounts (D1 remote)
+
+on:
+  workflow_dispatch:
+    inputs:
+      sql:
+        description: "SQL to run against bahar-original-db (remote)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  d1:
+    name: Run SQL on bahar-original-db
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: bahar-development
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install wrangler
+        run: npm install -g wrangler@4.152.0
+
+      - name: Execute SQL (remote)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SQL: ${{ inputs.sql }}
+        run: wrangler d1 execute bahar-original-db --remote --command "$SQL" --json
