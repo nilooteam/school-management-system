@@ -25,7 +25,8 @@ let modulePromise: Promise<BaharMlsModule> | null = null;
 /** Loads the generated same-origin WASM glue from public/wasm/e2ee. */
 export function loadBaharMlsModule(): Promise<BaharMlsModule> {
   if (!modulePromise) {
-    modulePromise = import(/* webpackIgnore: true */ "/wasm/e2ee/bahar_e2ee_mls.js")
+    const modulePath: string = "/wasm/e2ee/bahar_e2ee_mls.js";
+    modulePromise = import(/* webpackIgnore: true */ modulePath)
       .then(async (loaded) => {
         const module = loaded as unknown as BaharMlsModule;
         await module.default();
