@@ -4,7 +4,7 @@ import {
   hashPassword, generatePassword, isValidNationalId, isValidShadNumber,
 } from "@/lib/auth";
 import {
-  requireUser, apiOk, apiErr, handleApiError, readJson, audit, ApiError, isDemoUser, demoWriteBlock, toDate } from "@/lib/api";
+  requireUser, apiOk, apiErr, handleApiError, readJson, audit, ApiError, isDemoUser, demoWriteBlock, toDate, actingSchoolIdFor } from "@/lib/api";
 import {
   ROLE_LABELS, DEFAULT_DEPUTY_PERMISSIONS, DEFAULT_TEACHER_PERMISSIONS,
   PERMISSION_CATALOG, DEFAULT_ADMIN_PERMISSIONS, ALL_SERVICE_PERMISSIONS,
@@ -30,7 +30,9 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const role = searchParams.get("role") ?? undefined;
     const q = searchParams.get("q")?.trim();
+    const schoolIdParam = searchParams.get("schoolId") ?? undefined;
     const includeInactive = searchParams.get("includeInactive") === "1";
+    const actingCookie = actingSchoolIdFor(req, me);
     const isSuper = me.role === "SUPER_ADMIN";
     const isAdmin = me.role === "ADMIN";
     const isManager = me.role === "MANAGER";
@@ -45,13 +47,15 @@ export async function GET(req: NextRequest) {
       }
     }
     if (isAdmin && !hasPermission(me, "view_users") && !isManager) {
-      throw new ApiError(403, "FORBIDDEN", "دسترسی «مشاهده کاربران» برای شما فعال نیست.");
+      if (!actingCookie || !hasPermission(me, "enter_school_panel")) {
+        throw new ApiError(403, "FORBIDDEN", "دسترسی «مشاهده کاربران» برای شما فعال نیست.");
+      }
     }
 
-    // مدرسه هدف در این نسخه همیشه همان هنرستان نصب است.
+    // سوپرادمین می‌تواند مدرسه را با پارامتر انتخاب کند؛ ادمین فقط مدرسهٔ پنل فعال را می‌بیند.
     let schoolId: string | undefined;
     if (isService) {
-      schoolId = me.schoolId ?? undefined;
+      schoolId = isSuper ? (actingCookie ?? schoolIdParam ?? undefined) : (actingCookie ?? undefined);
     } else {
       schoolId = me.schoolId ?? undefined;
       if (!schoolId) throw new ApiError(400, "NO_SCHOOL", "به مدرسه‌ای متصل نیستید.");
@@ -117,11 +121,12 @@ export async function POST(req: NextRequest) {
     const isSuper = me.role === "SUPER_ADMIN";
     const isAdmin = me.role === "ADMIN";
     const isManager = me.role === "MANAGER";
+    const actingCookie = actingSchoolIdFor(req, me);
 
     // ── قواعد اختیار ──
     if (isAdmin || isSuper) {
-      // مدیر سامانه فقط در محدوده همین هنرستان کاربر می‌سازد.
-      const inSchoolPanel = isSuper;
+      // سوپرادمین/ادمین مجاز می‌تواند در پنل مدرسهٔ فعال کاربر بسازد.
+      const inSchoolPanel = !!actingCookie && hasPermission(me, "enter_school_panel");
       if (role === "ADMIN") {
         if (!isSuper) return apiErr(403, "فقط مدیر کل سامانه می‌تواند ادمین سرویس بسازد.", "FORBIDDEN");
         if (!hasPermission(me, "manage_admins")) return apiErr(403, "دسترسی ساخت ادمین ندارید.", "FORBIDDEN");
@@ -184,10 +189,12 @@ export async function POST(req: NextRequest) {
     }
     const phone = body.phone ? enDigits(String(body.phone)).trim() : null;
 
-    // مدرسه مقصد
+    // مدرسه مقصد: سوپرادمین می‌تواند شناسه مدرسه را تعیین کند؛ ادمین فقط از پنل فعال.
     let schoolId: string | null = null;
-    if (me.role === "SUPER_ADMIN" || me.role === "ADMIN") {
-      schoolId = me.schoolId;
+    if (isSuper) {
+      schoolId = body.schoolId ? String(body.schoolId) : (actingCookie ?? null);
+    } else if (isAdmin) {
+      schoolId = actingCookie ?? null;
     } else {
       schoolId = me.schoolId;
     }
@@ -199,6 +206,9 @@ export async function POST(req: NextRequest) {
         select: { id: true, name: true, shadEnabled: true },
       });
       if (!schoolRow) return apiErr(404, "مدرسه مقصد یافت نشد.", "SCHOOL_NOT_FOUND");
+    }
+    if (role !== "ADMIN" && !schoolId) {
+      return apiErr(400, "برای ساخت این نقش ابتدا یک مدرسه انتخاب کنید یا وارد پنل مدرسه شوید.", "NO_SCHOOL");
     }
 
     // مجوزهای نقش
