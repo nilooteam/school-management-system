@@ -330,6 +330,11 @@ impl Group {
         }
     }
 
+    #[wasm_bindgen(getter)]
+    pub fn epoch(&self) -> u64 {
+        self.inner.epoch().as_u64()
+    }
+
     #[wasm_bindgen(js_name = groupId)]
     pub fn group_id(&self) -> Vec<u8> {
         self.inner.group_id().as_slice().to_vec()
