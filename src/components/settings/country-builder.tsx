@@ -75,7 +75,6 @@ export function CountryBuilder({ onCreated }: { onCreated?: () => void }) {
   function prefillFromIran() {
     setF({
       ...blankForm,
-      direction: IRAN_PROFILE.direction,
       timezone: IRAN_PROFILE.timezone,
       calendar: IRAN_PROFILE.calendar,
       digits: IRAN_PROFILE.digits,
