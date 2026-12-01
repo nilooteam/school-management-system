@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
       if (!candidate) continue;
 
       const result = await db.messageKeyPackage.updateMany({
-        where: { id: candidate.id, claimedAt: null, expiresAt: { gt: now } },
+        where: { id: candidate.id, claimedAt: null, usedAt: null, expiresAt: { gt: now } },
         data: { claimedAt: new Date() },
       });
       if (result.count === 1) {
