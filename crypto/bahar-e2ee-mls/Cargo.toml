@@ -1,0 +1,21 @@
+[package]
+name = "bahar-e2ee-mls"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "Bahar's browser WebAssembly bindings for the OpenMLS RFC 9420 engine"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+openmls = { version = "=0.9.0", features = ["js"] }
+openmls_traits = "=0.6.0"
+openmls_rust_crypto = "=0.6.0"
+openmls_basic_credential = "=0.6.0"
+tls_codec = { version = "0.5", features = ["derive", "serde", "mls"] }
+wasm-bindgen = "0.2"
+zeroize = "1.9"
+
+[dev-dependencies]
