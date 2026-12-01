@@ -71,8 +71,8 @@ export default async function RootLayout({
   } catch { /* دیفالت ایران */ }
   return (
     <html
-      lang={initialProfile?.locale?.split("-")[0] ?? "fa"}
-      dir={initialProfile?.direction ?? "rtl"}
+      lang="fa"
+      dir="rtl"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
      className={vazirmatn.variable}>
@@ -80,7 +80,7 @@ export default async function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem enableColorScheme={false} disableTransitionOnChange>
           <CountryProvider initialProfile={initialProfile}>{children}</CountryProvider>
         </ThemeProvider>
-        <Toaster position="top-center" richColors dir={initialProfile?.direction ?? "rtl"} />
+        <Toaster position="top-center" richColors dir="rtl" />
         <SlowMoDebug />
         <ScrollbarFlare />
         <SwRegister />
