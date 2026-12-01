@@ -17,10 +17,10 @@ export async function POST(req: NextRequest) {
 
     const devices = await db.messageDevice.findMany({
       where: { userId, status: "ACTIVE" },
-      select: { id: true, label: true },
+      select: { id: true, label: true, mlsIdentity: true, signingPublicKey: true },
       orderBy: { createdAt: "asc" },
     });
-    const claimed: Array<{ keyPackageId: string; deviceId: string; deviceLabel: string; keyPackage: string; expiresAt: Date }> = [];
+    const claimed: Array<{ keyPackageId: string; deviceId: string; deviceLabel: string; mlsIdentity: string; signingPublicKey: string; keyPackage: string; expiresAt: Date }> = [];
     const now = new Date();
 
     for (const device of devices) {
@@ -40,6 +40,8 @@ export async function POST(req: NextRequest) {
           keyPackageId: candidate.id,
           deviceId: device.id,
           deviceLabel: device.label,
+          mlsIdentity: device.mlsIdentity ?? "",
+          signingPublicKey: device.signingPublicKey,
           keyPackage: candidate.package,
           expiresAt: candidate.expiresAt,
         });
