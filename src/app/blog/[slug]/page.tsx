@@ -5,8 +5,6 @@ import { db } from "@/lib/db";
 import { Markdown } from "@/components/shared/markdown";
 import { formatDateFa, faNumber } from "@/lib/persian";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { SiteLangSelect } from "@/components/shared/site-lang-select";
-import { cookies } from "next/headers";
 import { SITE_CATALOG } from "@/lib/langs";
 import { siteStringsFor } from "@/lib/langs/shipped";
 import { ViewPing } from "@/components/view-ping";
@@ -20,9 +18,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const post = await db.blogPost.findUnique({ where: { slug }, select: { title: true, excerpt: true } });
-  let siteLang = "fa";
-  try { siteLang = (await cookies()).get("bahar_site_lang")?.value?.trim() || "fa"; } catch { /* fa */ }
-  const S = (await siteStringsFor(siteLang)).siteStrings;
+  const S = (await siteStringsFor()).siteStrings;
   const notFound = S["site.blog.postNotFound"] ?? SITE_CATALOG["site.blog.postNotFound"] ?? "پست یافت نشد";
   if (!post) return { title: `${notFound} | بهار` };
   return { title: `${post.title} | ${S["site.blog.title"] ?? SITE_CATALOG["site.blog.title"] ?? "بلاگ بهار"}`, description: post.excerpt ?? undefined };
@@ -60,14 +56,12 @@ export default async function BlogPostPage({ params }: Props) {
         take: 3,
       })
     : [];
-  let siteLang = "fa";
-  try { siteLang = (await cookies()).get("bahar_site_lang")?.value?.trim() || "fa"; } catch { /* fa */ }
   const site = await siteStringsFor(siteLang);
   const S = site.siteStrings;
   const tx = (k: string, fb: string): string => S[k] ?? SITE_CATALOG[k] ?? fb;
 
   return (
-    <div dir={site.direction} className="min-h-screen bg-background text-foreground flex flex-col">
+    <div dir="rtl" className="min-h-screen bg-background text-foreground flex flex-col">
       <ViewPing url={`/api/blog/${post.slug}/view`} />
       <header className="sticky top-0 z-30 bg-background border-b border-hairline-soft">
         <div className="max-w-3xl mx-auto px-4 h-16 flex items-center gap-3">
@@ -75,7 +69,7 @@ export default async function BlogPostPage({ params }: Props) {
             <Image src="/logo.svg" alt="بهار" width={28} height={28} />
             <b className="text-base">{tx("site.blog.label", "بلاگ")}</b>
           </Link>
-          <div className="ms-auto flex items-center gap-1.5"><SiteLangSelect current={siteLang} /><ThemeToggle /><Link href="/" className="b-btn b-btn-soft b-btn-sm">{tx("site.blog.home", "خانه")}</Link></div>
+          <div className="ms-auto flex items-center gap-1.5"><ThemeToggle /><Link href="/" className="b-btn b-btn-soft b-btn-sm">{tx("site.blog.home", "خانه")}</Link></div>
         </div>
       </header>
 
