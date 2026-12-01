@@ -142,16 +142,20 @@ export default function MessagesPage() {
 
   useEffect(() => {
     if (!active || !deviceId) {
-      setMessages([]);
       cursorRef.current = "";
       return;
     }
-    setMessages([]);
     cursorRef.current = "";
     void loadNewMessages(active, deviceId, true);
     const timer = window.setInterval(() => void loadNewMessages(active, deviceId), 4000);
     return () => window.clearInterval(timer);
   }, [active?.id, active?.mlsGroupId, deviceId, loadNewMessages]);
+
+  function selectConversation(conversation: Conversation) {
+    setMessages([]);
+    cursorRef.current = "";
+    setActive(conversation);
+  }
 
   async function startConversation(contact: Contact) {
     if (!deviceId || creatingFor) return;
@@ -160,7 +164,11 @@ export default function MessagesPage() {
     try {
       const conversation = await createE2EEDirectConversation(user.id, deviceId, contact.id);
       const next = await refreshConversations(deviceId);
-      setActive(next.find((item) => item.id === conversation.id) ?? conversation as Conversation);
+      const created = next.find((item) => item.id === conversation.id);
+      if (!created) throw new Error("گفتگوی ساخته‌شده در فهرست دستگاه پیدا نشد.");
+      setMessages([]);
+      cursorRef.current = "";
+      setActive(created);
       toast.success("گفتگوی رمزگذاری‌شده ساخته شد.");
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "ساخت گفتگوی امن ناموفق بود.";
@@ -227,7 +235,7 @@ export default function MessagesPage() {
               const partner = conversation.members.find((member) => member.userId !== user?.id);
               const name = partner ? `${partner.user.firstName} ${partner.user.lastName}` : "گفتگوی شخصی";
               return (
-                <button key={conversation.id} onClick={() => setActive(conversation)} className={`b-btn b-btn-ghost w-full text-start justify-start p-3 ${active?.id === conversation.id ? "bg-spring-tint" : ""}`}>
+                <button key={conversation.id} onClick={() => selectConversation(conversation)} className={`b-btn b-btn-ghost w-full text-start justify-start p-3 ${active?.id === conversation.id ? "bg-spring-tint" : ""}`}>
                   <MessageCircle className="w-4 h-4 shrink-0" />
                   <span className="truncate">{name}</span>
                   <LockKeyhole className="w-3.5 h-3.5 ms-auto text-spring shrink-0" />
