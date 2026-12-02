@@ -2366,8 +2366,8 @@ body { background: var(--cloud); }
 }
 .dark [data-bahar-feature-grid] > article,
 .dark [data-bahar-showcase] > div,
-.dark [data-bahar-role-grid] > article,
-.dark [data-bahar-module-grid] > article,
+.dark [data-bahar-role-grid] > article:not(.bg-spring),
+.dark [data-bahar-module-grid] > article:not(:first-child),
 .dark [data-bahar-faq] > div > div {
   background: var(--card);
   border-color: var(--hairline-soft);
