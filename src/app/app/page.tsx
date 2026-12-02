@@ -46,6 +46,15 @@ const ROLE_TKEY: Record<string, string> = {
   PARENT: "role.parent",
 };
 
+const DASHBOARD_FOCUS: Record<string, { role: string; title: string; description: string; icon: typeof LifeBuoy }> = {
+  service: { role: "SUPER_ADMIN", title: "dashboard.systemStatus", description: "dashboard.systemSummary", icon: HeartPulse },
+  school: { role: "MANAGER", title: "dashboard.schoolHealth", description: "dashboard.changesSinceYesterday", icon: SchoolIcon },
+  teacher: { role: "TEACHER", title: "dashboard.myTodaySchedule", description: "dashboard.teacherQuickActions", icon: ClipboardCheck },
+  student: { role: "STUDENT", title: "dashboard.subjectTrends", description: "dashboard.todaySchedule", icon: GraduationCap },
+  parent: { role: "PARENT", title: "dashboard.schoolNotices", description: "dashboard.pendingMeetings", icon: Users },
+};
+
+
 export default function DashboardPage() {
   const { t } = useLang();
   const [data, setData] = useState<Dash | null>(null);
@@ -64,7 +73,17 @@ export default function DashboardPage() {
 
   return (
     <div data-bahar-dashboard className="bahar-dashboard">
-      <ScrollReveal className="mb-2"><PageHeader title={greeting(t)} desc={subTitle(data, t)} grad /></ScrollReveal>
+      <ScrollReveal className="mb-2"><PageHeader title={greeting(t)} desc={subTitle(data, t)} eyebrow={t(ROLE_TKEY[DASHBOARD_FOCUS[data.scope]?.role ?? ""] ?? "dashboard.systemSummary")} grad /></ScrollReveal>
+      {DASHBOARD_FOCUS[data.scope] && (
+        <ScrollReveal delay={0.03}>
+          <DashboardFocusPanel
+            roleLabel={t(ROLE_TKEY[DASHBOARD_FOCUS[data.scope].role] ?? "")}
+            title={t(DASHBOARD_FOCUS[data.scope].title)}
+            description={t(DASHBOARD_FOCUS[data.scope].description)}
+            icon={DASHBOARD_FOCUS[data.scope].icon}
+          />
+        </ScrollReveal>
+      )}
 
       {/* ═══ مرکز اقدامات ═══ */}
       {(actionCenter.items.length > 0 || actionCenter.needsAttention.length > 0) && (
@@ -112,6 +131,34 @@ export default function DashboardPage() {
       )}
 
     </div>
+  );
+}
+
+
+function DashboardFocusPanel({
+  roleLabel, title, description, icon: Icon,
+}: {
+  roleLabel: string;
+  title: string;
+  description: string;
+  icon: typeof LifeBuoy;
+}) {
+  return (
+    <section className="relative mb-6 flex items-center justify-between gap-5 overflow-hidden rounded-2xl border border-spring/15 bg-card px-5 py-5 shadow-[0_18px_55px_-44px_rgba(37,99,235,0.45)] md:mb-8 md:rounded-[1.5rem] md:px-7 md:py-6">
+      <span aria-hidden="true" className="absolute inset-y-0 start-0 w-1.5 bg-spring" />
+      <span aria-hidden="true" className="pointer-events-none absolute -end-16 -top-20 h-56 w-56 rounded-full bg-spring/10 blur-3xl" />
+      <div className="relative min-w-0">
+        <span className="inline-flex items-center gap-2 rounded-full bg-spring-tint px-3 py-1.5 text-[10px] font-black text-spring-deep">
+          <span className="h-1.5 w-1.5 rounded-full bg-spring" />
+          {roleLabel}
+        </span>
+        <h2 className="mt-3 text-lg font-black leading-relaxed text-foreground md:text-xl">{title}</h2>
+        <p className="mt-1 max-w-2xl text-xs leading-7 text-steel md:text-sm">{description}</p>
+      </div>
+      <span className="relative hidden h-16 w-16 shrink-0 items-center justify-center rounded-[1.35rem] border border-spring/15 bg-spring-tint text-spring-deep sm:flex md:h-20 md:w-20">
+        <Icon className="h-8 w-8 md:h-9 md:w-9" />
+      </span>
+    </section>
   );
 }
 
