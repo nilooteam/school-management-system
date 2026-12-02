@@ -321,9 +321,9 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
   --spring: #60a5fa;
   --spring-deep: #93c5fd;
   --spring-soft: #3b82f6;
-  --spring-tint: #111827;
+  --spring-tint: #171717;
   --blossom: #38bdf8;
-  --blossom-tint: #101418;
+  --blossom-tint: #141414;
   --blossom-foreground: #e0f2fe;
   --ink-deep: #fafafa;
   --ink: #f4f4f5;
@@ -369,7 +369,7 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
   --secondary-foreground: #f4f4f5;
   --muted: #111113;
   --muted-foreground: #a1a1aa;
-  --accent: #111827;
+  --accent: #171717;
   --accent-foreground: #93c5fd;
   --destructive: #f0284a;
   --destructive-foreground: #ffffff;
@@ -385,7 +385,7 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
   --sidebar-foreground: #f4f4f5;
   --sidebar-primary: #60a5fa;
   --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #111827;
+  --sidebar-accent: #171717;
   --sidebar-accent-foreground: #93c5fd;
   --sidebar-border: #27272a;
   --sidebar-ring: #60a5fa;
