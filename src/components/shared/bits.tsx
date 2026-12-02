@@ -32,11 +32,12 @@ export function CountUp({ value }: { value: number }) {
 }
 
 export function PageHeader({
-  title, desc, action, grad = false,
+  title, desc, action, eyebrow, grad = false,
 }: {
   title: string;
   desc?: string;
   action?: React.ReactNode;
+  eyebrow?: string;
   grad?: boolean;
 }) {
   return (
@@ -53,7 +54,7 @@ export function PageHeader({
           <span className="h-3 w-3 rounded-full bg-spring shadow-[0_0_0_6px_rgba(37,99,235,0.10)]" />
         </span>
         <div className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-[10px] font-black tracking-wide text-spring-deep">فضای کاری بهار</span>
+          <span className="text-[10px] font-black tracking-wide text-spring-deep">{eyebrow ?? "فضای کاری بهار"}</span>
           <h1 className="text-[24px] font-black leading-[1.35] tracking-tight text-foreground md:text-[32px]">
             {title}
           </h1>
