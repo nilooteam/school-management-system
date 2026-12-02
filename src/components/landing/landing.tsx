@@ -6,12 +6,13 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   Sparkles, Users, MessageCircle, Smartphone, Monitor, Globe,
-  GraduationCap, ChevronDown, School, BookOpen, CalendarDays, ClipboardCheck,
+  GraduationCap, ChevronDown, ArrowLeft, School, BookOpen, CalendarDays, ClipboardCheck,
   BarChart3, BellRing, Send, Lock, Check, Menu, FileText, Map, Download,
-  ServerCog, DatabaseBackup,
+  ServerCog, DatabaseBackup, Grid3X3,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { SITE_CATALOG, LONG_CATALOG } from "@/lib/langs";
+import { faNumber } from "@/lib/persian";
 
 const NAV = [
   { href: "#features", key: "site.nav.features" },
@@ -271,120 +272,208 @@ export function Landing({
       </header>
 
       <main className="flex-1">
-        {/* Hero */}
-        <section data-bahar-hero className="relative overflow-hidden">
-          <div className="absolute inset-0 b-hero-grad" aria-hidden />
-          <div className="relative max-w-6xl mx-auto px-4 md:px-6 pt-14 md:pt-20 pb-14 md:pb-20">
-            <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-              <div className="b-rise">
-                <span className="b-badge b-badge-spring mb-5">
-                  <Sparkles className="w-3.5 h-3.5" /> {t("site.hero.badge")}
-                </span>
-                <h1 className="t-hero font-medium">
-                  {t("site.hero.title")}
-                </h1>
-                <p className="t-sub mt-5 max-w-lg">
-                  {t("site.hero.sub")}
-                </p>
-                <div className="flex flex-wrap items-center gap-3 mt-8">
-                  <Link href="/introduce" className="b-btn b-btn-ink b-btn-lg">
-                    {t("site.intro")}
-                  </Link>
-                  {isLoggedIn && (
-                    <Link href="/app" className="b-btn b-btn-outline">
-                      {t("site.panel")}
-                    </Link>
-                  )}
-                </div>
-                <div className="flex items-center gap-4 mt-8 t-sm text-steel">
-                  <span className="flex items-center gap-1.5"><Globe className="w-4 h-4" /> {t("site.hero.web")}</span>
-                  <a
-                    href={platformLink(androidUrl)}
-                    className="flex items-center gap-1.5 hover:text-spring transition-colors font-bold"
-                    {...(androidUrl ? { target: "_blank", rel: "noreferrer" } : {})}
-                  >
-                    <Smartphone className="w-4 h-4" /> {t("site.hero.android")}
-                    {androidUrl && <Download className="w-3 h-3" />}
-                  </a>
-                  <a
-                    href={platformLink(windowsUrl)}
-                    className="flex items-center gap-1.5 hover:text-spring transition-colors font-bold"
-                    {...(windowsUrl ? { target: "_blank", rel: "noreferrer" } : {})}
-                  >
-                    <Monitor className="w-4 h-4" /> {t("site.hero.windows")}
-                    {windowsUrl && <Download className="w-3 h-3" />}
-                  </a>
-                </div>
+        {/* Editorial hero — بازچینی ساختاری تجربه عمومی */}
+        <section data-bahar-hero className="relative isolate overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute -top-40 end-[-8rem] h-[34rem] w-[34rem] rounded-full bg-spring/10 blur-3xl" />
+            <div className="absolute bottom-[-14rem] start-[-8rem] h-[30rem] w-[30rem] rounded-full bg-sky-400/10 blur-3xl" />
+            <div className="absolute inset-0 opacity-[0.14]" style={{ backgroundImage: "radial-gradient(var(--spring) 0.7px, transparent 0.7px)", backgroundSize: "22px 22px" }} />
+          </div>
+
+          <div className="relative mx-auto grid w-full max-w-[82rem] items-center gap-12 px-4 py-14 md:px-6 md:py-20 lg:min-h-[44rem] lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:py-24">
+            <div className="relative z-10 max-w-2xl">
+              <span className="inline-flex min-h-9 items-center gap-2 rounded-full border border-spring/20 bg-spring-tint px-4 py-2 text-xs font-extrabold text-spring-deep">
+                <Sparkles className="h-4 w-4" />
+                {t("site.hero.badge")}
+              </span>
+
+              <h1 className="mt-7 max-w-[12ch] text-[clamp(2.65rem,5.4vw,5.35rem)] font-black leading-[1.28] tracking-[-0.045em] text-foreground">
+                {t("site.hero.title")}
+              </h1>
+              <p className="mt-6 max-w-xl text-base leading-[2.15] text-steel md:text-lg">
+                {t("site.hero.sub")}
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link href="/introduce" className="b-btn b-btn-ink b-btn-lg !min-h-12 !rounded-full !px-7 shadow-lg shadow-spring/20">
+                  {t("site.intro")}
+                  <ArrowLeft className="h-4 w-4 flip-rtl" />
+                </Link>
+                <Link href={isLoggedIn ? "/app" : "/login"} className="b-btn b-btn-outline b-btn-lg !min-h-12 !rounded-full !px-6">
+                  {isLoggedIn ? t("site.panel") : t("site.login")}
+                </Link>
               </div>
 
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-                className="relative"
-              >
-                <div className="b-card overflow-hidden p-0 b-shadow-rail">
-                  <Image
-                    src="/img/hero-classroom.png"
-                    alt={t("site.hero.imgAlt")}
-                    width={1344}
-                    height={768}
-                    priority
-                    className="w-full h-auto aspect-[7/4] object-cover"
-                  />
+              <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-hairline-soft pt-6 text-sm font-bold text-steel">
+                <span className="inline-flex items-center gap-2"><Globe className="h-4 w-4 text-spring" />{t("site.hero.web")}</span>
+                <a href={platformLink(androidUrl)} {...(androidUrl ? { target: "_blank", rel: "noreferrer" } : {})} className="inline-flex items-center gap-2 transition-colors hover:text-spring-deep">
+                  <Smartphone className="h-4 w-4 text-spring" />{t("site.hero.android")}{androidUrl && <Download className="h-3.5 w-3.5" />}
+                </a>
+                <a href={platformLink(windowsUrl)} {...(windowsUrl ? { target: "_blank", rel: "noreferrer" } : {})} className="inline-flex items-center gap-2 transition-colors hover:text-spring-deep">
+                  <Monitor className="h-4 w-4 text-spring" />{t("site.hero.windows")}{windowsUrl && <Download className="h-3.5 w-3.5" />}
+                </a>
+              </div>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 22, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.65, ease: "easeOut" }}
+              className="relative mx-auto w-full max-w-[48rem] lg:max-w-none"
+            >
+              <div aria-hidden="true" className="absolute -inset-5 rounded-[2.7rem] border border-spring/15 bg-spring/5 rotate-2" />
+              <div className="relative overflow-hidden rounded-[1.7rem] border border-hairline-soft bg-card shadow-[0_34px_100px_-42px_rgba(37,99,235,0.38)] md:rounded-[2rem]">
+                <div className="flex items-center justify-between gap-4 border-b border-hairline-soft px-4 py-4 md:px-6">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-spring text-white shadow-md shadow-spring/20">
+                      <School className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-extrabold text-foreground">فضای کاری بهار</p>
+                      <p className="mt-0.5 text-[11px] text-steel">پیش‌نمایش محیط سامانه</p>
+                    </div>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-spring-tint px-3 py-1.5 text-[11px] font-extrabold text-spring-deep">
+                    <span className="h-1.5 w-1.5 rounded-full bg-spring" />
+                    نمونه نمایشی
+                  </span>
                 </div>
-                <div aria-hidden="true" className="b-landing-panel-float absolute -bottom-6 end-4 z-10 hidden w-64 sm:block lg:-end-7">
-                  <div className="b-card-md p-4">
-                    <div className="flex items-center justify-between gap-3 border-b border-hairline-soft pb-3">
-                      <span className="text-sm font-bold">پیش‌نمایش پنل بهار</span>
-                      <span className="b-badge b-badge-success">فعال</span>
+
+                <div className="grid min-h-[22rem] grid-cols-[3.6rem_1fr] sm:grid-cols-[9.5rem_1fr]">
+                  <aside className="border-e border-hairline-soft bg-cloud/70 p-2 sm:p-3">
+                    <div className="mb-4 hidden rounded-xl bg-card px-3 py-2 text-[11px] font-extrabold text-steel sm:block">دسترسی سریع</div>
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-center gap-2 rounded-xl bg-spring px-2 py-2.5 text-white sm:justify-start">
+                        <BarChart3 className="h-4 w-4 shrink-0" />
+                        <span className="hidden truncate text-[11px] font-bold sm:inline">نمای کلی</span>
+                      </div>
+                      <div className="flex items-center justify-center gap-2 rounded-xl px-2 py-2.5 text-steel sm:justify-start">
+                        <Users className="h-4 w-4 shrink-0" />
+                        <span className="hidden truncate text-[11px] font-bold sm:inline">کاربران</span>
+                      </div>
+                      <div className="flex items-center justify-center gap-2 rounded-xl px-2 py-2.5 text-steel sm:justify-start">
+                        <CalendarDays className="h-4 w-4 shrink-0" />
+                        <span className="hidden truncate text-[11px] font-bold sm:inline">برنامه‌ها</span>
+                      </div>
+                      <div className="flex items-center justify-center gap-2 rounded-xl px-2 py-2.5 text-steel sm:justify-start">
+                        <ClipboardCheck className="h-4 w-4 shrink-0" />
+                        <span className="hidden truncate text-[11px] font-bold sm:inline">پیگیری‌ها</span>
+                      </div>
+                      <div className="flex items-center justify-center gap-2 rounded-xl px-2 py-2.5 text-steel sm:justify-start">
+                        <FileText className="h-4 w-4 shrink-0" />
+                        <span className="hidden truncate text-[11px] font-bold sm:inline">گزارش‌ها</span>
+                      </div>
                     </div>
-                    <div className="mt-3 grid grid-cols-3 gap-2">
-                      <div className="rounded-xl bg-cloud p-2.5">
-                        <span className="block h-6 w-6 rounded-lg bg-spring-tint" />
-                        <span className="mt-3 block h-2 w-4/5 rounded-full bg-spring-tint" />
-                        <span className="mt-2 block h-1.5 w-full rounded-full bg-border" />
+                  </aside>
+
+                  <div className="min-w-0 p-3 sm:p-5 md:p-6">
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-extrabold text-foreground sm:text-base">نمای کلی سامانه</p>
+                        <p className="mt-1 text-[10px] text-steel sm:text-xs">همه چیز در یک نمای منظم</p>
                       </div>
-                      <div className="rounded-xl bg-cloud p-2.5">
-                        <span className="block h-6 w-6 rounded-lg bg-blossom-tint" />
-                        <span className="mt-3 block h-2 w-3/4 rounded-full bg-spring-tint" />
-                        <span className="mt-2 block h-1.5 w-4/5 rounded-full bg-border" />
-                      </div>
-                      <div className="rounded-xl bg-cloud p-2.5">
-                        <span className="block h-6 w-6 rounded-lg bg-spring-tint" />
-                        <span className="mt-3 block h-2 w-4/5 rounded-full bg-spring-tint" />
-                        <span className="mt-2 block h-1.5 w-3/5 rounded-full bg-border" />
-                      </div>
-                    </div>
-                    <div className="mt-3 flex items-center gap-2.5">
-                      <span className="h-8 w-8 rounded-xl bg-spring-tint" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block h-2 w-2/3 rounded-full bg-foreground/15" />
-                        <span className="mt-2 block h-1.5 w-full rounded-full bg-border" />
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-hairline-soft bg-card text-steel">
+                        <BellRing className="h-4 w-4" />
                       </span>
                     </div>
-                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-spring-tint">
-                      <div className="h-full w-2/3 rounded-full bg-spring" />
+
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+                      {[
+                        { icon: Users, label: "مدیریت افراد" },
+                        { icon: BookOpen, label: "امور آموزشی" },
+                        { icon: ClipboardCheck, label: "پیگیری فعالیت‌ها" },
+                      ].map((item) => (
+                        <div key={item.label} className="min-w-0 rounded-2xl border border-hairline-soft bg-card p-3 sm:p-4">
+                          <span className="mb-3 flex h-8 w-8 items-center justify-center rounded-xl bg-spring-tint text-spring-deep">
+                            <item.icon className="h-4 w-4" />
+                          </span>
+                          <p className="truncate text-[10px] font-extrabold text-foreground sm:text-xs">{item.label}</p>
+                          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-spring-tint">
+                            <div className="h-full w-2/3 rounded-full bg-spring/70" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-3 grid gap-3 sm:mt-4 sm:grid-cols-[1.15fr_0.85fr]">
+                      <div className="rounded-2xl border border-hairline-soft bg-card p-3 sm:p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-extrabold text-foreground sm:text-xs">نمای روند فعالیت‌ها</span>
+                          <span className="text-[10px] text-steel">نمایشی</span>
+                        </div>
+                        <div className="mt-5 flex h-20 items-end gap-1.5 sm:gap-2">
+                          {[34, 58, 45, 76, 54, 88, 66, 96, 62, 82, 72, 100].map((height, index) => (
+                            <span key={index} className="flex-1 rounded-t-md bg-spring/70" style={{ height: `${height}%` }} />
+                          ))}
+                        </div>
+                        <div className="mt-3 flex justify-between text-[9px] text-steel"><span>ابتدا</span><span>اکنون</span></div>
+                      </div>
+                      <div className="rounded-2xl border border-hairline-soft bg-card p-3 sm:p-4">
+                        <span className="text-[11px] font-extrabold text-foreground sm:text-xs">بخش‌های اصلی</span>
+                        <div className="mt-3 flex flex-col gap-3">
+                          {["مدیریت", "آموزش", "ارتباطات"].map((label, index) => (
+                            <div key={label} className="flex items-center gap-2">
+                              <span className={`h-2 w-2 rounded-full ${index === 0 ? "bg-spring" : "bg-sky-400"}`} />
+                              <span className="flex-1 text-[10px] text-steel">{label}</span>
+                              <Check className="h-3.5 w-3.5 text-spring" />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </motion.div>
-            </div>
+              </div>
+
+              <div className="relative mt-4 flex items-center justify-between gap-3 rounded-2xl border border-spring/15 bg-card/90 px-4 py-3 shadow-lg shadow-spring/5 backdrop-blur sm:absolute sm:-bottom-5 sm:start-[-1rem] sm:mt-0 sm:max-w-[18rem]">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-spring-tint text-spring-deep"><Lock className="h-4 w-4" /></span>
+                  <div className="min-w-0"><p className="text-xs font-extrabold text-foreground">دسترسی متناسب با نقش</p><p className="mt-0.5 text-[10px] text-steel">نمایش بخش‌های مجاز هر کاربر</p></div>
+                </div>
+                <Check className="h-4 w-4 shrink-0 text-spring" />
+              </div>
+            </motion.div>
           </div>
         </section>
 
-        {/* Feature tiles */}
-        <section id="features" data-bahar-features className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {FEATURE_TILES.map((f) => (
-              <div key={f.tKey} className="b-card-sm p-5 md:p-6 flex flex-col gap-3">
-                <span className="w-10 h-10 rounded-full bg-spring-tint text-spring flex items-center justify-center">
-                  <f.icon className="w-5 h-5" />
-                </span>
-                <div className="t-h3 font-semibold">{t(f.tKey)}</div>
-                <p className="t-sm text-steel">{t(f.dKey)}</p>
+        {/* Feature overview — قابلیت‌ها در یک نمای ترکیبی */}
+        <section id="features" data-bahar-features className="mx-auto w-full max-w-[82rem] px-4 py-14 md:px-6 md:py-20">
+          <div className="grid items-start gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
+            <div className="max-w-md">
+              <span className="inline-flex items-center gap-2 rounded-full border border-spring/15 bg-spring-tint px-3 py-1.5 text-[10px] font-black text-spring-deep">
+                <Sparkles className="h-3.5 w-3.5" />
+                امکانات بهار
+              </span>
+              <h2 className="mt-5 text-3xl font-black leading-[1.55] tracking-tight text-foreground md:text-4xl">
+                ابزارهای مهم، <span className="text-spring-deep">در کنار هم</span>
+              </h2>
+              <p className="mt-4 text-sm leading-8 text-steel">
+                راه‌های مختلف استفاده از بهار در یک فضای منظم کنار هم قرار گرفته‌اند؛ از دسترسی روزانه تا امنیت حساب و ابزارهای همراه.
+              </p>
+              <div className="mt-7 flex items-center gap-3 rounded-2xl border border-spring/15 bg-card p-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-spring text-white"><Lock className="h-5 w-5" /></span>
+                <div className="min-w-0">
+                  <b className="block text-xs font-extrabold text-foreground">تجربه‌ای هماهنگ</b>
+                  <span className="mt-1 block text-[11px] leading-6 text-steel">رابط یکپارچه در همه مسیرهای دسترسی</span>
+                </div>
               </div>
-            ))}
+            </div>
+
+            <div data-bahar-feature-grid className="grid gap-3 sm:grid-cols-2">
+              {FEATURE_TILES.map((f, index) => (
+                <article key={f.tKey} className={`group relative overflow-hidden rounded-[1.35rem] border border-hairline-soft bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:border-spring/25 hover:shadow-xl hover:shadow-spring/5 md:p-6 ${index === 0 ? "sm:col-span-2 sm:flex sm:items-start sm:gap-5" : ""}`}>
+                  <span className="absolute -end-8 -top-8 h-24 w-24 rounded-full bg-spring/5 transition-transform duration-500 group-hover:scale-150" />
+                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-spring-tint text-spring-deep">
+                    <f.icon className="h-5 w-5" />
+                  </span>
+                  <div className={index === 0 ? "relative mt-4 min-w-0 sm:mt-0" : "relative mt-4 min-w-0"}>
+                    <h3 className="text-base font-extrabold text-foreground">{t(f.tKey)}</h3>
+                    <p className="mt-2 text-xs leading-7 text-steel">{t(f.dKey)}</p>
+                  </div>
+                  <span className="absolute bottom-0 inset-x-5 h-px bg-gradient-to-r from-transparent via-spring/20 to-transparent" />
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -419,7 +508,7 @@ export function Landing({
                 />
               </div>
               <div className="md:w-1/2 p-7 md:p-9 flex flex-col gap-3 justify-center">
-                <span className="b-badge b-badge-blossom self-start">{t(c.kickerKey)}</span>
+                <span className="b-badge b-badge-spring self-start">{t(c.kickerKey)}</span>
                 <h3 className="t-h2 font-medium">{t(c.titleKey)}</h3>
                 <p className="t-body text-steel">{t(c.descKey)}</p>
               </div>
@@ -427,54 +516,91 @@ export function Landing({
           ))}
         </section>
 
-        {/* Roles */}
-        <section id="roles" data-bahar-roles className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
-          <h2 className="t-display font-medium text-center">{t("site.roles.heading")}</h2>
-          <p className="t-sub text-center mt-4 max-w-2xl mx-auto">
-            {t("site.roles.sub")}
-          </p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 mt-10">
-            {ROLES.map((r) => (
-              <div
-                key={r.tKey}
-                className={r.tone === "spring" ? "b-card-tint p-6 md:p-7" : "b-card-md p-6 md:p-7"}
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                      r.tone === "spring" ? "bg-background/70 text-spring" : "bg-spring-tint text-spring"
-                    }`}
+        {/* Role experiences — نقش‌ها با تأکید بر نقش راهبر */}
+        <section id="roles" data-bahar-roles className="relative w-full overflow-hidden border-y border-hairline-soft bg-cloud px-4 py-14 md:px-6 md:py-20">
+          <div aria-hidden="true" className="pointer-events-none absolute -top-48 start-1/2 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full bg-spring/8 blur-3xl" />
+          <div className="relative mx-auto max-w-[82rem]">
+            <div className="mx-auto max-w-2xl text-center">
+              <span className="inline-flex items-center gap-2 rounded-full border border-spring/15 bg-card px-3 py-1.5 text-[10px] font-black text-spring-deep">
+                <Users className="h-3.5 w-3.5" />
+                همراهی نقش‌های مختلف
+              </span>
+              <h2 className="mt-5 text-3xl font-black leading-[1.5] tracking-tight text-foreground md:text-4xl">{t("site.roles.heading")}</h2>
+              <p className="mt-3 text-sm leading-8 text-steel">{t("site.roles.sub")}</p>
+            </div>
+
+            <div data-bahar-role-grid className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {ROLES.map((r, index) => {
+                const isLead = r.tone === "spring";
+                const capabilities = shadEnabled ? r.capKeys : r.capKeys.filter((c) => c !== "site.role.manager.c4");
+                return (
+                  <article
+                    key={r.tKey}
+                    className={`group relative overflow-hidden rounded-[1.5rem] border p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-spring/5 md:p-6 ${isLead
+                      ? "border-spring/25 bg-spring text-white shadow-lg shadow-spring/15 lg:col-span-2"
+                      : "border-hairline-soft bg-card"}`}
                   >
-                    <r.icon className="w-5 h-5" />
-                  </span>
-                  <h3 className="text-lg font-bold">{t(r.tKey)}</h3>
-                </div>
-                <ul className="mt-4 flex flex-col gap-2.5">
-                  {(shadEnabled ? r.capKeys : r.capKeys.filter((c) => c !== "site.role.manager.c4")).map((c) => (
-                    <li key={c} className="flex items-start gap-2 text-[14px] leading-relaxed">
-                      <Check className="w-4 h-4 mt-0.5 shrink-0 opacity-70" />
-                      <span className={r.tone === "spring" ? "" : "text-steel"}>{t(c)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+                    {isLead && <span aria-hidden="true" className="pointer-events-none absolute -end-16 -top-20 h-64 w-64 rounded-full border border-white/15 shadow-[0_0_0_2rem_rgba(255,255,255,0.025),0_0_0_4rem_rgba(255,255,255,0.02)]" />}
+                    <div className="relative flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${isLead ? "bg-white/15 text-white" : "bg-spring-tint text-spring-deep"}`}>
+                          <r.icon className="h-5 w-5" />
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className={`truncate text-base font-black ${isLead ? "text-white" : "text-foreground"}`}>{t(r.tKey)}</h3>
+                          <span className={`mt-1 block text-[10px] font-bold ${isLead ? "text-white/75" : "text-steel"}`}>{isLead ? "مدیریت و راهبری" : "دسترسی متناسب با نقش"}</span>
+                        </div>
+                      </div>
+                      <span className={`rounded-full px-2.5 py-1 text-[9px] font-black ${isLead ? "bg-white/15 text-white" : "bg-spring-tint text-spring-deep"}`}>{faNumber(index + 1)}</span>
+                    </div>
+                    <ul className={`relative mt-5 grid gap-3 ${isLead ? "sm:grid-cols-2" : "grid-cols-1"}`}>
+                      {capabilities.map((c) => (
+                        <li key={c} className="flex items-start gap-2 text-[12px] leading-7">
+                          <Check className={`mt-1 h-4 w-4 shrink-0 ${isLead ? "text-white" : "text-spring"}`} />
+                          <span className={isLead ? "text-white/90" : "text-steel"}>{t(c)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                );
+              })}
+            </div>
           </div>
         </section>
 
-        {/* Modules */}
-        <section data-bahar-modules className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
-          <h2 className="t-display font-medium text-center">{t("site.modules.heading")}</h2>
-          <p className="t-sub text-center mt-4">{t("site.modules.sub")}</p>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-10">
-            {modules.map((m) => (
-              <div key={m.key} className="b-card-sm p-5 flex flex-col gap-2.5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-                <span className="w-10 h-10 rounded-full bg-spring-tint text-spring flex items-center justify-center">
-                  <m.icon className="w-5 h-5" />
+        {/* Modules — فهرست نامتقارن قابلیت‌ها */}
+        <section data-bahar-modules className="mx-auto w-full max-w-[82rem] px-4 py-14 md:px-6 md:py-20">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-spring/15 bg-spring-tint px-3 py-1.5 text-[10px] font-black text-spring-deep">
+                <Grid3X3 className="h-3.5 w-3.5" />
+                بخش‌های سامانه
+              </span>
+              <h2 className="mt-5 text-3xl font-black leading-[1.5] tracking-tight text-foreground md:text-4xl">{t("site.modules.heading")}</h2>
+              <p className="mt-3 max-w-xl text-sm leading-8 text-steel">{t("site.modules.sub")}</p>
+            </div>
+            <span className="inline-flex w-fit items-center gap-2 rounded-xl border border-hairline-soft bg-card px-4 py-2.5 text-xs font-extrabold text-steel">
+              <span className="h-2 w-2 rounded-full bg-spring" />
+              {faNumber(modules.length)} بخش قابل دسترس
+            </span>
+          </div>
+
+          <div data-bahar-module-grid className="mt-9 grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:gap-4">
+            {modules.map((m, index) => (
+              <article
+                key={m.key}
+                className={`group relative flex min-h-[10rem] flex-col overflow-hidden rounded-[1.25rem] border border-hairline-soft bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:border-spring/30 hover:shadow-xl hover:shadow-spring/5 sm:min-h-[11rem] sm:p-5 ${index === 0 ? "col-span-2 row-span-2 min-h-[15rem] justify-between bg-spring-tint/45 sm:min-h-[15rem]" : ""}`}
+              >
+                {index === 0 && <span aria-hidden="true" className="pointer-events-none absolute -end-12 -top-12 h-40 w-40 rounded-full border border-spring/15 shadow-[0_0_0_1.5rem_rgba(37,99,235,0.025),0_0_0_3rem_rgba(37,99,235,0.02)]" />}
+                <span className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${index === 0 ? "h-12 w-12 rounded-2xl bg-spring text-white" : "bg-spring-tint text-spring-deep"}`}>
+                  <m.icon className={index === 0 ? "h-6 w-6" : "h-5 w-5"} />
                 </span>
-                <div className="font-bold text-[14px]">{t(m.tKey)}</div>
-                <p className="t-sm text-steel">{t(m.dKey)}</p>
-              </div>
+                <div className="relative mt-4 min-w-0">
+                  <h3 className={`font-extrabold leading-relaxed ${index === 0 ? "text-lg text-foreground sm:text-xl" : "text-[13px] text-foreground"}`}>{t(m.tKey)}</h3>
+                  <p className={`mt-1.5 leading-7 text-steel ${index === 0 ? "text-sm" : "text-[11px]"}`}>{t(m.dKey)}</p>
+                </div>
+                <span aria-hidden="true" className="absolute bottom-0 inset-x-4 h-px bg-gradient-to-r from-transparent via-spring/20 to-transparent" />
+              </article>
             ))}
           </div>
         </section>

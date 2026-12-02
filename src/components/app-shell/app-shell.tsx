@@ -251,183 +251,126 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
     profileImageType: user.profileImageType, photoUrl: user.photoUrl, avatar: user.avatar,
   };
 
-  /* ─── آیتم سایدبار با کپسول shared-layout ─── */
-  const renderNavIcon = (n: NavItem, active: boolean) => {
-    const badge = n.badgeKey ? badges[n.badgeKey] : 0;
-    return (
-      <>
-        <n.icon className="w-[18px] h-[18px] shrink-0" />
-        <AnimatePresence initial={false}>
-          {!collapsed && (
-            <motion.span
-              initial={{ opacity: 0, x: isRtl ? 8 : -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: isRtl ? 8 : -8 }}
-              transition={{ duration: 0.14 }}
-              className="flex-1 text-start truncate"
-              title={n.tKey ? t(n.tKey) : n.label}
-            >
-              {n.tKey ? t(n.tKey) : n.label}
-            </motion.span>
-          )}
-        </AnimatePresence>
-        {badge > 0 && !collapsed && (
-          <span className="b-badge b-badge-critical !px-2 !py-0.5 !text-[12px]">{faNumber(badge)}</span>
-        )}
-        {badge > 0 && collapsed && (
-          <span className="absolute top-1.5 end-1.5 w-2 h-2 rounded-full bg-destructive" />
-        )}
-      </>
-    );
-  };
-
   const SidebarContent = (
-    <div className="flex flex-col h-full">
-      <div className={`flex items-center gap-2.5 h-16 shrink-0 border-b border-hairline-soft ${collapsed ? "justify-center px-2" : "px-5"}`}>
-        <Link href="/app" className="flex items-center gap-2.5 min-w-0">
-          <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={30} height={30} className="shrink-0" />
+    <div className="flex h-full flex-col bg-card">
+      <div className="shrink-0 border-b border-hairline-soft px-4 py-5">
+        <Link href="/app" className={`flex min-w-0 items-center gap-3 ${collapsed ? "justify-center" : ""}`}>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-spring text-white shadow-lg shadow-spring/20">
+            <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={27} height={27} className="h-7 w-7 object-contain" />
+          </span>
           {!collapsed && (
-            brand.logotypeUrl ? (
-              <Image src={brand.logotypeUrl} alt="بهار" width={96} height={30} className="h-7 w-auto object-contain" />
-            ) : (
-              <span className="flex flex-col leading-none min-w-0">
-                <span className="text-lg font-bold" style={{ fontFamily: "var(--font-heading)" }}>بهار</span>
-                <span className="text-[12px] text-steel truncate">{user.schoolName ?? "سرویس بهار"}</span>
-              </span>
-            )
+            <span className="flex min-w-0 flex-1 flex-col">
+              {brand.logotypeUrl ? (
+                <Image src={brand.logotypeUrl} alt="بهار" width={92} height={27} className="h-7 w-auto object-contain object-right" />
+              ) : (
+                <span className="text-xl font-black tracking-tight text-foreground" style={{ fontFamily: "var(--font-heading)" }}>بهار</span>
+              )}
+              <span className="mt-1 truncate text-[11px] font-semibold text-steel">{user.schoolName ?? "فضای کاری بهار"}</span>
+            </span>
           )}
         </Link>
       </div>
 
-      <ScrollFade className={`py-4 flex flex-col gap-1 ${collapsed ? "px-2.5" : "px-3"}`} watch={[collapsed, items.length, pathname]}>
-        {groupedItems.map((g, gi) => (
-          <div key={g.key} className="flex flex-col gap-1">
-            {collapsed ? (
-              gi > 0 && <div className="mx-3 my-2 border-t border-hairline-soft" aria-hidden />
-            ) : (
-              <div
-                className={`flex items-center gap-1.5 px-4 ${gi === 0 ? "pt-1 pb-1.5" : "pt-4 pb-1.5"}`}
-                aria-hidden
-              >
-                <g.icon className="w-3.5 h-3.5 text-stone" />
-                <span className="text-[12px] font-bold tracking-wide text-stone">{g.tKey ? t(g.tKey) : g.label}</span>
+      {!collapsed && (
+        <div className="mx-3 mt-4 flex items-center gap-2 rounded-2xl border border-spring/15 bg-spring-tint/60 px-3 py-2.5">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-spring" />
+          <span className="truncate text-[11px] font-extrabold text-spring-deep">محیط کاری فعال</span>
+          <span className="ms-auto text-[10px] font-bold text-spring-deep/70">بهار</span>
+        </div>
+      )}
+
+      <ScrollFade className={`flex flex-col gap-5 py-4 ${collapsed ? "px-2" : "px-3"}`} watch={[collapsed, items.length, pathname]}>
+        <nav aria-label="بخش‌های سامانه" className="flex flex-col gap-5">
+          {groupedItems.map((g) => (
+            <section key={g.key} className="flex flex-col gap-1">
+              {!collapsed && (
+                <div className="mb-1 flex items-center gap-2 px-3">
+                  <g.icon className="h-3.5 w-3.5 text-spring" />
+                  <span className="text-[10px] font-black tracking-wide text-steel">{g.tKey ? t(g.tKey) : g.label}</span>
+                  <span className="ms-auto text-[10px] font-semibold text-stone">{faNumber(g.items.length)}</span>
+                </div>
+              )}
+              <div className="flex flex-col gap-1">
+                {g.items.map((n) => {
+                  const active = n.href === "/app" ? pathname === "/app" : pathname.startsWith(n.href);
+                  const badge = n.badgeKey ? badges[n.badgeKey] : 0;
+                  return (
+                    <Link
+                      key={n.href}
+                      href={n.href}
+                      title={collapsed ? (n.tKey ? t(n.tKey) : n.label) : undefined}
+                      aria-current={active ? "page" : undefined}
+                      className={`group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[13px] font-bold transition-all duration-200 ${collapsed ? "justify-center px-0" : ""} ${active
+                        ? "bg-spring text-white shadow-md shadow-spring/20"
+                        : "text-ink hover:bg-spring-tint hover:text-spring-deep"}`}
+                    >
+                      <n.icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-white" : "text-steel group-hover:text-spring-deep"}`} />
+                      {!collapsed && <span className="min-w-0 flex-1 truncate text-start">{n.tKey ? t(n.tKey) : n.label}</span>}
+                      {badge > 0 && !collapsed && (
+                        <span className={`min-w-6 rounded-full px-1.5 py-0.5 text-center text-[10px] font-black ${active ? "bg-white/20 text-white" : "bg-destructive/10 text-destructive"}`}>{faNumber(badge)}</span>
+                      )}
+                      {badge > 0 && collapsed && <span className="absolute end-1 top-1 h-2 w-2 rounded-full bg-destructive" />}
+                    </Link>
+                  );
+                })}
               </div>
-            )}
-            {g.items.map((n) => {
-              const active = n.href === "/app" ? pathname === "/app" : pathname.startsWith(n.href);
-              return (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  title={collapsed ? (n.tKey ? t(n.tKey) : n.label) : undefined}
-                  aria-current={active ? "page" : undefined}
-                  className={`relative flex items-center gap-3 rounded-full ${collapsed ? "justify-center py-2.5 px-0" : "py-2.5 px-4"} text-[14px] font-bold z-[1] transition-colors duration-200 ${
-                    active
-                      ? "text-invert-foreground"
-                      : "text-ink hover:bg-spring-tint dark:hover:bg-spring-tint hover:text-spring-deep"
-                  }`}
-                  style={{ isolation: "isolate" }}
-                >
-                  <AnimatePresence initial={false}>
-                    {active && (
-                      <motion.span
-                        layoutId="sidebar-capsule"
-                        className="absolute inset-0 rounded-full bg-invert"
-                        transition={springRubber}
-                        style={{ zIndex: -1 }}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                      />
-                    )}
-                  </AnimatePresence>
-                  {renderNavIcon(n, active)}
-                </Link>
-              );
-            })}
-          </div>
-        ))}
+            </section>
+          ))}
+        </nav>
       </ScrollFade>
 
-      <div className={`p-3 border-t border-hairline-soft shrink-0 ${collapsed ? "px-2" : ""}`}>
-        {inSchoolPanel && !collapsed && (
+      <div className="shrink-0 border-t border-hairline-soft p-3">
+        {inSchoolPanel && (
           <button
             onClick={exitSchoolPanel}
             disabled={exiting}
-            className="b-promo b-promo-spring w-full mb-2 !justify-start"
+            className={`mb-3 flex min-h-10 w-full items-center gap-2 rounded-xl bg-spring-tint px-3 text-xs font-extrabold text-spring-deep transition-colors hover:bg-spring/15 ${collapsed ? "justify-center px-0" : ""}`}
             title={t("shell.exitSchoolPanel")}
+            aria-label={t("shell.exitSchoolPanel")}
           >
-            <DoorOpen className="w-4 h-4 shrink-0" />
-            <span className="truncate">{t("shell.panel")} {user.schoolName}</span>
-            <span className="ms-auto text-[12px] font-bold shrink-0">{t("shell.logoutShort")}</span>
+            <DoorOpen className="h-4 w-4 shrink-0" />
+            {!collapsed && <><span className="truncate">{t("shell.exitSchoolPanel")}</span><ArrowLeft className="ms-auto h-3.5 w-3.5 shrink-0 flip-rtl" /></>}
           </button>
         )}
-        {/* راند ۱۹: کارت کاربر دو ردیفه — قبلاً نام/نقش (min-w-0) بین آواتار و ردیف کنترل‌ها
-            فشرده می‌شد و نام.setVisible=۰ می‌شد؛ خروج هم از سایدبار بیرون می‌زد.
-            حالا: ردیف ۱ هویت (آواتار + نام + نقش)، ردیف ۲ تنظیمات سریع (زبان/تم/خروج).
-            div های scale-90 حذف شدند — transform:scale روی والد، position:fixed پاپ‌آپ زبان را
-            می‌شکست (containing-block) و پاپ‌آپ پایینِ صفحه رندر می‌شد. */}
-        <div className={`b-card-sm !rounded-2xl p-3 flex flex-col ${collapsed ? "items-center" : "gap-2"}`}>
-          <div className={`flex items-center gap-3 w-full ${collapsed ? "justify-center" : ""}`}>
-            <UserAvatar user={avatarUser} size={40} />
+
+        <div className={`rounded-2xl border border-hairline-soft bg-background p-3 ${collapsed ? "flex flex-col items-center gap-3" : ""}`}>
+          <div className={`flex min-w-0 items-center gap-3 ${collapsed ? "justify-center" : ""}`}>
+            <UserAvatar user={avatarUser} size={collapsed ? 38 : 42} />
             {!collapsed && (
-              <span className="flex flex-col min-w-0 flex-1">
-                <span className="text-[14px] font-bold truncate">{user.firstName} {user.lastName}</span>
-                <span className="text-[12px] text-steel truncate">{ROLE_LABELS[user.role] ?? user.role}</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-[13px] font-extrabold text-foreground">{user.firstName} {user.lastName}</span>
+                <span className="mt-0.5 truncate text-[10px] font-semibold text-steel">{ROLE_LABELS[user.role] ?? user.role}</span>
               </span>
             )}
           </div>
-          {inSchoolPanel && !collapsed && (
+          <div className={`flex items-center gap-1 ${collapsed ? "flex-col" : "mt-3 border-t border-hairline-soft pt-2"}`}>
+            <ThemeToggle />
             <button
-              onClick={exitSchoolPanel}
-              disabled={exiting}
-              className="b-btn b-btn-spring w-full"
-              title={t("shell.exitSchoolPanel")}
+              onClick={logout}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-steel transition-colors hover:bg-destructive/10 hover:text-destructive ${collapsed ? "" : "ms-auto"}`}
+              title={t("shell.logout")}
+              aria-label={t("shell.logoutShort")}
             >
-              <DoorOpen className="w-4 h-4 shrink-0" />
-              {t("shell.exitSchoolPanel")}
+              <LogOut className="h-4 w-4 flip-rtl" />
             </button>
-          )}
-          {inSchoolPanel && collapsed && (
-            <button
-              onClick={exitSchoolPanel}
-              disabled={exiting}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-spring-deep bg-spring-tint transition-colors shrink-0"
-              title={t("shell.exitSchoolPanel")}
-              aria-label={t("shell.exitSchoolPanel")}
-            >
-              <DoorOpen className="w-4 h-4" />
-            </button>
-          )}
-          {!collapsed && (
-            <div className="flex items-center gap-1 pt-2 border-t border-hairline-soft w-full">
-              <ThemeToggle />
-              <button
-                onClick={logout}
-                className="ms-auto w-9 h-9 rounded-full flex items-center justify-center text-steel hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
-                title={t("shell.logout")}
-                aria-label={t("shell.logoutShort")}
-              >
-                <LogOut className="w-5 h-5 flip-rtl" />
-              </button>
-            </div>
-          )}
+          </div>
         </div>
       </div>
     </div>
   );
+
 
   return (
     <ShellUserContext.Provider value={{ user, badges }}>
     <div data-bahar-shell className="min-h-screen bg-background flex flex-col">
       <SkipLink />
       {/* هدر موبایل — بدون همبرگر؛ ناوبری موبایل = لانچر app-screen داخل داشبورد */}
-      <header className="lg:hidden sticky top-0 z-40 bg-background border-b border-hairline-soft flex items-center justify-between gap-1 px-3 h-16 no-print">
+      <header className="lg:hidden sticky top-0 z-40 flex h-[4.25rem] items-center justify-between gap-2 border-b border-hairline-soft bg-background/95 px-3 shadow-[0_8px_28px_-25px_rgba(37,99,235,0.55)] backdrop-blur-xl no-print">
         <div className="flex items-center gap-1.5 min-w-0">
           <button
             onClick={() => setMobileNavOpen(true)}
-            className="w-10 h-10 rounded-full flex items-center justify-center text-ink hover:bg-spring-tint transition-colors shrink-0"
-            aria-label={t("shell.sectionsMenu")}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-spring/15 bg-spring-tint text-spring-deep transition-colors hover:bg-spring/15"
+            aria-label="بخش‌های سامانه"
             title={t("shell.sectionsMenu")}
           >
             <Menu className="w-5 h-5" />
@@ -451,7 +394,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
               >
                 <ArrowLeft className="w-5 h-5 flip-rtl" />
               </Link>
-              <span className="text-[14px] font-bold truncate min-w-0" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="min-w-0 truncate text-[13px] font-extrabold text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
                 {activeSection ? (activeSection.tKey ? t(activeSection.tKey) : activeSection.label) : "بهار"}
               </span>
             </>
@@ -536,12 +479,12 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
       <div className="flex-1 flex">
         {/* سایدبار دسکتاپ — جمع‌شونده با افکت rubber band */}
         <motion.aside
-          className="hidden lg:block shrink-0 border-e border-hairline-soft bg-background sticky top-0 h-screen overflow-hidden no-print"
-          animate={{ width: collapsed ? 76 : 248 }}
+          className="hidden lg:block shrink-0 border-e border-hairline-soft bg-card sticky top-0 h-screen overflow-hidden shadow-[8px_0_36px_-32px_rgba(15,23,42,0.35)] no-print"
+          animate={{ width: collapsed ? 82 : 286 }}
           transition={{ type: "spring", stiffness: 480, damping: 30, mass: 0.9 }}
           initial={false}
         >
-          <div className="relative h-full" style={{ minWidth: collapsed ? 76 : 248 }}>
+          <div className="relative h-full" style={{ minWidth: collapsed ? 82 : 286 }}>
             {SidebarContent}
             {/* دکمه جمع‌کردن سایدبار — کنار لبه */}
             <button
@@ -557,45 +500,61 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
 
         {/* محتوا — ستون عمودی: هدر دسکتاپ + صفحه */}
         <div className="flex-1 min-w-0 flex flex-col">
-          {/* هدر دسکتاپ (راند ۱۸) — چیپ پنل مدرسه + جستجو + زنگ اعلان‌ها */}
-          <header className="hidden lg:flex sticky top-0 z-40 h-14 shrink-0 items-center gap-2 px-6 bg-background border-b border-hairline-soft no-print">
-            {inSchoolPanel && (
+          {/* هدر فضای کاری دسکتاپ */}
+          <header className="hidden lg:flex sticky top-0 z-40 min-h-[4.5rem] shrink-0 items-center justify-between gap-6 border-b border-hairline-soft bg-background/95 px-7 backdrop-blur-xl no-print">
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="text-[10px] font-extrabold tracking-wide text-steel">{user.schoolName ?? "فضای کاری بهار"}</span>
+              <h1 className="truncate text-base font-black text-foreground">
+                {pathname === "/app" ? "داشبورد" : activeSection ? (activeSection.tKey ? t(activeSection.tKey) : activeSection.label) : "فضای کاری"}
+              </h1>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              {inSchoolPanel && (
+                <button
+                  onClick={exitSchoolPanel}
+                  disabled={exiting}
+                  className="me-2 inline-flex min-h-9 max-w-64 items-center gap-2 rounded-xl border border-spring/20 bg-spring-tint px-3 text-[11px] font-extrabold text-spring-deep transition-colors hover:bg-spring/15"
+                  title={t("shell.exitSchoolPanel")}
+                >
+                  <DoorOpen className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t("shell.panel")} {user.schoolName}</span>
+                  <span className="shrink-0 opacity-70">{t("shell.logoutShort")}</span>
+                </button>
+              )}
+
               <button
-                onClick={exitSchoolPanel}
-                disabled={exiting}
-                className="b-promo b-promo-spring !min-h-0 !py-1.5 max-w-72"
-                title={t("shell.exitSchoolPanel")}
+                onClick={() => setSearchOpen(true)}
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline-soft bg-card px-3.5 text-[12px] font-semibold text-steel transition-colors hover:border-spring/30 hover:bg-spring-tint hover:text-spring-deep"
               >
-                <DoorOpen className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{t("shell.panel")} {user.schoolName}</span>
-                <span className="ms-auto text-[12px] font-bold shrink-0">{t("shell.logoutShort")}</span>
+                <Search className="h-4 w-4" />
+                <span className="hidden xl:inline">{t("shell.search.everywhere")}</span>
+                <kbd className="rounded-md border border-hairline bg-cloud px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
               </button>
-            )}
-            <div className="flex-1" />
-            <button
-              onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2 h-9 px-3.5 rounded-full text-steel hover:text-foreground hover:bg-spring-tint transition-colors text-[14px]"
-            >
-              <Search className="w-4 h-4" />
-              <span className="hidden xl:inline">{t("shell.search.everywhere")}</span>
-              <kbd className="text-[12px] px-1.5 py-0.5 rounded-md bg-cloud text-steel border border-hairline font-mono">⌘K</kbd>
-            </button>
-            <button
-              onClick={() => window.print()}
-              className="flex items-center gap-2 h-9 px-3.5 rounded-full text-steel hover:text-foreground hover:bg-spring-tint transition-colors text-[14px]"
-              title={t("shell.printPage")}
-            >
-              <Printer className="w-4 h-4" />
-              <span className="hidden xl:inline">{t("common.print")}</span>
-            </button>
-            {isDesktop && (
-              <NotificationCenter
-                buttonRef={notifBtnRef}
-                open={notifOpen}
-                setOpen={setNotifOpen}
-                onCount={setMobileUnread}
-              />
-            )}
+              <button
+                onClick={() => window.print()}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline-soft bg-card text-steel transition-colors hover:bg-spring-tint hover:text-spring-deep"
+                title={t("shell.printPage")}
+                aria-label={t("shell.printShort")}
+              >
+                <Printer className="h-4 w-4" />
+              </button>
+              {isDesktop && (
+                <NotificationCenter
+                  buttonRef={notifBtnRef}
+                  open={notifOpen}
+                  setOpen={setNotifOpen}
+                  onCount={setMobileUnread}
+                />
+              )}
+              <div className="ms-1 flex items-center gap-2 border-s border-hairline-soft ps-4">
+                <UserAvatar user={avatarUser} size={34} />
+                <div className="hidden min-w-0 flex-col xl:flex">
+                  <span className="max-w-32 truncate text-[11px] font-extrabold text-foreground">{user.firstName} {user.lastName}</span>
+                  <span className="max-w-32 truncate text-[10px] text-steel">{ROLE_LABELS[user.role] ?? user.role}</span>
+                </div>
+              </div>
+            </div>
           </header>
           <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 px-4 md:px-8 py-6 md:py-8 pb-10 lg:pb-8 w-full">
             <div className="max-w-6xl mx-auto b-page-in" key={pathname}>
@@ -639,7 +598,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
         </div>
       </div>
 
-      {/* منوی همبرگری موبایل — دسته‌بندی‌شده، جایگزین لانچر مربعی داشبورد */}
+      {/* منوی موبایل — ناوبری نقش‌محور */}
       <AnimatePresence>
         {mobileNavOpen && (
           <>
@@ -648,7 +607,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] lg:hidden"
+              className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-sm lg:hidden"
               onClick={() => setMobileNavOpen(false)}
               aria-hidden
             />
@@ -657,34 +616,62 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
               animate={{ x: 0 }}
               exit={{ x: isRtl ? "106%" : "-106%" }}
               transition={springRubber}
-              className="fixed inset-y-0 start-0 z-50 w-[86vw] max-w-[340px] bg-background shadow-2xl flex flex-col lg:hidden"
+              className="fixed inset-y-0 start-0 z-50 flex w-[88vw] max-w-[370px] flex-col overflow-hidden border-e border-hairline-soft bg-background shadow-2xl lg:hidden"
               role="dialog"
               aria-modal="true"
               aria-label={t("shell.mobileMenu")}
             >
-              <div className="flex items-center gap-2.5 h-16 px-4 border-b border-hairline-soft shrink-0">
-                <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={28} height={28} className="shrink-0" />
-                <span className="font-bold text-[18px] flex-1 truncate" style={{ fontFamily: "var(--font-heading)" }}>
-                  بهار
-                </span>
-                <button
-                  onClick={() => setMobileNavOpen(false)}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-steel hover:bg-spring-tint transition-colors shrink-0"
-                  aria-label={t("shell.closeMenu")}
-                >
-                  <X className="w-5 h-5" />
-                </button>
+              <div className="relative shrink-0 overflow-hidden border-b border-spring/15 bg-card px-4 pb-5 pt-5">
+                <div aria-hidden="true" className="pointer-events-none absolute -end-16 -top-20 h-48 w-48 rounded-full bg-spring/10 blur-3xl" />
+                <div className="relative flex items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-spring text-white shadow-lg shadow-spring/20">
+                    <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={27} height={27} className="h-7 w-7 object-contain" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <b className="block truncate text-lg font-black text-foreground">بهار</b>
+                    <span className="mt-0.5 block truncate text-[10px] font-semibold text-steel">{user.schoolName ?? "فضای کاری سامانه"}</span>
+                  </div>
+                  <button
+                    onClick={() => setMobileNavOpen(false)}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-hairline-soft bg-background text-steel transition-colors hover:bg-spring-tint hover:text-spring-deep"
+                    aria-label={t("shell.closeMenu")}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="mt-5 flex items-center gap-3 rounded-2xl border border-spring/15 bg-spring-tint/50 p-3">
+                  <UserAvatar user={avatarUser} size={42} />
+                  <div className="min-w-0 flex-1">
+                    <b className="block truncate text-xs font-extrabold text-foreground">{user.firstName} {user.lastName}</b>
+                    <span className="mt-0.5 block truncate text-[10px] font-semibold text-steel">{ROLE_LABELS[user.role] ?? user.role}</span>
+                  </div>
+                  <span className="rounded-full bg-spring px-2.5 py-1 text-[9px] font-extrabold text-white">فعال</span>
+                </div>
+
+                {inSchoolPanel && (
+                  <button
+                    onClick={exitSchoolPanel}
+                    disabled={exiting}
+                    className="mt-3 flex min-h-10 w-full items-center gap-2 rounded-xl border border-spring/20 bg-background px-3 text-xs font-extrabold text-spring-deep transition-colors hover:bg-spring-tint"
+                    title={t("shell.exitSchoolPanel")}
+                  >
+                    <DoorOpen className="h-4 w-4 shrink-0" />
+                    <span>{t("shell.exitSchoolPanel")}</span>
+                    <ArrowLeft className="ms-auto h-3.5 w-3.5 flip-rtl" />
+                  </button>
+                )}
               </div>
 
-              <div className="flex-1 overflow-y-auto b-scroll px-3 py-3">
-                {groupedItems.map((g) => (
-                  <div key={g.key} className="mb-4">
-                    <div className="flex items-center gap-1.5 px-2 pt-1 pb-2" aria-hidden>
-                      <g.icon className="w-3.5 h-3.5 text-stone" />
-                      <span className="text-[12px] font-bold tracking-wide text-stone">{g.tKey ? t(g.tKey) : g.label}</span>
-                      <span className="text-[12px] text-stone/70">({faNumber(g.items.length)})</span>
-                    </div>
-                    <div className="flex flex-col gap-0.5">
+              <div className="flex-1 overflow-y-auto px-3 py-4">
+                <nav aria-label={t("shell.sectionsMenu")} className="flex flex-col gap-5">
+                  {groupedItems.map((g) => (
+                    <section key={g.key} className="flex flex-col gap-1">
+                      <div className="mb-1 flex items-center gap-2 px-2">
+                        <g.icon className="h-3.5 w-3.5 text-spring" />
+                        <span className="text-[10px] font-black tracking-wide text-steel">{g.tKey ? t(g.tKey) : g.label}</span>
+                        <span className="ms-auto text-[10px] font-semibold text-stone">{faNumber(g.items.length)}</span>
+                      </div>
                       {g.items.map((n) => {
                         const active = n.href === "/app" ? pathname === "/app" : pathname.startsWith(n.href);
                         const badge = n.badgeKey ? badges[n.badgeKey] : 0;
@@ -694,56 +681,36 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
                             href={n.href}
                             onClick={() => setMobileNavOpen(false)}
                             aria-current={active ? "page" : undefined}
-                            className={`flex items-center gap-3 rounded-2xl px-2.5 py-2 text-[14px] font-bold transition-colors ${
-                              active
-                                ? "bg-spring-tint text-spring-deep"
-                                : "text-ink hover:bg-spring-tint/60"
-                            }`}
+                            className={`group flex min-h-11 items-center gap-3 rounded-xl px-3 text-[13px] font-bold transition-all ${active
+                              ? "bg-spring text-white shadow-md shadow-spring/15"
+                              : "text-ink hover:bg-spring-tint hover:text-spring-deep"}`}
                           >
-                            <n.icon className={`w-5 h-5 shrink-0 ${active ? "text-spring-deep" : "text-steel"}`} />
-                            <span className="flex-1 truncate">{n.tKey ? t(n.tKey) : n.label}</span>
-                            {badge > 0 && (
-                              <span className="b-badge b-badge-critical !px-2 !py-0.5 !text-[12px]">{faNumber(badge)}</span>
-                            )}
+                            <n.icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-white" : "text-steel group-hover:text-spring-deep"}`} />
+                            <span className="min-w-0 flex-1 truncate">{n.tKey ? t(n.tKey) : n.label}</span>
+                            {badge > 0 && <span className={`min-w-6 rounded-full px-1.5 py-0.5 text-center text-[10px] font-black ${active ? "bg-white/20 text-white" : "bg-destructive/10 text-destructive"}`}>{faNumber(badge)}</span>}
                           </Link>
                         );
                       })}
-                    </div>
-                  </div>
-                ))}
+                    </section>
+                  ))}
+                </nav>
               </div>
 
-              <div className="p-3 border-t border-hairline-soft shrink-0">
-                <div className="b-card-sm !rounded-2xl p-3 flex flex-col gap-2">
-                  <div className="flex items-center gap-3 w-full">
-                    <UserAvatar user={avatarUser} size={40} />
-                    <span className="flex flex-col min-w-0 flex-1">
-                      <span className="text-[14px] font-bold truncate">{user.firstName} {user.lastName}</span>
-                      <span className="text-[12px] text-steel truncate">{ROLE_LABELS[user.role] ?? user.role}</span>
-                    </span>
-                  </div>
-                  {inSchoolPanel && (
-                    <button
-                      onClick={exitSchoolPanel}
-                      disabled={exiting}
-                      className="b-btn b-btn-spring w-full"
-                      title={t("shell.exitSchoolPanel")}
-                    >
-                      <DoorOpen className="w-4 h-4 shrink-0" />
-                      {t("shell.exitSchoolPanel")}
-                    </button>
-                  )}
-                  <div className="flex items-center gap-1 pt-2 border-t border-hairline-soft w-full">
+              <div className="shrink-0 border-t border-hairline-soft bg-card p-3">
+                <div className="flex items-center gap-2">
+                  <div className="flex flex-1 items-center gap-2 rounded-xl border border-hairline-soft bg-background px-2 py-1">
                     <ThemeToggle />
-                    <button
-                      onClick={logout}
-                      className="ms-auto w-9 h-9 rounded-full flex items-center justify-center text-steel hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
-                      title={t("shell.logout")}
-                      aria-label={t("shell.logoutShort")}
-                    >
-                      <LogOut className="w-5 h-5 flip-rtl" />
-                    </button>
+                    <span className="text-[10px] font-semibold text-steel">نمایش</span>
                   </div>
+                  <button
+                    onClick={logout}
+                    className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-destructive/15 bg-destructive/5 text-xs font-extrabold text-destructive transition-colors hover:bg-destructive/10"
+                    title={t("shell.logout")}
+                    aria-label={t("shell.logoutShort")}
+                  >
+                    <LogOut className="h-4 w-4 flip-rtl" />
+                    {t("shell.logout")}
+                  </button>
                 </div>
               </div>
             </motion.div>

@@ -32,21 +32,36 @@ export function CountUp({ value }: { value: number }) {
 }
 
 export function PageHeader({
-  title, desc, action, grad = false,
+  title, desc, action, eyebrow, grad = false,
 }: {
   title: string;
   desc?: string;
   action?: React.ReactNode;
+  eyebrow?: string;
   grad?: boolean;
 }) {
   return (
-    <header data-bahar-page-heading className="b-rise no-print flex flex-wrap items-end justify-between gap-4 mb-7 md:mb-9">
-      <div className="flex min-w-0 flex-col gap-2">
-        <span className="h-1 w-10 rounded-full bg-blossom/80" aria-hidden="true" />
-        <h1 className="text-[26px] md:text-[34px] font-bold leading-[1.25] tracking-tight text-ink">{grad ? <span className="b-grad-text">{title}</span> : title}</h1>
-        {desc && <p className="t-sm text-steel max-w-2xl leading-7">{desc}</p>}
+    <header
+      data-bahar-page-heading
+      className={`b-rise no-print relative mb-6 flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-2xl border border-hairline-soft bg-card px-5 py-5 md:mb-8 md:rounded-[1.6rem] md:px-7 md:py-6 ${grad ? "shadow-[0_18px_55px_-42px_rgba(37,99,235,0.55)]" : ""}`}
+    >
+      <span aria-hidden="true" className="absolute inset-y-0 start-0 w-1.5 bg-spring" />
+      {grad && (
+        <span aria-hidden="true" className="pointer-events-none absolute -start-10 -top-16 h-44 w-44 rounded-full bg-spring/10 blur-3xl" />
+      )}
+      <div className="relative flex min-w-0 flex-1 items-start gap-4">
+        <span className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-spring-tint">
+          <span className="h-3 w-3 rounded-full bg-spring shadow-[0_0_0_6px_rgba(37,99,235,0.10)]" />
+        </span>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <span className="text-[10px] font-black tracking-wide text-spring-deep">{eyebrow ?? "فضای کاری بهار"}</span>
+          <h1 className="text-[24px] font-black leading-[1.35] tracking-tight text-foreground md:text-[32px]">
+            {title}
+          </h1>
+          {desc && <p className="max-w-3xl text-[12px] leading-7 text-steel md:text-[13px]">{desc}</p>}
+        </div>
       </div>
-      {action && <div className="flex items-center gap-2 flex-wrap shrink-0">{action}</div>}
+      {action && <div className="relative flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
     </header>
   );
 }

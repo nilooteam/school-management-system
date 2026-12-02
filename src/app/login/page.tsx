@@ -197,15 +197,51 @@ function LoginForm() {
 
   return (
     <div data-bahar-login className="min-h-screen flex flex-col bg-background">
-      <div className="flex items-center justify-between px-4 md:px-6 h-14 max-w-6xl w-full mx-auto">
-        <span className="t-cap text-stone">بهار · سامانه مدیریت مدرسه</span>
+      <div className="relative z-10 flex items-center justify-between px-4 md:px-6 h-16 max-w-[82rem] w-full mx-auto">
+        <Link href="/" className="flex items-center gap-2.5"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-spring shadow-lg shadow-spring/20"><Image src={logoUrl || "/logo.svg"} alt="بهار" width={27} height={27} className="h-7 w-7 object-contain" /></span><span className="flex flex-col"><b className="text-base font-black text-foreground">بهار</b><span className="text-[10px] text-steel">فضای کاری و مدیریت</span></span></Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />
         </div>
       </div>
-      <div className="flex-1 flex items-center justify-center px-4 py-10 relative overflow-hidden">
-        <div className="absolute inset-0 b-hero-grad b-aurora opacity-70" aria-hidden />
-        <div className="relative w-full max-w-md">
+      <div className="relative flex-1 flex items-center justify-center px-4 py-10 md:px-6 lg:py-14 overflow-hidden">
+        <div className="absolute inset-0 b-hero-grad b-aurora opacity-70" aria-hidden /><div aria-hidden="true" className="pointer-events-none absolute -top-36 end-[-6rem] h-[34rem] w-[34rem] rounded-full bg-spring/10 blur-3xl" /><div aria-hidden="true" className="pointer-events-none absolute -bottom-40 start-[-8rem] h-[32rem] w-[32rem] rounded-full bg-sky-400/10 blur-3xl" />
+        <div className="relative mx-auto grid w-full max-w-[76rem] items-center gap-8 lg:grid-cols-[1fr_0.9fr] lg:gap-16">
+          <aside className="relative hidden overflow-hidden rounded-[2rem] border border-spring/15 bg-card p-8 shadow-[0_30px_90px_-55px_rgba(37,99,235,0.45)] lg:block xl:p-11">
+            <div aria-hidden="true" className="pointer-events-none absolute -end-24 -top-24 h-80 w-80 rounded-full bg-spring/10 blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -start-24 h-80 w-80 rounded-full border border-spring/15" />
+            <div className="relative">
+              <span className="inline-flex items-center gap-2 rounded-full border border-spring/15 bg-spring-tint px-3 py-1.5 text-[11px] font-extrabold text-spring-deep">
+                <Sprout className="h-3.5 w-3.5" />
+                ورود امن به فضای کاری
+              </span>
+              <h2 className="mt-7 max-w-[12ch] text-4xl font-black leading-[1.5] tracking-tight text-foreground xl:text-5xl">
+                همه چیز برای شروع، <span className="text-spring-deep">یک‌جا</span>
+              </h2>
+              <p className="mt-5 max-w-md text-sm leading-8 text-steel">
+                از اینجا وارد فضای کاری بهار شوید؛ دسترسی‌ها و ابزارهای شما بر اساس نقش حساب کاربری نمایش داده می‌شود.
+              </p>
+              <div className="mt-10 grid grid-cols-2 gap-3">
+                <div className="rounded-2xl border border-hairline-soft bg-background p-4">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-spring-tint text-spring-deep"><Fingerprint className="h-5 w-5" /></span>
+                  <b className="mt-4 block text-sm text-foreground">ورود مطمئن</b>
+                  <p className="mt-1 text-xs leading-6 text-steel">رمز، کلید عبور و تأیید دومرحله‌ای</p>
+                </div>
+                <div className="rounded-2xl border border-hairline-soft bg-background p-4">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-spring-tint text-spring-deep"><Lock className="h-5 w-5" /></span>
+                  <b className="mt-4 block text-sm text-foreground">دسترسی نقش‌محور</b>
+                  <p className="mt-1 text-xs leading-6 text-steel">نمایش امکانات متناسب با حساب شما</p>
+                </div>
+              </div>
+              <div className="mt-10 flex items-center gap-3 border-t border-hairline-soft pt-6">
+                <Image src={logoUrl || "/logo.svg"} alt="بهار" width={42} height={42} />
+                <div>
+                  <b className="block text-sm text-foreground">بهار</b>
+                  <span className="text-xs text-steel">سامانه یکپارچه مدیریت و ارتباط</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+          <div className="relative mx-auto w-full max-w-md">
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 text-sm text-steel hover:text-spring mb-6 transition-colors"
@@ -386,8 +422,10 @@ function LoginForm() {
             <div className="flex-1 min-w-0">
               <b className="text-xs block">حساب ندارید؟</b>
               <p className="text-xs text-steel leading-relaxed">بهار را از نزدیک ببینید؛ همهٔ قابلیت‌ها در یک صفحه.</p>
+              <Link href="/introduce" className="shrink-0 text-xs font-extrabold text-spring-deep hover:underline">آشنایی بیشتر</Link>
             </div>
             
+          </div>
           </div>
         </div>
       </div>
