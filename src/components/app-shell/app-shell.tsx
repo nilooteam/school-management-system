@@ -325,7 +325,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
                   aria-current={active ? "page" : undefined}
                   className={`relative flex items-center gap-3 rounded-full ${collapsed ? "justify-center py-2.5 px-0" : "py-2.5 px-4"} text-[14px] font-bold z-[1] transition-colors duration-200 ${
                     active
-                      ? "text-invert-foreground"
+                      ? "text-primary-foreground"
                       : "text-ink hover:bg-spring-tint dark:hover:bg-spring-tint hover:text-spring-deep"
                   }`}
                   style={{ isolation: "isolate" }}
@@ -334,7 +334,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
                     {active && (
                       <motion.span
                         layoutId="sidebar-capsule"
-                        className="absolute inset-0 rounded-full bg-invert"
+                        className="absolute inset-0 rounded-full bg-spring"
                         transition={springRubber}
                         style={{ zIndex: -1 }}
                         initial={{ opacity: 0 }}
@@ -422,7 +422,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
 
   return (
     <ShellUserContext.Provider value={{ user, badges }}>
-    <div data-bahar-shell className="min-h-screen bg-background flex flex-col">
+      <div data-bahar-shell className="min-h-screen bg-background flex flex-col">
       <SkipLink />
       {/* هدر موبایل — بدون همبرگر؛ ناوبری موبایل = لانچر app-screen داخل داشبورد */}
       <header className="lg:hidden sticky top-0 z-40 bg-background border-b border-hairline-soft flex items-center justify-between gap-1 px-3 h-16 no-print">
@@ -540,7 +540,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
       <div className="flex-1 flex">
         {/* سایدبار دسکتاپ — جمع‌شونده با افکت rubber band */}
         <motion.aside
-          className="hidden lg:block shrink-0 border-e border-hairline-soft bg-background sticky top-0 h-screen overflow-hidden no-print"
+          className="hidden lg:block shrink-0 border-e border-sidebar-border bg-sidebar sticky top-0 h-screen overflow-hidden no-print"
           animate={{ width: collapsed ? 76 : 248 }}
           transition={{ type: "spring", stiffness: 480, damping: 30, mass: 0.9 }}
           initial={false}
@@ -578,7 +578,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
             <div className="flex-1" />
             <button
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2 h-9 px-3.5 rounded-full text-steel hover:text-foreground hover:bg-spring-tint transition-colors text-[14px]"
+              className="flex items-center gap-2 h-9 px-3.5 rounded-full bg-secondary text-steel hover:text-foreground hover:bg-spring-tint transition-colors text-[14px]"
             >
               <Search className="w-4 h-4" />
               <span className="hidden xl:inline">{t("shell.search.everywhere")}</span>
@@ -803,12 +803,12 @@ function ScrollFade({
       <div
         aria-hidden
         className={`pointer-events-none absolute top-0 inset-x-0 h-7 transition-opacity duration-300 ${fadeTop ? "opacity-100" : "opacity-0"}`}
-        style={{ backgroundImage: "linear-gradient(to bottom, var(--background), transparent)" }}
+        style={{ backgroundImage: "linear-gradient(to bottom, var(--sidebar), transparent)" }}
       />
       <div
         aria-hidden
         className={`pointer-events-none absolute bottom-0 inset-x-0 h-7 transition-opacity duration-300 ${fadeBottom ? "opacity-100" : "opacity-0"}`}
-        style={{ backgroundImage: "linear-gradient(to top, var(--background), transparent)" }}
+        style={{ backgroundImage: "linear-gradient(to top, var(--sidebar), transparent)" }}
       />
     </div>
   );
