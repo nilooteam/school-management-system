@@ -221,7 +221,7 @@ export function Landing({
   return (
     <div data-bahar-home className="min-h-screen flex flex-col bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-background border-b border-hairline-soft">
+      <header data-bahar-site-header className="sticky top-0 z-50 bg-background border-b border-hairline-soft">
         <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 shrink-0" aria-label="بهار">
             <Image src="/logo.svg" alt={t("site.footer.logoAlt")} width={34} height={34} priority />
@@ -272,7 +272,7 @@ export function Landing({
 
       <main className="flex-1">
         {/* Hero */}
-        <section className="relative overflow-hidden">
+        <section data-bahar-hero className="relative overflow-hidden">
           <div className="absolute inset-0 b-hero-grad" aria-hidden />
           <div className="relative max-w-6xl mx-auto px-4 md:px-6 pt-14 md:pt-20 pb-14 md:pb-20">
             <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
@@ -374,7 +374,7 @@ export function Landing({
         </section>
 
         {/* Feature tiles */}
-        <section id="features" className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
+        <section id="features" data-bahar-features className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {FEATURE_TILES.map((f) => (
               <div key={f.tKey} className="b-card-sm p-5 md:p-6 flex flex-col gap-3">
@@ -389,7 +389,7 @@ export function Landing({
         </section>
 
         {/* Photographic cards */}
-        <section className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-10 grid md:grid-cols-2 gap-6">
+        <section data-bahar-showcase className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-10 grid md:grid-cols-2 gap-6">
           {[
             {
               img: "/img/manager-desk.png",
@@ -428,7 +428,7 @@ export function Landing({
         </section>
 
         {/* Roles */}
-        <section id="roles" className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
+        <section id="roles" data-bahar-roles className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
           <h2 className="t-display font-medium text-center">{t("site.roles.heading")}</h2>
           <p className="t-sub text-center mt-4 max-w-2xl mx-auto">
             {t("site.roles.sub")}
@@ -463,7 +463,7 @@ export function Landing({
         </section>
 
         {/* Modules */}
-        <section className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
+        <section data-bahar-modules className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
           <h2 className="t-display font-medium text-center">{t("site.modules.heading")}</h2>
           <p className="t-sub text-center mt-4">{t("site.modules.sub")}</p>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-10">
@@ -480,7 +480,7 @@ export function Landing({
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="max-w-3xl mx-auto px-4 md:px-6 py-12 md:py-16">
+        <section id="faq" data-bahar-faq className="max-w-3xl mx-auto px-4 md:px-6 py-12 md:py-16">
           <h2 className="t-h1 font-medium text-center">{t("site.faq.heading")}</h2>
           <div className="flex flex-col gap-3 mt-8">
             {faqs.map((f) => (
@@ -490,7 +490,7 @@ export function Landing({
         </section>
 
         {/* CTA */}
-        <section className="max-w-6xl mx-auto px-4 md:px-6 pb-16 md:pb-24">
+        <section data-bahar-cta className="max-w-6xl mx-auto px-4 md:px-6 pb-16 md:pb-24">
           <div className="b-card-tint p-8 md:p-14 text-center flex flex-col items-center gap-5">
             <Image src="/logo.svg" alt="بهار" width={56} height={56} />
             <h2 className="t-h1 font-medium">{t("site.cta.heading")}</h2>
