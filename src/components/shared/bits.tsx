@@ -42,7 +42,7 @@ export function PageHeader({
   return (
     <header data-bahar-page-heading className="b-rise no-print flex flex-wrap items-end justify-between gap-4 mb-7 md:mb-9">
       <div className="flex min-w-0 flex-col gap-2">
-        <span className="h-1 w-10 rounded-full bg-blossom/80" aria-hidden="true" />
+        <span className="h-1 w-12 rounded-full bg-gradient-to-l from-spring to-blossom" aria-hidden="true" />
         <h1 className="text-[26px] md:text-[34px] font-bold leading-[1.25] tracking-tight text-ink">{grad ? <span className="b-grad-text">{title}</span> : title}</h1>
         {desc && <p className="t-sm text-steel max-w-2xl leading-7">{desc}</p>}
       </div>
