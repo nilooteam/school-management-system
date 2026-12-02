@@ -365,11 +365,11 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
     <div data-bahar-shell className="min-h-screen bg-background flex flex-col">
       <SkipLink />
       {/* هدر موبایل — بدون همبرگر؛ ناوبری موبایل = لانچر app-screen داخل داشبورد */}
-      <header className="lg:hidden sticky top-0 z-40 bg-background border-b border-hairline-soft flex items-center justify-between gap-1 px-3 h-16 no-print">
+      <header className="lg:hidden sticky top-0 z-40 flex h-[4.25rem] items-center justify-between gap-2 border-b border-hairline-soft bg-background/95 px-3 shadow-[0_8px_28px_-25px_rgba(37,99,235,0.55)] backdrop-blur-xl no-print">
         <div className="flex items-center gap-1.5 min-w-0">
           <button
             onClick={() => setMobileNavOpen(true)}
-            className="w-10 h-10 rounded-full flex items-center justify-center text-ink hover:bg-spring-tint transition-colors shrink-0"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-spring/15 bg-spring-tint text-spring-deep transition-colors hover:bg-spring/15"
             aria-label={t("shell.sectionsMenu")}
             title={t("shell.sectionsMenu")}
           >
@@ -394,7 +394,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
               >
                 <ArrowLeft className="w-5 h-5 flip-rtl" />
               </Link>
-              <span className="text-[14px] font-bold truncate min-w-0" style={{ fontFamily: "var(--font-heading)" }}>
+              <span className="min-w-0 truncate text-[13px] font-extrabold text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
                 {activeSection ? (activeSection.tKey ? t(activeSection.tKey) : activeSection.label) : "بهار"}
               </span>
             </>
@@ -598,7 +598,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
         </div>
       </div>
 
-      {/* منوی همبرگری موبایل — دسته‌بندی‌شده، جایگزین لانچر مربعی داشبورد */}
+      {/* منوی موبایل — ناوبری نقش‌محور */}
       <AnimatePresence>
         {mobileNavOpen && (
           <>
@@ -607,7 +607,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] lg:hidden"
+              className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-sm lg:hidden"
               onClick={() => setMobileNavOpen(false)}
               aria-hidden
             />
@@ -616,34 +616,62 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
               animate={{ x: 0 }}
               exit={{ x: isRtl ? "106%" : "-106%" }}
               transition={springRubber}
-              className="fixed inset-y-0 start-0 z-50 w-[86vw] max-w-[340px] bg-background shadow-2xl flex flex-col lg:hidden"
+              className="fixed inset-y-0 start-0 z-50 flex w-[88vw] max-w-[370px] flex-col overflow-hidden border-e border-hairline-soft bg-background shadow-2xl lg:hidden"
               role="dialog"
               aria-modal="true"
               aria-label={t("shell.mobileMenu")}
             >
-              <div className="flex items-center gap-2.5 h-16 px-4 border-b border-hairline-soft shrink-0">
-                <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={28} height={28} className="shrink-0" />
-                <span className="font-bold text-[18px] flex-1 truncate" style={{ fontFamily: "var(--font-heading)" }}>
-                  بهار
-                </span>
-                <button
-                  onClick={() => setMobileNavOpen(false)}
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-steel hover:bg-spring-tint transition-colors shrink-0"
-                  aria-label={t("shell.closeMenu")}
-                >
-                  <X className="w-5 h-5" />
-                </button>
+              <div className="relative shrink-0 overflow-hidden border-b border-spring/15 bg-card px-4 pb-5 pt-5">
+                <div aria-hidden="true" className="pointer-events-none absolute -end-16 -top-20 h-48 w-48 rounded-full bg-spring/10 blur-3xl" />
+                <div className="relative flex items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-spring text-white shadow-lg shadow-spring/20">
+                    <Image src={brand.logoUrl || "/logo.svg"} alt="بهار" width={27} height={27} className="h-7 w-7 object-contain" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <b className="block truncate text-lg font-black text-foreground">بهار</b>
+                    <span className="mt-0.5 block truncate text-[10px] font-semibold text-steel">{user.schoolName ?? "فضای کاری سامانه"}</span>
+                  </div>
+                  <button
+                    onClick={() => setMobileNavOpen(false)}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-hairline-soft bg-background text-steel transition-colors hover:bg-spring-tint hover:text-spring-deep"
+                    aria-label={t("shell.closeMenu")}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="mt-5 flex items-center gap-3 rounded-2xl border border-spring/15 bg-spring-tint/50 p-3">
+                  <UserAvatar user={avatarUser} size={42} />
+                  <div className="min-w-0 flex-1">
+                    <b className="block truncate text-xs font-extrabold text-foreground">{user.firstName} {user.lastName}</b>
+                    <span className="mt-0.5 block truncate text-[10px] font-semibold text-steel">{ROLE_LABELS[user.role] ?? user.role}</span>
+                  </div>
+                  <span className="rounded-full bg-spring px-2.5 py-1 text-[9px] font-extrabold text-white">فعال</span>
+                </div>
+
+                {inSchoolPanel && (
+                  <button
+                    onClick={exitSchoolPanel}
+                    disabled={exiting}
+                    className="mt-3 flex min-h-10 w-full items-center gap-2 rounded-xl border border-spring/20 bg-background px-3 text-xs font-extrabold text-spring-deep transition-colors hover:bg-spring-tint"
+                    title={t("shell.exitSchoolPanel")}
+                  >
+                    <DoorOpen className="h-4 w-4 shrink-0" />
+                    <span>{t("shell.exitSchoolPanel")}</span>
+                    <ArrowLeft className="ms-auto h-3.5 w-3.5 flip-rtl" />
+                  </button>
+                )}
               </div>
 
-              <div className="flex-1 overflow-y-auto b-scroll px-3 py-3">
-                {groupedItems.map((g) => (
-                  <div key={g.key} className="mb-4">
-                    <div className="flex items-center gap-1.5 px-2 pt-1 pb-2" aria-hidden>
-                      <g.icon className="w-3.5 h-3.5 text-stone" />
-                      <span className="text-[12px] font-bold tracking-wide text-stone">{g.tKey ? t(g.tKey) : g.label}</span>
-                      <span className="text-[12px] text-stone/70">({faNumber(g.items.length)})</span>
-                    </div>
-                    <div className="flex flex-col gap-0.5">
+              <div className="flex-1 overflow-y-auto px-3 py-4">
+                <nav aria-label={t("shell.sectionsMenu")} className="flex flex-col gap-5">
+                  {groupedItems.map((g) => (
+                    <section key={g.key} className="flex flex-col gap-1">
+                      <div className="mb-1 flex items-center gap-2 px-2">
+                        <g.icon className="h-3.5 w-3.5 text-spring" />
+                        <span className="text-[10px] font-black tracking-wide text-steel">{g.tKey ? t(g.tKey) : g.label}</span>
+                        <span className="ms-auto text-[10px] font-semibold text-stone">{faNumber(g.items.length)}</span>
+                      </div>
                       {g.items.map((n) => {
                         const active = n.href === "/app" ? pathname === "/app" : pathname.startsWith(n.href);
                         const badge = n.badgeKey ? badges[n.badgeKey] : 0;
@@ -653,56 +681,36 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
                             href={n.href}
                             onClick={() => setMobileNavOpen(false)}
                             aria-current={active ? "page" : undefined}
-                            className={`flex items-center gap-3 rounded-2xl px-2.5 py-2 text-[14px] font-bold transition-colors ${
-                              active
-                                ? "bg-spring-tint text-spring-deep"
-                                : "text-ink hover:bg-spring-tint/60"
-                            }`}
+                            className={`group flex min-h-11 items-center gap-3 rounded-xl px-3 text-[13px] font-bold transition-all ${active
+                              ? "bg-spring text-white shadow-md shadow-spring/15"
+                              : "text-ink hover:bg-spring-tint hover:text-spring-deep"}`}
                           >
-                            <n.icon className={`w-5 h-5 shrink-0 ${active ? "text-spring-deep" : "text-steel"}`} />
-                            <span className="flex-1 truncate">{n.tKey ? t(n.tKey) : n.label}</span>
-                            {badge > 0 && (
-                              <span className="b-badge b-badge-critical !px-2 !py-0.5 !text-[12px]">{faNumber(badge)}</span>
-                            )}
+                            <n.icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-white" : "text-steel group-hover:text-spring-deep"}`} />
+                            <span className="min-w-0 flex-1 truncate">{n.tKey ? t(n.tKey) : n.label}</span>
+                            {badge > 0 && <span className={`min-w-6 rounded-full px-1.5 py-0.5 text-center text-[10px] font-black ${active ? "bg-white/20 text-white" : "bg-destructive/10 text-destructive"}`}>{faNumber(badge)}</span>}
                           </Link>
                         );
                       })}
-                    </div>
-                  </div>
-                ))}
+                    </section>
+                  ))}
+                </nav>
               </div>
 
-              <div className="p-3 border-t border-hairline-soft shrink-0">
-                <div className="b-card-sm !rounded-2xl p-3 flex flex-col gap-2">
-                  <div className="flex items-center gap-3 w-full">
-                    <UserAvatar user={avatarUser} size={40} />
-                    <span className="flex flex-col min-w-0 flex-1">
-                      <span className="text-[14px] font-bold truncate">{user.firstName} {user.lastName}</span>
-                      <span className="text-[12px] text-steel truncate">{ROLE_LABELS[user.role] ?? user.role}</span>
-                    </span>
-                  </div>
-                  {inSchoolPanel && (
-                    <button
-                      onClick={exitSchoolPanel}
-                      disabled={exiting}
-                      className="b-btn b-btn-spring w-full"
-                      title={t("shell.exitSchoolPanel")}
-                    >
-                      <DoorOpen className="w-4 h-4 shrink-0" />
-                      {t("shell.exitSchoolPanel")}
-                    </button>
-                  )}
-                  <div className="flex items-center gap-1 pt-2 border-t border-hairline-soft w-full">
+              <div className="shrink-0 border-t border-hairline-soft bg-card p-3">
+                <div className="flex items-center gap-2">
+                  <div className="flex flex-1 items-center gap-2 rounded-xl border border-hairline-soft bg-background px-2 py-1">
                     <ThemeToggle />
-                    <button
-                      onClick={logout}
-                      className="ms-auto w-9 h-9 rounded-full flex items-center justify-center text-steel hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
-                      title={t("shell.logout")}
-                      aria-label={t("shell.logoutShort")}
-                    >
-                      <LogOut className="w-5 h-5 flip-rtl" />
-                    </button>
+                    <span className="text-[10px] font-semibold text-steel">نمایش</span>
                   </div>
+                  <button
+                    onClick={logout}
+                    className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-destructive/15 bg-destructive/5 text-xs font-extrabold text-destructive transition-colors hover:bg-destructive/10"
+                    title={t("shell.logout")}
+                    aria-label={t("shell.logoutShort")}
+                  >
+                    <LogOut className="h-4 w-4 flip-rtl" />
+                    {t("shell.logout")}
+                  </button>
                 </div>
               </div>
             </motion.div>
