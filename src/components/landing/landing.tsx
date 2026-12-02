@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { SITE_CATALOG, LONG_CATALOG } from "@/lib/langs";
+import { faNumber } from "@/lib/persian";
 
 const NAV = [
   { href: "#features", key: "site.nav.features" },
