@@ -18,6 +18,7 @@ import { PageHeader, StatCard, LoadingBlock, EmptyState, ErrorBox } from "@/comp
 import { LineChart, BarChart, DonutChart, VBarChart, RadialGauge } from "@/components/shared/charts";
 import { StaggerGroup, StaggerItem, CountUp } from "@/components/shared/motion";
 import { ScrollReveal } from "@/components/shared/scroll-motion";
+import { useShellUser } from "@/components/app-shell/app-shell";
 
 /* ============================================================
    بهار | داشبورد نقش‌محور — مرکز اقدامات + بینش + چارت
@@ -46,17 +47,18 @@ const ROLE_TKEY: Record<string, string> = {
   PARENT: "role.parent",
 };
 
-const DASHBOARD_FOCUS: Record<string, { role: string; title: string; description: string; icon: typeof LifeBuoy }> = {
-  service: { role: "SUPER_ADMIN", title: "dashboard.systemStatus", description: "dashboard.systemSummary", icon: HeartPulse },
-  school: { role: "MANAGER", title: "dashboard.schoolHealth", description: "dashboard.changesSinceYesterday", icon: SchoolIcon },
-  teacher: { role: "TEACHER", title: "dashboard.myTodaySchedule", description: "dashboard.teacherQuickActions", icon: ClipboardCheck },
-  student: { role: "STUDENT", title: "dashboard.subjectTrends", description: "dashboard.todaySchedule", icon: GraduationCap },
-  parent: { role: "PARENT", title: "dashboard.schoolNotices", description: "dashboard.pendingMeetings", icon: Users },
+const DASHBOARD_FOCUS: Record<string, { title: string; description: string; icon: typeof LifeBuoy }> = {
+  service: { title: "dashboard.systemStatus", description: "dashboard.systemSummary", icon: HeartPulse },
+  school: { title: "dashboard.schoolHealth", description: "dashboard.changesSinceYesterday", icon: SchoolIcon },
+  teacher: { title: "dashboard.myTodaySchedule", description: "dashboard.teacherQuickActions", icon: ClipboardCheck },
+  student: { title: "dashboard.subjectTrends", description: "dashboard.todaySchedule", icon: GraduationCap },
+  parent: { title: "dashboard.schoolNotices", description: "dashboard.pendingMeetings", icon: Users },
 };
 
 
 export default function DashboardPage() {
   const { t } = useLang();
+  const { user } = useShellUser();
   const [data, setData] = useState<Dash | null>(null);
   type ACItem = { key: string; title: string; description: string; count: number; href: string; severity: string; icon: string };
   const [actionCenter, setActionCenter] = useState<{ items: ACItem[]; needsAttention: ACItem[] } | null>(null);
@@ -73,11 +75,11 @@ export default function DashboardPage() {
 
   return (
     <div data-bahar-dashboard className="bahar-dashboard">
-      <ScrollReveal className="mb-2"><PageHeader title={greeting(t)} desc={subTitle(data, t)} eyebrow={t(ROLE_TKEY[DASHBOARD_FOCUS[data.scope]?.role ?? ""] ?? "dashboard.systemSummary")} grad /></ScrollReveal>
+      <ScrollReveal className="mb-2"><PageHeader title={greeting(t)} desc={subTitle(data, t)} eyebrow={t(ROLE_TKEY[user.role] ?? "dashboard.systemSummary")} grad /></ScrollReveal>
       {DASHBOARD_FOCUS[data.scope] && (
         <ScrollReveal delay={0.03}>
           <DashboardFocusPanel
-            roleLabel={t(ROLE_TKEY[DASHBOARD_FOCUS[data.scope].role] ?? "")}
+            roleLabel={t(ROLE_TKEY[user.role] ?? "dashboard.systemSummary")}
             title={t(DASHBOARD_FOCUS[data.scope].title)}
             description={t(DASHBOARD_FOCUS[data.scope].description)}
             icon={DASHBOARD_FOCUS[data.scope].icon}
