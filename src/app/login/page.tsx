@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { toast } from "sonner";
-import { Loader2, ArrowRight, KeyRound, IdCard, Lock, Sprout, Fingerprint } from "lucide-react";
+import { Loader2, ArrowRight, KeyRound, IdCard, Lock, Sprout, Fingerprint, LayoutGrid, CalendarDays, ShieldCheck } from "lucide-react";
 import { loginWithPasskey, passkeySupported } from "@/lib/passkey-client";
 import { apiGet, apiPost, ApiClientError } from "@/lib/client";
 import { enDigits } from "@/lib/persian";
@@ -196,200 +196,271 @@ function LoginForm() {
     }
   }
 
+  /* ── بهار نو — پنل برندِ سطر آغازین (راست در RTL): چراغ راهنمای محصول ── */
+  const brandPillars = [
+    {
+      icon: LayoutGrid,
+      title: "بیش از ۵۰ بخش مدرسه‌ای",
+      desc: "حضور و غیاب، نمرات و کارنامه، مالی، کتابخانه، خوابگاه و…",
+    },
+    {
+      icon: CalendarDays,
+      title: "فارسی و تقویم جلالی",
+      desc: "سایت عمومی برای هر مدرسه، فرم ثبت‌نام و اطلاع‌رسانی والدین",
+    },
+    {
+      icon: ShieldCheck,
+      title: "ورود امن چندلایه",
+      desc: "کپچای هوشمند، کد یکبارمصرف، تأیید دومرحله‌ای و کلید عبور",
+    },
+  ];
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <div className="flex items-center justify-between px-4 md:px-6 h-14 max-w-6xl w-full mx-auto">
+      <div className="flex items-center justify-between px-4 md:px-6 h-14 max-w-6xl w-full mx-auto no-print">
         <span className="t-cap text-stone">بهار · سامانه مدیریت مدرسه</span>
         <div className="flex items-center gap-2">
           <LanguageSwitcher compact />
           <ThemeToggle />
         </div>
       </div>
-      <div className="flex-1 flex items-center justify-center px-4 py-10 relative overflow-hidden">
-        <div className="absolute inset-0 b-hero-grad b-aurora opacity-70" aria-hidden />
-        <div className="relative w-full max-w-md">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-steel hover:text-spring mb-6 transition-colors"
-          >
-            <ArrowRight className="w-4 h-4" /> بازگشت به صفحه اصلی
-          </Link>
 
-          <div className="b-card p-8 md:p-10 b-rise">
-            <div className="flex flex-col items-center gap-3 mb-8">
-              <Image src={logoUrl || "/logo.svg"} alt="بهار" width={52} height={52} />
-              <h1 className="text-2xl font-bold b-grad-text">{t("auth.login.title")}</h1>
-              <p className="t-sm text-steel text-center">
-                {shadEnabled
-                  ? t("auth.login.hint")
-                  : "نام کاربری همه کاربران «کد ملی» است و رمز عبور به‌صورت تصادفی توسط سامانه ساخته و به شما تحویل داده می‌شود"}
-              </p>
-            </div>
-
-            <form onSubmit={submit} className="flex flex-col gap-4">
-              <label className="flex flex-col gap-2">
-                <span className="text-sm font-bold">{t("auth.login.username")}</span>
-                <div className="relative">
-                  <IdCard className="absolute end-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-stone" />
-                  <input
-                    dir="ltr"
-                    inputMode="numeric"
-                    autoComplete="username"
-                    value={nationalId}
-                    onChange={(e) => setNationalId(e.target.value)}
-                    className="b-input pe-10 text-start tracking-widest"
-                    placeholder="xxxxxxxxxx"
-                    maxLength={12}
-                  />
-                </div>
-              </label>
-
-              <label className="flex flex-col gap-2">
-                <span className="text-sm font-bold">{t("auth.login.password")}</span>
-                <div className="relative">
-                  <KeyRound className="absolute end-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-stone" />
-                  <input
-                    type="password"
-                    dir="ltr"
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="b-input pe-10 text-start"
-                    placeholder="••••••••"
-                  />
-                </div>
-              </label>
-
-              {error && (
-                <div className="b-card-sm !border-destructive/30 bg-destructive/5 text-destructive px-4 py-3 text-sm font-medium">
-                  {error}
-                </div>
-              )}
-
-              {/* ── کپچای امن — فقط پس از تلاش‌های ناموفق (رفتار مشکوک) ── */}
-              {captchaRequired && (
-                <div className="b-card-sm p-4 bg-spring-tint/30 !border-spring/25 b-rise">
-                  <CaptchaField key={captchaEpoch} value={captcha} onChange={setCaptcha} />
-                </div>
-              )}
-
-              <button type="submit" disabled={loading || Boolean(pending2fa) || Boolean(pendingOtp) || (captchaRequired && captcha.answer.trim().length === 0)} className="b-btn b-btn-spring w-full">
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : t("auth.login.submit")}
-              </button>
-
-              {/* ── ورود با Passkey (بدون رمز) ── */}
-              {passkeySupported() && (
-                <button
-                  type="button"
-                  disabled={passkeyBusy}
-                  className="b-btn b-btn-soft w-full"
-                  onClick={async () => {
-                    const nid = enDigits(nationalId).trim();
-                    if (!nid) { setError("برای ورود با کلید عبور، اول کد ملی را بنویسید."); return; }
-                    setError(null);
-                    setPasskeyBusy(true);
-                    try {
-                      await loginWithPasskey(nid);
-                      toast.success("خوش آمدید! ورود با کلید عبور موفق بود.");
-                      router.replace("/app");
-                    } catch (err) {
-                      setError(err instanceof Error ? err.message : "ورود با کلید عبور ناموفق بود.");
-                    } finally { setPasskeyBusy(false); }
-                  }}
-                >
-                  {passkeyBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Fingerprint className="w-4 h-4" />}
-                  ورود با کلید عبور (Passkey)
-                </button>
-              )}
-
-              {/* ── مرحلهٔ کد یکبارمصرف (راند ۱۸) ── */}
-              {pendingOtp && (
-                <div className="b-card-sm p-4 bg-spring-tint/40 !border-spring/30">
-                  <b className="block text-sm mb-1 text-spring-deep">
-                    کد یکبارمصرف ({pendingOtp.channel === "sms" ? "پیامک" : "ایمیل"})
-                  </b>
-                  <p className="text-xs text-steel leading-relaxed mb-3">
-                    رمز درست بود — کد ۶ رقمی را که {pendingOtp.channel === "sms" ? "به موبایل" : "به ایمیل"}
-                    {pendingOtp.maskedTo ? <> (<b dir="ltr" className="font-mono">{pendingOtp.maskedTo}</b>)</> : null} ارسال شد وارد کنید.
-                    اعتبار کد ۵ دقیقه است.
-                  </p>
-                  <input
-                    className="b-input text-start !font-mono !tracking-[0.35em]"
-                    dir="ltr"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    autoFocus
-                    value={codeOtp}
-                    onChange={(e) => setCodeOtp(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
-                    placeholder="- - - - - -"
-                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submitOtp(e as unknown as React.FormEvent); } }}
-                  />
-                  {/* راند ۱۹: کپچای مرحلهٔ OTP — پس از کدهای اشتباه پیاپی */}
-                  {otpCaptchaRequired && (
-                    <div className="mt-3 b-rise">
-                      <CaptchaField key={`otp-${captchaEpoch}`} value={captcha} onChange={setCaptcha} />
-                    </div>
-                  )}
-                  <div className="flex gap-2 mt-3">
-                    <button type="button" onClick={submitOtp} disabled={otpBusy || codeOtp.length < 6 || (otpCaptchaRequired && captcha.answer.trim().length === 0)} className="b-btn b-btn-spring flex-1">
-                      {otpBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : "تأیید و ورود"}
-                    </button>
-                    <button type="button" onClick={resendOtp} disabled={otpBusy} className="b-btn b-btn-soft" title="ارسال مجدد کد">
-                      ارسال مجدد
-                    </button>
-                    <button type="button" onClick={() => { setPendingOtp(null); setCodeOtp(""); setOtpCaptchaRequired(false); setError(null); }} className="b-btn b-btn-ghost">
-                      بازگشت
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* ── مرحله دوم: کد تأیید 2FA (راند ۱۶) ── */}
-              {pending2fa && (
-                <div className="b-card-sm p-4 bg-spring-tint/40 !border-spring/30">
-                  <b className="block text-sm mb-1 text-spring-deep">تأیید دو مرحله‌ای</b>
-                  <p className="text-xs text-steel leading-relaxed mb-3">
-                    رمز درست بود — حالا کد ۶ رقمی فعلی را از اپ احرازگر (Google Authenticator / Aegis / …) وارد کنید.
-                    اگر به اپ دسترسی ندارید، یکی از «کدهای بازیابی» (XXXX-XXXX) را وارد کنید.
-                  </p>
-                  <input
-                    className="b-input text-start !font-mono !tracking-[0.3em]"
-                    dir="ltr"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    autoFocus
-                    value={code2fa}
-                    onChange={(e) => setCode2fa(e.target.value)}
-                    placeholder="------"
-                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submit2fa(e as unknown as React.FormEvent); } }}
-                  />
-                  <div className="flex gap-2 mt-3">
-                    <button type="button" onClick={submit2fa} disabled={loading || code2fa.length < 6} className="b-btn b-btn-spring flex-1">
-                      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "تأیید و ورود"}
-                    </button>
-                    <button type="button" onClick={() => { setPending2fa(null); setCode2fa(""); setError(null); }} className="b-btn b-btn-ghost">
-                      بازگشت
-                    </button>
-                  </div>
-                </div>
-              )}
-            </form>
+      {/* بهار نو — چیدمان دوستونه: روایت محصول + فرم ورود */}
+      <div className="flex-1 grid lg:grid-cols-[1.05fr_1fr] items-stretch">
+        {/* پنل برند — سطر آغازین (راست در RTL)، فقط دسکتاپ */}
+        <aside className="hidden lg:flex relative overflow-hidden flex-col gap-8 p-10 xl:p-14 b-hero-grad b-aurora no-print">
+          <div className="relative">
+            <Link href="/" className="flex items-center gap-3">
+              <Image src={logoUrl || "/logo.svg"} alt="بهار" width={44} height={44} className="shrink-0" />
+              <span className="text-2xl font-bold" style={{ fontFamily: "var(--font-heading)" }}>بهار</span>
+            </Link>
           </div>
 
-          <p className="t-cap text-stone text-center mt-6 flex items-center justify-center gap-1.5">
-            <Lock className="w-3 h-3" /> پس از ورود اول، از پروفایل رمز عبور خود را تغییر دهید.
-          </p>
-
-          {/* حساب ندارید؟ → صفحه معرفی محصول */}
-          <div className="b-card-sm mt-4 p-4 flex items-center gap-3">
-            <span className="w-9 h-9 rounded-full bg-spring-tint text-spring flex items-center justify-center shrink-0">
-              <Sprout className="w-4 h-4" />
+          <div className="relative flex flex-col gap-4 max-w-md">
+            <span className="b-badge b-badge-spring w-fit">
+              <Sprout className="w-3.5 h-3.5" /> سامانه جامع مدیریت مدرسه
             </span>
-            <div className="flex-1 min-w-0">
-              <b className="text-xs block">حساب ندارید؟</b>
-              <p className="text-xs text-steel leading-relaxed">بهار را از نزدیک ببینید؛ همهٔ قابلیت‌ها در یک صفحه.</p>
+            <h2 className="t-h1">مدرسه‌تان را مثل بهار اداره کنید</h2>
+            <p className="t-sub">
+              همه‌چیزِ مدرسه — از حضور و غیاب و نمرات تا مالی، پیام‌رسانی والدین و سایت عمومی —
+              در یک سامانه فارسی، یک‌جا و هماهنگ.
+            </p>
+          </div>
+
+          <ul className="relative flex flex-col gap-3 max-w-md">
+            {brandPillars.map((p) => (
+              <li key={p.title} className="b-card-sm p-3.5 flex items-center gap-3.5">
+                <span className="w-10 h-10 rounded-2xl bg-spring-tint text-spring flex items-center justify-center shrink-0">
+                  <p.icon className="w-5 h-5" />
+                </span>
+                <span className="flex flex-col min-w-0 gap-0.5">
+                  <b className="text-[14px] truncate">{p.title}</b>
+                  <span className="text-[12px] text-steel truncate">{p.desc}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="relative b-card overflow-hidden p-0 b-shadow-rail mt-auto">
+            <Image
+              src="/img/hero-classroom.png"
+              alt="کلاس درس مدرسه"
+              width={1344}
+              height={768}
+              className="w-full h-auto aspect-[7/4] object-cover"
+            />
+          </div>
+
+          <p className="relative t-cap text-steel">بهار کاملاً رایگان است؛ همهٔ قابلیت‌ها برای همهٔ مدارس.</p>
+        </aside>
+
+        {/* ستون فرم — سطر پایانی (چپ در RTL) */}
+        <div className="relative flex items-center justify-center px-4 py-10 overflow-hidden">
+          <div className="absolute inset-0 b-hero-grad b-aurora opacity-70 lg:opacity-40" aria-hidden />
+          <div className="relative w-full max-w-md">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-sm text-steel hover:text-spring mb-6 transition-colors"
+            >
+              <ArrowRight className="w-4 h-4" /> بازگشت به صفحه اصلی
+            </Link>
+
+            <div className="b-card p-8 md:p-10 b-rise">
+              <div className="flex flex-col items-center gap-3 mb-8">
+                <Image src={logoUrl || "/logo.svg"} alt="بهار" width={52} height={52} />
+                <h1 className="text-2xl font-bold b-grad-text">{t("auth.login.title")}</h1>
+                <p className="t-sm text-steel text-center">
+                  {shadEnabled
+                    ? t("auth.login.hint")
+                    : "نام کاربری همه کاربران «کد ملی» است و رمز عبور به‌صورت تصادفی توسط سامانه ساخته و به شما تحویل داده می‌شود"}
+                </p>
+              </div>
+
+              <form onSubmit={submit} className="flex flex-col gap-4">
+                <label className="flex flex-col gap-2">
+                  <span className="text-sm font-bold">{t("auth.login.username")}</span>
+                  <div className="relative">
+                    <IdCard className="absolute end-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-stone" />
+                    <input
+                      dir="ltr"
+                      inputMode="numeric"
+                      autoComplete="username"
+                      value={nationalId}
+                      onChange={(e) => setNationalId(e.target.value)}
+                      className="b-input pe-10 text-start tracking-widest"
+                      placeholder="xxxxxxxxxx"
+                      maxLength={12}
+                    />
+                  </div>
+                </label>
+
+                <label className="flex flex-col gap-2">
+                  <span className="text-sm font-bold">{t("auth.login.password")}</span>
+                  <div className="relative">
+                    <KeyRound className="absolute end-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-stone" />
+                    <input
+                      type="password"
+                      dir="ltr"
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="b-input pe-10 text-start"
+                      placeholder="••••••••"
+                    />
+                  </div>
+                </label>
+
+                {error && (
+                  <div className="b-card-sm !border-destructive/30 bg-destructive/5 text-destructive px-4 py-3 text-sm font-medium">
+                    {error}
+                  </div>
+                )}
+
+                {/* ── کپچای امن — فقط پس از تلاش‌های ناموفق (رفتار مشکوک) ── */}
+                {captchaRequired && (
+                  <div className="b-card-sm p-4 bg-spring-tint/30 !border-spring/25 b-rise">
+                    <CaptchaField key={captchaEpoch} value={captcha} onChange={setCaptcha} />
+                  </div>
+                )}
+
+                <button type="submit" disabled={loading || Boolean(pending2fa) || Boolean(pendingOtp) || (captchaRequired && captcha.answer.trim().length === 0)} className="b-btn b-btn-spring w-full">
+                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : t("auth.login.submit")}
+                </button>
+
+                {/* ── ورود با Passkey (بدون رمز) ── */}
+                {passkeySupported() && (
+                  <button
+                    type="button"
+                    disabled={passkeyBusy}
+                    className="b-btn b-btn-soft w-full"
+                    onClick={async () => {
+                      const nid = enDigits(nationalId).trim();
+                      if (!nid) { setError("برای ورود با کلید عبور، اول کد ملی را بنویسید."); return; }
+                      setError(null);
+                      setPasskeyBusy(true);
+                      try {
+                        await loginWithPasskey(nid);
+                        toast.success("خوش آمدید! ورود با کلید عبور موفق بود.");
+                        router.replace("/app");
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : "ورود با کلید عبور ناموفق بود.");
+                      } finally { setPasskeyBusy(false); }
+                    }}
+                  >
+                    {passkeyBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Fingerprint className="w-4 h-4" />}
+                    ورود با کلید عبور (Passkey)
+                  </button>
+                )}
+
+                {/* ── مرحلهٔ کد یکبارمصرف (راند ۱۸) ── */}
+                {pendingOtp && (
+                  <div className="b-card-sm p-4 bg-spring-tint/40 !border-spring/30">
+                    <b className="block text-sm mb-1 text-spring-deep">
+                      کد یکبارمصرف ({pendingOtp.channel === "sms" ? "پیامک" : "ایمیل"})
+                    </b>
+                    <p className="text-xs text-steel leading-relaxed mb-3">
+                      رمز درست بود — کد ۶ رقمی را که {pendingOtp.channel === "sms" ? "به موبایل" : "به ایمیل"}
+                      {pendingOtp.maskedTo ? <> (<b dir="ltr" className="font-mono">{pendingOtp.maskedTo}</b>)</> : null} ارسال شد وارد کنید.
+                      اعتبار کد ۵ دقیقه است.
+                    </p>
+                    <input
+                      className="b-input text-start !font-mono !tracking-[0.35em]"
+                      dir="ltr"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      autoFocus
+                      value={codeOtp}
+                      onChange={(e) => setCodeOtp(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
+                      placeholder="- - - - - -"
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submitOtp(e as unknown as React.FormEvent); } }}
+                    />
+                    {/* راند ۱۹: کپچای مرحلهٔ OTP — پس از کدهای اشتباه پیاپی */}
+                    {otpCaptchaRequired && (
+                      <div className="mt-3 b-rise">
+                        <CaptchaField key={`otp-${captchaEpoch}`} value={captcha} onChange={setCaptcha} />
+                      </div>
+                    )}
+                    <div className="flex gap-2 mt-3">
+                      <button type="button" onClick={submitOtp} disabled={otpBusy || codeOtp.length < 6 || (otpCaptchaRequired && captcha.answer.trim().length === 0)} className="b-btn b-btn-spring flex-1">
+                        {otpBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : "تأیید و ورود"}
+                      </button>
+                      <button type="button" onClick={resendOtp} disabled={otpBusy} className="b-btn b-btn-soft" title="ارسال مجدد کد">
+                        ارسال مجدد
+                      </button>
+                      <button type="button" onClick={() => { setPendingOtp(null); setCodeOtp(""); setOtpCaptchaRequired(false); setError(null); }} className="b-btn b-btn-ghost">
+                        بازگشت
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* ── مرحله دوم: کد تأیید 2FA (راند ۱۶) ── */}
+                {pending2fa && (
+                  <div className="b-card-sm p-4 bg-spring-tint/40 !border-spring/30">
+                    <b className="block text-sm mb-1 text-spring-deep">تأیید دو مرحله‌ای</b>
+                    <p className="text-xs text-steel leading-relaxed mb-3">
+                      رمز درست بود — حالا کد ۶ رقمی فعلی را از اپ احرازگر (Google Authenticator / Aegis / …) وارد کنید.
+                      اگر به اپ دسترسی ندارید، یکی از «کدهای بازیابی» (XXXX-XXXX) را وارد کنید.
+                    </p>
+                    <input
+                      className="b-input text-start !font-mono !tracking-[0.3em]"
+                      dir="ltr"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      autoFocus
+                      value={code2fa}
+                      onChange={(e) => setCode2fa(e.target.value)}
+                      placeholder="------"
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submit2fa(e as unknown as React.FormEvent); } }}
+                    />
+                    <div className="flex gap-2 mt-3">
+                      <button type="button" onClick={submit2fa} disabled={loading || code2fa.length < 6} className="b-btn b-btn-spring flex-1">
+                        {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "تأیید و ورود"}
+                      </button>
+                      <button type="button" onClick={() => { setPending2fa(null); setCode2fa(""); setError(null); }} className="b-btn b-btn-ghost">
+                        بازگشت
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </form>
             </div>
-            
+
+            <p className="t-cap text-stone text-center mt-6 flex items-center justify-center gap-1.5">
+              <Lock className="w-3 h-3" /> پس از ورود اول، از پروفایل رمز عبور خود را تغییر دهید.
+            </p>
+
+            {/* حساب ندارید؟ → صفحه معرفی محصول */}
+            <div className="b-card-sm mt-4 p-4 flex items-center gap-3">
+              <span className="w-9 h-9 rounded-full bg-spring-tint text-spring flex items-center justify-center shrink-0">
+                <Sprout className="w-4 h-4" />
+              </span>
+              <div className="flex-1 min-w-0">
+                <b className="text-xs block">حساب ندارید؟</b>
+                <p className="text-xs text-steel leading-relaxed">بهار را از نزدیک ببینید؛ همهٔ قابلیت‌ها در یک صفحه.</p>
+              </div>
+
+            </div>
           </div>
         </div>
       </div>
