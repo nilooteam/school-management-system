@@ -317,20 +317,21 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
 }
 
 .dark {
+  /* Dark mode is true black with cobalt-blue interaction accents, not navy. */
   --spring: #60a5fa;
   --spring-deep: #93c5fd;
   --spring-soft: #3b82f6;
-  --spring-tint: #172554;
+  --spring-tint: #111827;
   --blossom: #38bdf8;
-  --blossom-tint: #0c2945;
+  --blossom-tint: #101418;
   --blossom-foreground: #e0f2fe;
-  --ink-deep: #f1f5f9;
-  --ink: #e2e8f0;
-  --steel: #94a3b8;
-  --stone: #64748b;
-  --hairline: #334155;
-  --hairline-soft: #1e293b;
-  --cloud: #080d18;
+  --ink-deep: #fafafa;
+  --ink: #f4f4f5;
+  --steel: #a1a1aa;
+  --stone: #71717a;
+  --hairline: #27272a;
+  --hairline-soft: #18181b;
+  --cloud: #050505;
 
   /* Semantic status colors stay distinct for clear feedback. */
   --success: #3fbf77;
@@ -342,51 +343,51 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
   --info-foreground: #0a1b2e;
 
   /* System surfaces */
-  --overlay: #030712;
-  --invert: #f1f5f9;
-  --invert-foreground: #0f172a;
-  --autofill-bg: #111c2e;
+  --overlay: #000000;
+  --invert: #fafafa;
+  --invert-foreground: #09090b;
+  --autofill-bg: #111113;
 
   /* Map surfaces */
-  --map-land: #1e293b;
-  --map-hover: #1e3a8a;
-  --map-stroke: #080d18;
+  --map-land: #18181b;
+  --map-hover: #1d4ed8;
+  --map-stroke: #000000;
   --map-label: #94a3b8;
   --map-label-strong: #93c5fd;
-  --map-label-selected: #071327;
+  --map-label-selected: #09090b;
 
   /* Surface hierarchy: canvas → sidebar → card → popover */
-  --background: #070b14;
-  --foreground: #e5eefc;
-  --card: #0c1424;
-  --card-foreground: #e5eefc;
-  --popover: #111c2f;
-  --popover-foreground: #e5eefc;
-  --primary: #1d4ed8;
+  --background: #000000;
+  --foreground: #f4f4f5;
+  --card: #09090b;
+  --card-foreground: #f4f4f5;
+  --popover: #111113;
+  --popover-foreground: #f4f4f5;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
-  --secondary: #121e31;
-  --secondary-foreground: #e5eefc;
-  --muted: #121e31;
-  --muted-foreground: #94a3b8;
-  --accent: #172554;
-  --accent-foreground: #bfdbfe;
+  --secondary: #111113;
+  --secondary-foreground: #f4f4f5;
+  --muted: #111113;
+  --muted-foreground: #a1a1aa;
+  --accent: #111827;
+  --accent-foreground: #93c5fd;
   --destructive: #f0284a;
   --destructive-foreground: #ffffff;
-  --border: #1e293b;
-  --input: #334155;
+  --border: #27272a;
+  --input: #3f3f46;
   --ring: #60a5fa;
   --chart-1: #60a5fa;
   --chart-2: #3b82f6;
   --chart-3: #38bdf8;
   --chart-4: #93c5fd;
   --chart-5: #1d4ed8;
-  --sidebar: #0a1220;
-  --sidebar-foreground: #e2e8f0;
+  --sidebar: #050505;
+  --sidebar-foreground: #f4f4f5;
   --sidebar-primary: #60a5fa;
-  --sidebar-primary-foreground: #071327;
-  --sidebar-accent: #172554;
-  --sidebar-accent-foreground: #bfdbfe;
-  --sidebar-border: #1e293b;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #111827;
+  --sidebar-accent-foreground: #93c5fd;
+  --sidebar-border: #27272a;
   --sidebar-ring: #60a5fa;
 }
 @layer base {
