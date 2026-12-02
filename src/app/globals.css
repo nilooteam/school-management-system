@@ -2210,7 +2210,7 @@ body { background: var(--cloud); }
   max-width: 82rem;
   padding-block: var(--site-section-space) clamp(2rem, 4vw, 3.5rem);
 }
-[data-bahar-features] > div > div {
+[data-bahar-feature-grid] > article {
   position: relative;
   min-height: 12.5rem;
   padding: 1.45rem;
@@ -2220,7 +2220,7 @@ body { background: var(--cloud); }
   background: var(--card);
   box-shadow: var(--bahar-shadow-card);
 }
-[data-bahar-features] > div > div::after {
+[data-bahar-feature-grid] > article::after {
   content: "";
   position: absolute;
   inset-inline-end: -2rem;
@@ -2230,7 +2230,7 @@ body { background: var(--cloud); }
   border-radius: 50%;
   background: color-mix(in srgb, var(--spring) 7%, transparent);
 }
-[data-bahar-features] > div > div > span:first-child {
+[data-bahar-feature-grid] > article > span:first-child {
   width: 2.9rem;
   height: 2.9rem;
   border-radius: 1rem;
@@ -2289,23 +2289,23 @@ body { background: var(--cloud); }
   color: var(--steel);
   line-height: 2;
 }
-[data-bahar-roles] > div > div {
+[data-bahar-role-grid] > article {
   min-height: 14.5rem;
   border-radius: 1.4rem;
   border: 1px solid var(--hairline-soft);
   background: var(--card);
   box-shadow: var(--bahar-shadow-card);
 }
-[data-bahar-roles] > div > div h3 { font-weight: 800; }
-[data-bahar-roles] > div > div li svg { color: var(--spring); }
-[data-bahar-modules] > div > div {
+[data-bahar-role-grid] > article h3 { font-weight: 800; }
+[data-bahar-role-grid] > article li svg { color: var(--spring); }
+[data-bahar-module-grid] > article {
   min-height: 10.75rem;
   border: 1px solid var(--hairline-soft);
   border-radius: 1.2rem;
   background: var(--card);
   box-shadow: 0 8px 24px -24px var(--foreground);
 }
-[data-bahar-modules] > div > div > span:first-child {
+[data-bahar-module-grid] > article > span:first-child {
   width: 2.65rem;
   height: 2.65rem;
   border-radius: .95rem;
@@ -2364,10 +2364,10 @@ body { background: var(--cloud); }
 .dark [data-bahar-hero] .b-card.b-shadow-rail {
   border-color: color-mix(in srgb, var(--spring) 28%, var(--hairline-soft));
 }
-.dark [data-bahar-features] > div > div,
+.dark [data-bahar-feature-grid] > article,
 .dark [data-bahar-showcase] > div,
-.dark [data-bahar-roles] > div > div,
-.dark [data-bahar-modules] > div > div,
+.dark [data-bahar-role-grid] > article,
+.dark [data-bahar-module-grid] > article,
 .dark [data-bahar-faq] > div > div {
   background: var(--card);
   border-color: var(--hairline-soft);
@@ -2400,7 +2400,7 @@ body { background: var(--cloud); }
   [data-bahar-hero] .b-card.b-shadow-rail { border-radius: 1.35rem; }
   [data-bahar-hero] .b-card.b-shadow-rail img { min-height: 0; aspect-ratio: 7 / 4; }
   [data-bahar-features] { padding-block: 2.5rem 1.5rem; }
-  [data-bahar-features] > div > div { min-height: 10.5rem; padding: 1rem; border-radius: 1rem; }
+  [data-bahar-feature-grid] > article { min-height: 10.5rem; padding: 1rem; border-radius: 1rem; }
   [data-bahar-showcase] { padding-block: 1.5rem 3rem; }
   [data-bahar-showcase] > div { border-radius: 1.1rem; }
   [data-bahar-showcase] > div > div:first-child,
@@ -2408,8 +2408,8 @@ body { background: var(--cloud); }
   [data-bahar-roles],
   [data-bahar-modules],
   [data-bahar-faq] { padding-block: 3.5rem; }
-  [data-bahar-roles] > div > div { min-height: 0; padding: 1.2rem; }
-  [data-bahar-modules] > div > div { min-height: 9rem; padding: 1rem; }
+  [data-bahar-role-grid] > article { min-height: 0; padding: 1.2rem; }
+  [data-bahar-module-grid] > article { min-height: 9rem; padding: 1rem; }
   [data-bahar-cta] > div { border-radius: 1.35rem; padding: 2rem 1.1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2446,7 +2446,7 @@ body { background: var(--cloud); }
     radial-gradient(34rem 25rem at 94% 92%, color-mix(in srgb, #38bdf8 12%, transparent), transparent 72%),
     linear-gradient(180deg, var(--background), var(--cloud));
 }
-[data-bahar-home] [data-bahar-features] > div > div {
+[data-bahar-home] [data-bahar-feature-grid] > article {
   min-height: 12.5rem;
   border: 1px solid var(--hairline-soft);
   border-radius: 1.3rem;
@@ -2458,19 +2458,17 @@ body { background: var(--cloud); }
   max-width: none;
   padding-inline: clamp(1rem, 3vw, 2.5rem);
 }
-[data-bahar-home] [data-bahar-roles] > h2,
-[data-bahar-home] [data-bahar-roles] > p,
-[data-bahar-home] [data-bahar-roles] > div {
+[data-bahar-home] [data-bahar-roles] > .relative {
   width: 100%;
   max-width: 82rem;
   margin-inline: auto;
 }
-[data-bahar-home] [data-bahar-roles] > div > div {
+[data-bahar-home] [data-bahar-role-grid] > article {
   border: 1px solid var(--hairline-soft);
   background: var(--card);
   box-shadow: var(--bahar-shadow-card);
 }
-[data-bahar-home] [data-bahar-modules] > div > div {
+[data-bahar-home] [data-bahar-module-grid] > article {
   border: 1px solid var(--hairline-soft);
   background: var(--card);
 }
