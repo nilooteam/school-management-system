@@ -2437,3 +2437,49 @@ body { background: var(--cloud); }
     radial-gradient(30rem 16rem at 100% 0%, color-mix(in srgb, var(--spring) 17%, transparent), transparent 74%),
     linear-gradient(110deg, var(--card), var(--background));
 }
+
+
+/* Public section overrides: keep the new editorial surfaces above legacy selectors. */
+[data-bahar-home] > main > section[data-bahar-hero] {
+  background:
+    radial-gradient(46rem 34rem at 7% 12%, color-mix(in srgb, var(--spring) 13%, transparent), transparent 73%),
+    radial-gradient(34rem 25rem at 94% 92%, color-mix(in srgb, #38bdf8 12%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--background), var(--cloud));
+}
+[data-bahar-home] [data-bahar-features] > div > div {
+  min-height: 12.5rem;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 1.3rem;
+  background: var(--card);
+  box-shadow: var(--bahar-shadow-card);
+}
+[data-bahar-home] [data-bahar-roles] {
+  width: 100%;
+  max-width: none;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+[data-bahar-home] [data-bahar-roles] > h2,
+[data-bahar-home] [data-bahar-roles] > p,
+[data-bahar-home] [data-bahar-roles] > div {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+}
+[data-bahar-home] [data-bahar-roles] > div > div {
+  border: 1px solid var(--hairline-soft);
+  background: var(--card);
+  box-shadow: var(--bahar-shadow-card);
+}
+[data-bahar-home] [data-bahar-modules] > div > div {
+  border: 1px solid var(--hairline-soft);
+  background: var(--card);
+}
+.dark [data-bahar-home] > main > section[data-bahar-hero] {
+  background:
+    radial-gradient(46rem 34rem at 7% 12%, color-mix(in srgb, var(--spring) 20%, transparent), transparent 73%),
+    radial-gradient(34rem 25rem at 94% 92%, color-mix(in srgb, #0284c7 16%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--background), var(--card));
+}
+@media (max-width: 640px) {
+  [data-bahar-home] [data-bahar-roles] { padding-inline: .8rem; }
+}
