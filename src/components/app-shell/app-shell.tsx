@@ -370,7 +370,7 @@ function AppShellInner({ user, children }: { user: ShellUser; children: React.Re
           <button
             onClick={() => setMobileNavOpen(true)}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-spring/15 bg-spring-tint text-spring-deep transition-colors hover:bg-spring/15"
-            aria-label={t("shell.sectionsMenu")}
+            aria-label="بخش‌های سامانه"
             title={t("shell.sectionsMenu")}
           >
             <Menu className="w-5 h-5" />
