@@ -2277,15 +2277,15 @@ body { background: var(--cloud); }
     var(--cloud);
   border-block: 1px solid var(--hairline-soft);
 }
-[data-bahar-roles] > h2,
-[data-bahar-modules] > h2 {
+[data-bahar-roles] > .relative > div > h2,
+[data-bahar-modules] > div > div > h2 {
   color: var(--foreground);
   font-size: clamp(1.9rem, 3.4vw, 2.8rem);
   font-weight: 800;
   letter-spacing: -.035em;
 }
-[data-bahar-roles] > p,
-[data-bahar-modules] > p {
+[data-bahar-roles] > .relative > div > p,
+[data-bahar-modules] > div > div > p {
   color: var(--steel);
   line-height: 2;
 }
