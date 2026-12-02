@@ -6,7 +6,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   Sparkles, Users, MessageCircle, Smartphone, Monitor, Globe,
-  GraduationCap, ChevronDown, School, BookOpen, CalendarDays, ClipboardCheck,
+  GraduationCap, ChevronDown, ArrowLeft, School, BookOpen, CalendarDays, ClipboardCheck,
   BarChart3, BellRing, Send, Lock, Check, Menu, FileText, Map, Download,
   ServerCog, DatabaseBackup,
 } from "lucide-react";
