@@ -317,20 +317,21 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
 }
 
 .dark {
+  /* Dark mode is true black with cobalt-blue interaction accents, not navy. */
   --spring: #60a5fa;
   --spring-deep: #93c5fd;
   --spring-soft: #3b82f6;
-  --spring-tint: #172554;
+  --spring-tint: #171717;
   --blossom: #38bdf8;
-  --blossom-tint: #0c2945;
+  --blossom-tint: #141414;
   --blossom-foreground: #e0f2fe;
-  --ink-deep: #f1f5f9;
-  --ink: #e2e8f0;
-  --steel: #94a3b8;
-  --stone: #64748b;
-  --hairline: #334155;
-  --hairline-soft: #1e293b;
-  --cloud: #080d18;
+  --ink-deep: #fafafa;
+  --ink: #f4f4f5;
+  --steel: #a1a1aa;
+  --stone: #71717a;
+  --hairline: #27272a;
+  --hairline-soft: #18181b;
+  --cloud: #050505;
 
   /* Semantic status colors stay distinct for clear feedback. */
   --success: #3fbf77;
@@ -342,51 +343,51 @@ html[lang="en"] .t-h3, html[lang="tr"] .t-h3, html[lang="az"] .t-h3, html[lang="
   --info-foreground: #0a1b2e;
 
   /* System surfaces */
-  --overlay: #030712;
-  --invert: #f1f5f9;
-  --invert-foreground: #0f172a;
-  --autofill-bg: #111c2e;
+  --overlay: #000000;
+  --invert: #fafafa;
+  --invert-foreground: #09090b;
+  --autofill-bg: #111113;
 
   /* Map surfaces */
-  --map-land: #1e293b;
-  --map-hover: #1e3a8a;
-  --map-stroke: #080d18;
+  --map-land: #18181b;
+  --map-hover: #1d4ed8;
+  --map-stroke: #000000;
   --map-label: #94a3b8;
   --map-label-strong: #93c5fd;
-  --map-label-selected: #071327;
+  --map-label-selected: #09090b;
 
   /* Surface hierarchy: canvas → sidebar → card → popover */
-  --background: #070b14;
-  --foreground: #e5eefc;
-  --card: #0c1424;
-  --card-foreground: #e5eefc;
-  --popover: #111c2f;
-  --popover-foreground: #e5eefc;
-  --primary: #1d4ed8;
+  --background: #000000;
+  --foreground: #f4f4f5;
+  --card: #09090b;
+  --card-foreground: #f4f4f5;
+  --popover: #111113;
+  --popover-foreground: #f4f4f5;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
-  --secondary: #121e31;
-  --secondary-foreground: #e5eefc;
-  --muted: #121e31;
-  --muted-foreground: #94a3b8;
-  --accent: #172554;
-  --accent-foreground: #bfdbfe;
+  --secondary: #111113;
+  --secondary-foreground: #f4f4f5;
+  --muted: #111113;
+  --muted-foreground: #a1a1aa;
+  --accent: #171717;
+  --accent-foreground: #93c5fd;
   --destructive: #f0284a;
   --destructive-foreground: #ffffff;
-  --border: #1e293b;
-  --input: #334155;
+  --border: #27272a;
+  --input: #3f3f46;
   --ring: #60a5fa;
   --chart-1: #60a5fa;
   --chart-2: #3b82f6;
   --chart-3: #38bdf8;
   --chart-4: #93c5fd;
   --chart-5: #1d4ed8;
-  --sidebar: #0a1220;
-  --sidebar-foreground: #e2e8f0;
+  --sidebar: #050505;
+  --sidebar-foreground: #f4f4f5;
   --sidebar-primary: #60a5fa;
-  --sidebar-primary-foreground: #071327;
-  --sidebar-accent: #172554;
-  --sidebar-accent-foreground: #bfdbfe;
-  --sidebar-border: #1e293b;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #171717;
+  --sidebar-accent-foreground: #93c5fd;
+  --sidebar-border: #27272a;
   --sidebar-ring: #60a5fa;
 }
 @layer base {
@@ -1822,4 +1823,663 @@ aside a:not([aria-current="page"]):hover {
     flex-shrink: 0;
     white-space: nowrap;
   }
+}
+
+
+/* ==========================================================================
+   BAHAR — Full workspace redesign / phase 2
+   A deliberate, consistent application shell for every role and module.
+   Preserve existing routes, data, forms and access-control behavior.
+   ========================================================================== */
+:root {
+  --bahar-surface-radius: 1.15rem;
+  --bahar-surface-radius-lg: 1.5rem;
+  --bahar-control-radius: .85rem;
+  --bahar-shadow-card: 0 2px 8px -5px rgb(15 23 42 / 14%), 0 1px 2px rgb(15 23 42 / 5%);
+  --bahar-shadow-float: 0 22px 48px -30px rgb(37 99 235 / 28%), 0 5px 16px -10px rgb(15 23 42 / 12%);
+}
+body { background: var(--cloud); }
+[data-bahar-shell] {
+  min-height: 100vh;
+  background:
+    radial-gradient(55rem 38rem at 100% 0%, color-mix(in srgb, var(--spring) 4%, transparent), transparent 72%),
+    var(--cloud);
+}
+[data-bahar-shell] > .flex-1 { min-height: 100vh; }
+[data-bahar-shell] > .flex-1 > aside {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  border-inline-end: 1px solid var(--hairline-soft);
+  background: color-mix(in srgb, var(--card) 96%, var(--spring-tint));
+  box-shadow: 8px 0 32px -30px rgb(15 23 42 / 28%);
+}
+[data-bahar-shell] > .flex-1 > aside > div { padding-inline: .65rem; }
+[data-bahar-shell] > .flex-1 > aside a {
+  min-height: 2.8rem;
+  margin-block: .12rem;
+  padding-inline: .8rem;
+  border-radius: .85rem;
+  font-size: .875rem;
+  transition: background-color 170ms ease, color 170ms ease, transform 170ms ease;
+}
+[data-bahar-shell] > .flex-1 > aside a:hover { transform: translateX(-2px); }
+[data-bahar-shell] > .flex-1 > aside a[aria-current="page"] {
+  background: var(--spring-tint);
+  color: var(--spring-deep);
+  box-shadow: inset -3px 0 0 var(--spring);
+}
+[data-bahar-shell] > .flex-1 > aside a[aria-current="page"] svg { color: var(--spring); }
+[data-bahar-shell] > .flex-1 > aside [class*="uppercase"],
+[data-bahar-shell] > .flex-1 > aside [class*="tracking-wide"] {
+  color: var(--stone);
+  font-size: .68rem;
+  letter-spacing: .04em;
+}
+[data-bahar-shell] > .flex-1 > div > header {
+  height: 4.15rem;
+  padding-inline: clamp(1.25rem, 3vw, 2.75rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--hairline-soft) 82%, transparent);
+  background: color-mix(in srgb, var(--background) 86%, transparent);
+  backdrop-filter: blur(20px) saturate(155%);
+}
+[data-bahar-shell] #main-content {
+  min-height: calc(100vh - 4.15rem);
+  padding: clamp(1.15rem, 2.8vw, 2.6rem) clamp(1rem, 3vw, 3rem);
+  background: transparent;
+}
+[data-bahar-shell] #main-content > div {
+  max-width: 100rem;
+  width: 100%;
+}
+[data-bahar-shell] #main-content .b-page-in {
+  animation: bahar-workspace-enter 360ms cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes bahar-workspace-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* Page heading: consistent title, supporting copy and action alignment. */
+[data-bahar-shell] #main-content [data-bahar-page-heading] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: .35rem 0 1.25rem;
+  margin-bottom: 1.15rem;
+  border: 0;
+  border-bottom: 1px solid var(--hairline-soft);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+[data-bahar-shell] #main-content [data-bahar-page-heading] h1 {
+  color: var(--foreground);
+  font-family: var(--font-heading);
+  font-size: clamp(1.45rem, 2.1vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.5;
+}
+[data-bahar-shell] #main-content [data-bahar-page-heading] p {
+  margin-top: .2rem;
+  color: var(--steel);
+  font-size: .88rem;
+  line-height: 1.9;
+}
+/* Cards, data surfaces and stat hierarchy. */
+[data-bahar-shell] #main-content :is(.b-card, .b-card-sm, .b-card-md) {
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--bahar-surface-radius);
+  background: var(--card);
+  box-shadow: var(--bahar-shadow-card);
+}
+[data-bahar-shell] #main-content .b-card-md { border-radius: var(--bahar-surface-radius-lg); }
+[data-bahar-shell] #main-content .bahar-stat-card {
+  min-height: 7rem;
+  padding: 1.1rem;
+  border-radius: 1.15rem;
+  background: linear-gradient(145deg, var(--card), color-mix(in srgb, var(--spring-tint) 42%, var(--card)));
+}
+[data-bahar-shell] #main-content .bahar-stat-card:hover,
+[data-bahar-shell] #main-content .b-card-hover:hover {
+  border-color: color-mix(in srgb, var(--spring) 34%, var(--hairline-soft));
+  box-shadow: var(--bahar-shadow-float);
+  transform: translateY(-2px);
+}
+[data-bahar-shell] #main-content .bahar-stat-icon {
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: .95rem;
+  background: var(--spring-tint);
+  color: var(--spring-deep);
+}
+[data-bahar-shell] #main-content :is(h2, h3) { font-weight: 800; }
+[data-bahar-shell] #main-content h3 { font-size: .98rem; }
+/* Tables become readable work surfaces instead of dense default grids. */
+[data-bahar-shell] #main-content :is(table, [role="table"]) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: .9rem;
+}
+[data-bahar-shell] #main-content thead th {
+  padding: .85rem .9rem;
+  background: var(--cloud);
+  color: var(--steel);
+  font-size: .74rem;
+  font-weight: 800;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+[data-bahar-shell] #main-content tbody td {
+  padding: .8rem .9rem;
+  border-bottom: 1px solid var(--hairline-soft);
+  font-size: .84rem;
+}
+[data-bahar-shell] #main-content tbody tr:last-child td { border-bottom: 0; }
+[data-bahar-shell] #main-content tbody tr:hover { background: var(--spring-tint); }
+/* One unmistakable action color across buttons, links and focus states. */
+[data-bahar-shell] #main-content :is(.b-btn-spring, .b-btn-ink) {
+  background: var(--spring);
+  color: #fff;
+  border-color: var(--spring);
+  box-shadow: 0 5px 14px -9px var(--spring);
+}
+[data-bahar-shell] #main-content :is(.b-btn-spring, .b-btn-ink):hover {
+  background: var(--spring-deep);
+  border-color: var(--spring-deep);
+}
+[data-bahar-shell] #main-content :is(input, select, textarea, button):focus-visible,
+[data-bahar-shell] a:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--spring) 34%, transparent);
+  outline-offset: 2px;
+}
+[data-bahar-shell] #main-content :is(input:not([type=checkbox]), select, textarea) {
+  border-radius: var(--bahar-control-radius);
+  border-color: var(--hairline);
+  min-height: 2.75rem;
+}
+[data-bahar-shell] #main-content :is(input, select, textarea):focus {
+  border-color: var(--spring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--spring) 12%, transparent);
+}
+/* Dashboard uses the same grid rhythm but retains its distinctive overview hero. */
+[data-bahar-dashboard] { gap: 1.5rem; }
+[data-bahar-dashboard] [data-bahar-page-heading] {
+  padding: 1.45rem 1.6rem;
+  border: 1px solid color-mix(in srgb, var(--spring) 17%, var(--hairline-soft));
+  border-radius: 1.45rem;
+  background:
+    radial-gradient(30rem 14rem at 100% 0%, color-mix(in srgb, var(--spring) 13%, transparent), transparent 75%),
+    linear-gradient(110deg, var(--card), color-mix(in srgb, var(--spring-tint) 42%, var(--card)));
+}
+[data-bahar-dashboard] > section { margin-bottom: .2rem; }
+[data-bahar-dashboard] .b-card-md { padding: 1.25rem; }
+[data-bahar-dashboard] .bahar-stat-card strong { letter-spacing: -.035em; }
+/* Mobile: compact, touch-friendly, no horizontal overflow. */
+@media (max-width: 1023px) {
+  [data-bahar-shell] > .flex-1 { min-height: 100vh; }
+  [data-bahar-shell] > .flex-1 > div > header { min-height: 3.8rem; }
+  [data-bahar-shell] #main-content { padding: 1.1rem .9rem 2rem; }
+  [data-bahar-shell] #main-content > div { max-width: none; }
+  [data-bahar-shell] #main-content [data-bahar-page-heading] { align-items: flex-start; }
+}
+@media (max-width: 640px) {
+  [data-bahar-shell] #main-content { padding-inline: .8rem; }
+  [data-bahar-shell] #main-content :is(.b-card, .b-card-sm, .b-card-md) { border-radius: 1rem; }
+  [data-bahar-shell] #main-content .bahar-stat-card { min-height: 5.7rem; padding: .85rem; }
+  [data-bahar-shell] #main-content [data-bahar-page-heading] {
+    padding: .2rem 0 1rem;
+    margin-bottom: .9rem;
+  }
+  [data-bahar-dashboard] [data-bahar-page-heading] {
+    padding: 1rem;
+    border-radius: 1.1rem;
+  }
+  [data-bahar-shell] #main-content tbody td { padding: .65rem .55rem; }
+}
+.dark [data-bahar-shell] {
+  background:
+    radial-gradient(55rem 38rem at 100% 0%, color-mix(in srgb, var(--spring) 9%, transparent), transparent 72%),
+    var(--background);
+}
+.dark [data-bahar-shell] > .flex-1 > aside {
+  background: color-mix(in srgb, var(--sidebar) 96%, var(--spring-tint));
+}
+.dark [data-bahar-shell] > .flex-1 > aside a[aria-current="page"] {
+  background: color-mix(in srgb, var(--spring) 18%, var(--sidebar));
+  color: #93c5fd;
+  box-shadow: inset -3px 0 0 #3b82f6;
+}
+.dark [data-bahar-shell] #main-content .bahar-stat-card {
+  background: linear-gradient(145deg, var(--card), color-mix(in srgb, var(--spring) 9%, var(--card)));
+}
+.dark [data-bahar-shell] #main-content tbody tr:hover { background: color-mix(in srgb, var(--spring) 12%, var(--card)); }
+@media (prefers-reduced-motion: reduce) {
+  [data-bahar-shell] #main-content .b-page-in { animation: none; }
+  [data-bahar-shell] > .flex-1 > aside a,
+  [data-bahar-shell] #main-content .bahar-stat-card { transition: none; }
+}
+
+
+/* ==========================================================================
+   Public website — complete editorial landing experience (Experience C)
+   ========================================================================== */
+[data-bahar-home] {
+  --site-section-space: clamp(3.75rem, 7vw, 6.5rem);
+}
+[data-bahar-site-header] {
+  min-height: 4.5rem;
+  border-bottom-color: color-mix(in srgb, var(--spring) 10%, var(--hairline-soft));
+  box-shadow: 0 4px 22px -21px var(--foreground);
+}
+[data-bahar-site-header] > div:first-child {
+  max-width: 82rem;
+  min-height: 4.5rem;
+}
+[data-bahar-site-header] nav { gap: .35rem; }
+[data-bahar-site-header] nav .b-pill-tab {
+  min-height: 2.5rem;
+  padding: .55rem .9rem;
+  border-radius: 999px;
+  color: var(--steel);
+  font-size: .84rem;
+  font-weight: 700;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+[data-bahar-site-header] nav .b-pill-tab:hover {
+  color: var(--spring-deep);
+  background: var(--spring-tint);
+}
+[data-bahar-site-header] .b-btn-ink {
+  background: var(--spring);
+  color: #fff;
+  border-color: var(--spring);
+  box-shadow: 0 7px 18px -12px var(--spring);
+}
+[data-bahar-site-header] .b-btn-ink:hover {
+  background: var(--spring-deep);
+  border-color: var(--spring-deep);
+}
+[data-bahar-hero] {
+  position: relative;
+  isolation: isolate;
+  min-height: min(49rem, calc(100svh - 4.5rem));
+  display: flex;
+  align-items: center;
+  background:
+    radial-gradient(46rem 34rem at 7% 12%, color-mix(in srgb, var(--spring) 13%, transparent), transparent 73%),
+    radial-gradient(34rem 25rem at 94% 92%, color-mix(in srgb, #38bdf8 12%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--background), var(--cloud));
+}
+[data-bahar-hero]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .23;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--spring) 25%, transparent) .7px, transparent .7px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(115deg, black, transparent 62%);
+}
+[data-bahar-hero] > .relative.max-w-6xl {
+  width: 100%;
+  max-width: 82rem;
+  padding-block: clamp(4rem, 8vw, 7.25rem);
+}
+[data-bahar-hero] > .relative > .grid {
+  grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  gap: clamp(2.25rem, 5vw, 5.25rem);
+}
+[data-bahar-hero] .b-badge {
+  min-height: 2rem;
+  padding: .45rem .85rem;
+  border: 1px solid color-mix(in srgb, var(--spring) 16%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--spring-tint) 88%, var(--background));
+  color: var(--spring-deep);
+  font-size: .8rem;
+  font-weight: 800;
+}
+[data-bahar-hero] .t-hero {
+  max-width: 11.5ch;
+  color: var(--foreground);
+  font-size: clamp(2.8rem, 5.6vw, 5.2rem);
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+[data-bahar-hero] .t-hero strong,
+[data-bahar-hero] .t-hero .b-grad-text { color: var(--spring-deep); }
+[data-bahar-hero] .t-sub {
+  max-width: 39rem;
+  color: var(--steel);
+  font-size: clamp(.98rem, 1.3vw, 1.12rem);
+  line-height: 2.05;
+}
+[data-bahar-hero] .b-btn-ink,
+[data-bahar-cta] .b-btn-spring {
+  min-height: 3.2rem;
+  padding-inline: 1.5rem;
+  border-radius: 999px;
+  background: var(--spring);
+  color: #fff;
+  border: 1px solid var(--spring);
+  box-shadow: 0 12px 26px -16px var(--spring);
+}
+[data-bahar-hero] .b-btn-ink:hover,
+[data-bahar-cta] .b-btn-spring:hover {
+  background: var(--spring-deep);
+  border-color: var(--spring-deep);
+  transform: translateY(-1px);
+}
+[data-bahar-hero] .b-btn-outline {
+  min-height: 3.2rem;
+  padding-inline: 1.4rem;
+  border-radius: 999px;
+  border-color: var(--hairline);
+  background: var(--card);
+}
+[data-bahar-hero] .b-landing-panel-float > div {
+  border-radius: 1.35rem;
+  box-shadow: 0 28px 70px -38px color-mix(in srgb, var(--spring) 42%, transparent);
+}
+[data-bahar-hero] .b-card.b-shadow-rail {
+  overflow: hidden;
+  border-radius: 2rem;
+  border: 1px solid color-mix(in srgb, var(--spring) 19%, var(--hairline-soft));
+  box-shadow:
+    0 32px 80px -46px color-mix(in srgb, var(--spring) 42%, transparent),
+    0 4px 14px -10px var(--foreground);
+  transform: rotate(-1.1deg);
+  transition: transform 420ms cubic-bezier(.2,.8,.2,1), box-shadow 420ms ease;
+}
+[data-bahar-hero] .b-card.b-shadow-rail:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: 0 38px 90px -44px color-mix(in srgb, var(--spring) 46%, transparent);
+}
+[data-bahar-hero] .b-card.b-shadow-rail img {
+  display: block;
+  min-height: 18rem;
+  object-fit: cover;
+}
+[data-bahar-features] {
+  max-width: 82rem;
+  padding-block: var(--site-section-space) clamp(2rem, 4vw, 3.5rem);
+}
+[data-bahar-features] > div > div {
+  position: relative;
+  min-height: 12.5rem;
+  padding: 1.45rem;
+  overflow: hidden;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 1.3rem;
+  background: var(--card);
+  box-shadow: var(--bahar-shadow-card);
+}
+[data-bahar-features] > div > div::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -2rem;
+  bottom: -2rem;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--spring) 7%, transparent);
+}
+[data-bahar-features] > div > div > span:first-child {
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 1rem;
+  background: var(--spring-tint);
+  color: var(--spring-deep);
+}
+[data-bahar-showcase] {
+  max-width: 82rem;
+  gap: 1.25rem;
+  padding-block: 1.5rem var(--site-section-space);
+}
+[data-bahar-showcase] > div {
+  overflow: hidden;
+  min-height: 17rem;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 1.55rem;
+  background: var(--card);
+  box-shadow: var(--bahar-shadow-card);
+}
+[data-bahar-showcase] > div > div:first-child {
+  min-height: 17rem;
+  overflow: hidden;
+}
+[data-bahar-showcase] img {
+  min-height: 17rem;
+  transition: transform 650ms cubic-bezier(.2,.8,.2,1);
+}
+[data-bahar-showcase] > div:hover img { transform: scale(1.045); }
+[data-bahar-showcase] h3 {
+  color: var(--foreground);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.5;
+}
+[data-bahar-roles],
+[data-bahar-modules] {
+  max-width: 82rem;
+  padding-block: var(--site-section-space);
+}
+[data-bahar-roles] {
+  max-width: none;
+  background:
+    radial-gradient(42rem 22rem at 50% 8%, color-mix(in srgb, var(--spring) 6%, transparent), transparent 78%),
+    var(--cloud);
+  border-block: 1px solid var(--hairline-soft);
+}
+[data-bahar-roles] > h2,
+[data-bahar-modules] > h2 {
+  color: var(--foreground);
+  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+[data-bahar-roles] > p,
+[data-bahar-modules] > p {
+  color: var(--steel);
+  line-height: 2;
+}
+[data-bahar-roles] > div > div {
+  min-height: 14.5rem;
+  border-radius: 1.4rem;
+  border: 1px solid var(--hairline-soft);
+  background: var(--card);
+  box-shadow: var(--bahar-shadow-card);
+}
+[data-bahar-roles] > div > div h3 { font-weight: 800; }
+[data-bahar-roles] > div > div li svg { color: var(--spring); }
+[data-bahar-modules] > div > div {
+  min-height: 10.75rem;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 1.2rem;
+  background: var(--card);
+  box-shadow: 0 8px 24px -24px var(--foreground);
+}
+[data-bahar-modules] > div > div > span:first-child {
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: .95rem;
+  background: var(--spring-tint);
+  color: var(--spring-deep);
+}
+[data-bahar-faq] {
+  padding-block: var(--site-section-space);
+}
+[data-bahar-faq] > h2 {
+  color: var(--foreground);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 800;
+}
+[data-bahar-faq] > div > div {
+  border: 1px solid var(--hairline-soft);
+  border-radius: 1.1rem;
+  background: var(--card);
+  box-shadow: 0 7px 22px -24px var(--foreground);
+}
+[data-bahar-faq] > div > div button { min-height: 2.5rem; }
+[data-bahar-cta] > div {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 2rem;
+  border: 1px solid color-mix(in srgb, var(--spring) 20%, var(--hairline-soft));
+  background:
+    radial-gradient(32rem 18rem at 100% 0%, color-mix(in srgb, var(--spring) 17%, transparent), transparent 76%),
+    linear-gradient(120deg, var(--spring-tint), var(--card) 68%);
+  box-shadow: 0 28px 75px -55px color-mix(in srgb, var(--spring) 55%, transparent);
+}
+[data-bahar-cta] > div::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto auto -7rem -5rem;
+  width: 18rem;
+  height: 18rem;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--spring) 15%, transparent);
+  box-shadow: 0 0 0 2rem color-mix(in srgb, var(--spring) 3%, transparent), 0 0 0 4rem color-mix(in srgb, var(--spring) 2%, transparent);
+}
+[data-bahar-cta] h2 { font-weight: 800; }
+[data-bahar-home] footer {
+  border-top: 1px solid var(--hairline-soft);
+  background: var(--cloud);
+}
+.dark [data-bahar-hero] {
+  background:
+    radial-gradient(46rem 34rem at 7% 12%, color-mix(in srgb, var(--spring) 20%, transparent), transparent 73%),
+    radial-gradient(34rem 25rem at 94% 92%, color-mix(in srgb, #0284c7 16%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--background), var(--card));
+}
+.dark [data-bahar-hero]::before { opacity: .12; }
+.dark [data-bahar-hero] .b-card.b-shadow-rail {
+  border-color: color-mix(in srgb, var(--spring) 28%, var(--hairline-soft));
+}
+.dark [data-bahar-features] > div > div,
+.dark [data-bahar-showcase] > div,
+.dark [data-bahar-roles] > div > div,
+.dark [data-bahar-modules] > div > div,
+.dark [data-bahar-faq] > div > div {
+  background: var(--card);
+  border-color: var(--hairline-soft);
+}
+.dark [data-bahar-roles] {
+  background: color-mix(in srgb, var(--card) 94%, var(--spring) 6%);
+}
+.dark [data-bahar-cta] > div {
+  background:
+    radial-gradient(32rem 18rem at 100% 0%, color-mix(in srgb, var(--spring) 19%, transparent), transparent 76%),
+    linear-gradient(120deg, color-mix(in srgb, var(--spring) 14%, var(--card)), var(--card) 68%);
+}
+@media (max-width: 1023px) {
+  [data-bahar-hero] { min-height: auto; }
+  [data-bahar-hero] > .relative.max-w-6xl { padding-block: 4rem 5rem; }
+  [data-bahar-hero] > .relative > .grid { grid-template-columns: 1fr; gap: 3rem; }
+  [data-bahar-hero] > .relative > .grid > div:first-child { max-width: 48rem; }
+  [data-bahar-hero] .t-hero { max-width: 13ch; }
+  [data-bahar-hero] .b-card.b-shadow-rail { transform: none; }
+  [data-bahar-hero] .b-card.b-shadow-rail:hover { transform: translateY(-3px); }
+  [data-bahar-hero] .b-card.b-shadow-rail img { max-height: 32rem; }
+  [data-bahar-showcase] > div { min-height: 0; }
+}
+@media (max-width: 640px) {
+  [data-bahar-site-header] > div:first-child { min-height: 4rem; }
+  [data-bahar-hero] > .relative.max-w-6xl { padding-block: 3.2rem 3.8rem; }
+  [data-bahar-hero] .t-hero { font-size: clamp(2.35rem, 10.8vw, 3.45rem); line-height: 1.28; }
+  [data-bahar-hero] .t-sub { font-size: .95rem; line-height: 1.95; }
+  [data-bahar-hero] .b-landing-panel-float { display: none; }
+  [data-bahar-hero] .b-card.b-shadow-rail { border-radius: 1.35rem; }
+  [data-bahar-hero] .b-card.b-shadow-rail img { min-height: 0; aspect-ratio: 7 / 4; }
+  [data-bahar-features] { padding-block: 2.5rem 1.5rem; }
+  [data-bahar-features] > div > div { min-height: 10.5rem; padding: 1rem; border-radius: 1rem; }
+  [data-bahar-showcase] { padding-block: 1.5rem 3rem; }
+  [data-bahar-showcase] > div { border-radius: 1.1rem; }
+  [data-bahar-showcase] > div > div:first-child,
+  [data-bahar-showcase] img { min-height: 0; height: 13rem; }
+  [data-bahar-roles],
+  [data-bahar-modules],
+  [data-bahar-faq] { padding-block: 3.5rem; }
+  [data-bahar-roles] > div > div { min-height: 0; padding: 1.2rem; }
+  [data-bahar-modules] > div > div { min-height: 9rem; padding: 1rem; }
+  [data-bahar-cta] > div { border-radius: 1.35rem; padding: 2rem 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-bahar-hero] .b-card.b-shadow-rail,
+  [data-bahar-showcase] img { transition: none; }
+}
+
+
+/* Fine-grained safeguards for existing dashboard and specialized form controls. */
+[data-bahar-shell] #main-content [data-bahar-dashboard] [data-bahar-page-heading] {
+  overflow: hidden;
+  padding: clamp(1.05rem, 2.2vw, 1.65rem);
+  margin-block-end: .25rem;
+  border: 1px solid color-mix(in srgb, var(--spring) 17%, var(--hairline-soft));
+  border-radius: 1.45rem;
+  background:
+    radial-gradient(30rem 16rem at 100% 0%, color-mix(in srgb, var(--spring) 12%, transparent), transparent 74%),
+    linear-gradient(110deg, var(--card), color-mix(in srgb, var(--spring-tint) 42%, var(--card)));
+}
+[data-bahar-shell] #main-content :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=file]), select, textarea) {
+  min-height: 2.75rem;
+}
+.dark [data-bahar-shell] #main-content [data-bahar-dashboard] [data-bahar-page-heading] {
+  background:
+    radial-gradient(30rem 16rem at 100% 0%, color-mix(in srgb, var(--spring) 17%, transparent), transparent 74%),
+    linear-gradient(110deg, var(--card), var(--background));
+}
+
+
+/* Public section overrides: keep the new editorial surfaces above legacy selectors. */
+[data-bahar-home] > main > section[data-bahar-hero] {
+  background:
+    radial-gradient(46rem 34rem at 7% 12%, color-mix(in srgb, var(--spring) 13%, transparent), transparent 73%),
+    radial-gradient(34rem 25rem at 94% 92%, color-mix(in srgb, #38bdf8 12%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--background), var(--cloud));
+}
+[data-bahar-home] [data-bahar-features] > div > div {
+  min-height: 12.5rem;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 1.3rem;
+  background: var(--card);
+  box-shadow: var(--bahar-shadow-card);
+}
+[data-bahar-home] [data-bahar-roles] {
+  width: 100%;
+  max-width: none;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+[data-bahar-home] [data-bahar-roles] > h2,
+[data-bahar-home] [data-bahar-roles] > p,
+[data-bahar-home] [data-bahar-roles] > div {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+}
+[data-bahar-home] [data-bahar-roles] > div > div {
+  border: 1px solid var(--hairline-soft);
+  background: var(--card);
+  box-shadow: var(--bahar-shadow-card);
+}
+[data-bahar-home] [data-bahar-modules] > div > div {
+  border: 1px solid var(--hairline-soft);
+  background: var(--card);
+}
+.dark [data-bahar-home] > main > section[data-bahar-hero] {
+  background:
+    radial-gradient(46rem 34rem at 7% 12%, color-mix(in srgb, var(--spring) 20%, transparent), transparent 73%),
+    radial-gradient(34rem 25rem at 94% 92%, color-mix(in srgb, #0284c7 16%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--background), var(--card));
+}
+@media (max-width: 640px) {
+  [data-bahar-home] [data-bahar-roles] { padding-inline: .8rem; }
 }
