@@ -2415,3 +2415,24 @@ body { background: var(--cloud); }
   [data-bahar-hero] .b-card.b-shadow-rail,
   [data-bahar-showcase] img { transition: none; }
 }
+
+
+/* Fine-grained safeguards for existing dashboard and specialized form controls. */
+[data-bahar-shell] #main-content [data-bahar-dashboard] [data-bahar-page-heading] {
+  overflow: hidden;
+  padding: clamp(1.05rem, 2.2vw, 1.65rem);
+  margin-block-end: .25rem;
+  border: 1px solid color-mix(in srgb, var(--spring) 17%, var(--hairline-soft));
+  border-radius: 1.45rem;
+  background:
+    radial-gradient(30rem 16rem at 100% 0%, color-mix(in srgb, var(--spring) 12%, transparent), transparent 74%),
+    linear-gradient(110deg, var(--card), color-mix(in srgb, var(--spring-tint) 42%, var(--card)));
+}
+[data-bahar-shell] #main-content :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=file]), select, textarea) {
+  min-height: 2.75rem;
+}
+.dark [data-bahar-shell] #main-content [data-bahar-dashboard] [data-bahar-page-heading] {
+  background:
+    radial-gradient(30rem 16rem at 100% 0%, color-mix(in srgb, var(--spring) 17%, transparent), transparent 74%),
+    linear-gradient(110deg, var(--card), var(--background));
+}
