@@ -459,7 +459,7 @@ export function Landing({
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div data-bahar-feature-grid className="grid gap-3 sm:grid-cols-2">
               {FEATURE_TILES.map((f, index) => (
                 <article key={f.tKey} className={`group relative overflow-hidden rounded-[1.35rem] border border-hairline-soft bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:border-spring/25 hover:shadow-xl hover:shadow-spring/5 md:p-6 ${index === 0 ? "sm:col-span-2 sm:flex sm:items-start sm:gap-5" : ""}`}>
                   <span className="absolute -end-8 -top-8 h-24 w-24 rounded-full bg-spring/5 transition-transform duration-500 group-hover:scale-150" />
@@ -529,7 +529,7 @@ export function Landing({
               <p className="mt-3 text-sm leading-8 text-steel">{t("site.roles.sub")}</p>
             </div>
 
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div data-bahar-role-grid className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {ROLES.map((r, index) => {
                 const isLead = r.tone === "spring";
                 const capabilities = shadEnabled ? r.capKeys : r.capKeys.filter((c) => c !== "site.role.manager.c4");
@@ -585,7 +585,7 @@ export function Landing({
             </span>
           </div>
 
-          <div className="mt-9 grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:gap-4">
+          <div data-bahar-module-grid className="mt-9 grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:gap-4">
             {modules.map((m, index) => (
               <article
                 key={m.key}
