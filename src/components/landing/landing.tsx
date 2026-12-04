@@ -243,7 +243,7 @@ export function Landing({
   const platformLink = (url?: string | null) => (url && url.startsWith("http") ? url : "/introduce");
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div data-bahar-home className="min-h-screen flex flex-col bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-background border-b border-hairline-soft">
         <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3">
@@ -367,6 +367,41 @@ export function Landing({
                     priority
                     className="w-full h-auto aspect-[7/4] object-cover"
                   />
+                </div>
+                <div aria-hidden="true" className="b-landing-panel-float absolute -bottom-6 end-4 z-10 hidden w-64 sm:block lg:-end-7">
+                  <div className="b-card-md p-4">
+                    <div className="flex items-center justify-between gap-3 border-b border-hairline-soft pb-3">
+                      <span className="text-sm font-bold">پیش‌نمایش پنل بهار</span>
+                      <span className="b-badge b-badge-success">فعال</span>
+                    </div>
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      <div className="rounded-xl bg-cloud p-2.5">
+                        <span className="block h-6 w-6 rounded-lg bg-spring-tint" />
+                        <span className="mt-3 block h-2 w-4/5 rounded-full bg-spring-tint" />
+                        <span className="mt-2 block h-1.5 w-full rounded-full bg-border" />
+                      </div>
+                      <div className="rounded-xl bg-cloud p-2.5">
+                        <span className="block h-6 w-6 rounded-lg bg-blossom-tint" />
+                        <span className="mt-3 block h-2 w-3/4 rounded-full bg-spring-tint" />
+                        <span className="mt-2 block h-1.5 w-4/5 rounded-full bg-border" />
+                      </div>
+                      <div className="rounded-xl bg-cloud p-2.5">
+                        <span className="block h-6 w-6 rounded-lg bg-spring-tint" />
+                        <span className="mt-3 block h-2 w-4/5 rounded-full bg-spring-tint" />
+                        <span className="mt-2 block h-1.5 w-3/5 rounded-full bg-border" />
+                      </div>
+                    </div>
+                    <div className="mt-3 flex items-center gap-2.5">
+                      <span className="h-8 w-8 rounded-xl bg-spring-tint" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block h-2 w-2/3 rounded-full bg-foreground/15" />
+                        <span className="mt-2 block h-1.5 w-full rounded-full bg-border" />
+                      </span>
+                    </div>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-spring-tint">
+                      <div className="h-full w-2/3 rounded-full bg-spring" />
+                    </div>
+                  </div>
                 </div>
               </motion.div>
             </div>
